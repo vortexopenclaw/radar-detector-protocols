@@ -11,13 +11,13 @@ Corrections and new detectors are welcome. Disagreements stay visible: if your d
 
 - Detector model and firmware version.
 - What you did, step by step, and what the detector sent back.
-- How you know it, using an evidence type from the README (bench capture, HCI snoop, app behavior, published spec, published GPL code, public notes, or manual).
+- How you know it: your own detector, a log of the official app, the manual, or a published spec or notes.
 - A short excerpt of the relevant packets, cleaned as described below. Never a whole capture file.
 
 ## What we can't accept
 
 - Decompiled app code, class or method names, string tables, or anything learned only from a closed-source app's internals.
-- The one exception is code a maker publishes under an open source license (see published GPL code in the README). Label facts from it Inferred and cite it by public repo and file path only, not by class or method names.
+- The one exception is code a maker publishes under an open source license (see the evidence policy in the README). Label facts from it Inferred and cite it by public repo and file path only, not by class or method names.
 - Firmware dumps or anything taken from them.
 - Login keys, key tables, cipher constants, or challenge and response bytes from any detector.
 - Raw capture files (btsnoop logs, pcap files, full drive logs).
@@ -56,5 +56,6 @@ Step-by-step instructions for Android, nRF Connect, and iOS are in `CAPTURING.md
 
 - Plain English, American spelling, short sentences.
 - No semicolons and no em dashes.
-- Every fact gets a label (Verified, Inferred, Unknown) and an evidence type.
+- Every fact gets one tag: Verified (seen working on a real detector) or Inferred (from patterns or published sources). No evidence details after the tag.
+- Things nobody knows yet go in `OPEN-QUESTIONS.md`, with the test that would answer them.
 - Keep `PROTOCOL.md` and `opcodes.yaml` in step.

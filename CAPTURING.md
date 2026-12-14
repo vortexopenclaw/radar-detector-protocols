@@ -40,6 +40,8 @@ The bug report holds far more than Bluetooth, including accounts, app lists, and
 
 Escort-family detectors need a login before most commands work, and a Redline refused one client for over ten minutes after a session with no login. For those, prefer the snoop log of the official app.
 
+Pick a question from `OPEN-QUESTIONS.md` before you start, so your capture covers exactly what's missing.
+
 ## iOS: PacketLogger
 
 1. On a Mac, install Xcode's **Additional Tools**, which include PacketLogger.
