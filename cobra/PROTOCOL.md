@@ -27,7 +27,7 @@ Other Cobra models will go here as captures come in.
 | Direction in alerts | location in record open | none in `82` | none (no arrows) | none | none | r3 bits 5 and 6. Laser has none |
 | Mute `9E 01` | works | works | works | echoed, status `07` | not tested | works |
 | Unmute `9E 00` | **no unmute** (echoed, ignored) | not confirmed | works | echoed, effect open | not tested | **no unmute** (echoed, ignored) |
-| Lockout `80` / unlock `81` | Inferred | Inferred | works, needs GPS fix | no GPS, open | no GPS, open | not tested |
+| Lockout `80` / unlock `81` | works, no reply frame, bit 5 shows it | Inferred | works, needs GPS fix | no GPS, open | no GPS, open | not tested |
 | GPS `97` reply | `81 01` | `81 01` | `81 01` | `81 00` | `81 00` | `81 01` |
 | Settings map | full map | Redline 360c map assumed | full map below | map below | map below | map below, Escort numbers |
 | Display color setting | yes | yes | yes | no | no | yes |
@@ -345,7 +345,7 @@ F5 01 86      read band block. RAD 490i, official app
 
 #### `85` Write band block (Verified)
 
-Phone to detector. Reply: `8C` with the same bytes. Risk: persistent.
+Phone to detector. Reply: `8C` with the block as stored, usually the same bytes. The RAD 700i rewrites b4, see MultaRadar as one setting. Risk: persistent.
 
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
@@ -1043,7 +1043,7 @@ Read with `F5 01 86`. Written whole with `85`, echoed back in `8C`. Always write
 - RAD 700i default `26 00 00 00 06`. RAD 490i default `26 00 00 00 00`. Verified. Our RAD 700i read `26 00 00 00 00` after MultaRadar was turned off in its menu.
 - **Correction:** b0 bit 1 is K band, not Ka. The official app labels it K band on the RAD 490i and on the Escort Max 4. Verified.
 - Both models accept the X band bit (`27`) and echo it. Verified.
-- The official app writes the band block with `F5 06 85` and gets `F5 06 8C` with the same bytes. Verified.
+- The official app writes the band block with `F5 06 85` and gets `F5 06 8C` with the block as stored. It matched the write except for RAD 700i b4, below. Verified.
 
 ### MultaRadar as one setting
 
@@ -1228,7 +1228,7 @@ The DualPro 360 is an Escort Max 360 class detector sold under the Cobra name. O
 | Request | Reply | Note |
 |---|---|---|
 | `97` | `81 01` | GPS fitted. The RAD 480i and RAD 490i say `81 00` |
-| `AC` | `A8 07` | Escort value. The RAD series sends `05` |
+| `AC` | `A8 07` | The RAD 700i and Escort models send `07` too. The RAD 490i and RAD 480i send `05` |
 | `89` | `85 0A` | |
 | `86` | `8C b0 b1 b2 b3 b4` | 5 byte band block |
 | `8F` request | `8F 27 02 7F 7F 02` | 5 byte supported band mask |

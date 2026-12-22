@@ -27,7 +27,8 @@ from bleak import BleakClient, BleakScanner
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import decoder as dec  # noqa: E402
 
-NEEDS_PRE_LOGIN = ("REDLINE", "MAX 360c MKII", "ESCORT MAX 360c")
+NEEDS_PRE_LOGIN = ("REDLINE 360c", "MAX 360c MKII", "ESCORT MAX 360c")
+NOT_TESTED = ("REDLINE Ci",)  # whether the Ci needs the pre-login step is open
 
 
 def load_auth(path):
@@ -47,8 +48,12 @@ async def main(auth):
     dev = await find()
     if not dev:
         sys.exit("no Escort detector found")
-    if (dev.name or "").startswith(NEEDS_PRE_LOGIN):
+    if not dev.name:
+        sys.exit("detector has no name, so its model is unknown. Not supported here")
+    if dev.name.startswith(NEEDS_PRE_LOGIN):
         sys.exit("%s needs the withheld pre-login step. Not supported here" % dev.name)
+    if dev.name.startswith(NOT_TESTED):
+        sys.exit("%s: whether it needs the pre-login step is open. Not supported here" % dev.name)
     print("connecting to", dev.name, dev.address)
     frames = asyncio.Queue()
     buf = dec.FrameBuffer()
@@ -65,8 +70,9 @@ async def main(auth):
         # The Max 4 sends A1 before A5 and again about every 7.5 s, so answer every A1.
         await send(dec.frame(0xA3, *auth.make_challenge()))
         sent_a5 = False
+        deadline = asyncio.get_running_loop().time() + 10  # one deadline for the whole login
         while True:
-            fr = await asyncio.wait_for(frames.get(), 10)
+            fr = await asyncio.wait_for(frames.get(), max(deadline - asyncio.get_running_loop().time(), 0))
             if fr[2] == 0xA2 and not sent_a5:
                 await send(dec.frame(0xA5, 0x00))
                 sent_a5 = True
@@ -87,17 +93,31 @@ async def main(auth):
                 await asyncio.sleep(1)
 
         poller = asyncio.create_task(poll())
+
+        async def next_frame():
+            # Stop if the poller fails, for example on a lost link, instead of waiting forever
+            get = asyncio.ensure_future(frames.get())
+            await asyncio.wait({get, poller}, return_when=asyncio.FIRST_COMPLETED)
+            if not get.done():
+                get.cancel()
+                poller.result()
+            return get.result()
+
         try:
             while True:
-                fr = await frames.get()
+                fr = await next_frame()
+                try:
+                    msg = dec.decode(fr)
+                except ValueError as e:
+                    print("skipped:", e)
+                    continue
                 if fr[2] == 0xA1:
                     await send(dec.frame(0xA4, *auth.answer(fr[3:])))
                     continue
-                msg = dec.decode(fr)
                 if msg["type"] == "model":
                     print("model", msg["name"])
                 elif "alerts" in msg:
-                    if not msg["alerts"] and msg["type"] == "alerts":
+                    if not msg["alerts"] and not msg.get("invalid"):
                         print("all clear")
                     for a in msg["alerts"]:
                         value = "%d MHz" % a["mhz"] if "mhz" in a else ""

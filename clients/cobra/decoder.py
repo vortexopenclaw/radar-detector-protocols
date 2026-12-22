@@ -54,12 +54,34 @@ class FrameBuffer:
                     self.buf.clear()
                     break
                 del self.buf[:start]
-            if len(self.buf) < 2 or len(self.buf) < self.buf[1] + 2:
+            if len(self.buf) < 2:
+                break
+            if self.buf[1] == 0:  # len counts cmd, so 0 can't be a frame. Drop the F5 and resync
+                del self.buf[:1]
+                continue
+            if len(self.buf) < self.buf[1] + 2:
                 break
             n = self.buf[1] + 2
             out.append(bytes(self.buf[:n]))
             del self.buf[:n]
         return out
+
+
+def bad_record(r):
+    """A radar record packs 7 bits into each of r0 and r1. Bit 7 set means it isn't a record."""
+    laser = not (r[2] & 0x40) and BANDS.get((r[2] & 0x1F) >> 2) == "Laser"
+    return not laser and bool((r[0] | r[1]) & 0x80)
+
+
+def _alerts(d, out):
+    """Fill out with the alert list. Records with bit 7 in r0 or r1 are skipped and counted in invalid."""
+    if len(d) % 4:
+        raise ValueError("82 data is not a multiple of 4 bytes")
+    recs = [d[i:i + 4] for i in range(0, len(d), 4)]
+    out["alerts"] = [decode_record(r) for r in recs if not bad_record(r)]
+    bad = sum(1 for r in recs if bad_record(r))
+    if bad:
+        out["invalid"] = bad  # not an all clear if alerts is empty
 
 
 def decode_record(r):
@@ -86,6 +108,8 @@ def _ascii(b):
 
 
 def _pairs(b):
+    if len(b) % 2:
+        raise ValueError("odd number of bytes in a pair list")
     return {"%02X" % b[i]: b[i + 1] for i in range(0, len(b) - 1, 2)}
 
 
@@ -94,15 +118,24 @@ def decode(fr):
     if len(fr) < 3 or fr[0] != 0xF5 or len(fr) != fr[1] + 2:
         raise ValueError("not a complete F5 frame: %s" % bytes(fr).hex(" "))
     cmd, d = fr[2], bytes(fr[3:])
-    out = {"cmd": "%02X" % cmd}
+    try:
+        return _decode(cmd, d, {"cmd": "%02X" % cmd})
+    except IndexError:
+        raise ValueError("%02X body too short: %s" % (cmd, bytes(fr).hex(" "))) from None
+
+
+def _decode(cmd, d, out):
     if cmd == 0x82:
-        if len(d) % 4:
-            raise ValueError("82 data is not a multiple of 4 bytes")
-        out.update(type="alerts", alerts=[decode_record(d[i:i + 4]) for i in range(0, len(d), 4)])
+        out["type"] = "alerts"
+        _alerts(d, out)
     elif cmd == 0x99:
         out.update(type="status", status=d[0], muted=bool(d[0] & 0x04))
-        if len(d) > 1:
+        if len(d) > 1:  # combined status frame. Not seen from a RAD yet
             out["alert_frame"] = "%02X" % d[1]
+            if d[1] == 0x82:
+                _alerts(d[2:], out)
+            else:  # unknown suffix: keep it raw
+                out["data"] = d[2:].hex(" ").upper()
     elif cmd == 0x95:
         out.update(type="model", family=d[0], name=_ascii(d[1:]))
     elif cmd == 0x92:

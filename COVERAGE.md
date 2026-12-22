@@ -13,9 +13,9 @@ Every page uses the reference format: direction, byte table, and a captured exam
 
 | Page | Messages | Captured example | No example yet | Withheld | Client | Test vectors |
 |---|---|---|---|---|---|---|
-| Escort | 45 | 37 | 4 | 4 | MaxCam 360c, Max 4 | 198 frames, 7 streams, 51 client frames |
+| Escort | 45 | 37 | 4 | 4 | MaxCam 360c, Max 4 | 200 frames, 7 streams, 51 client frames |
 | Escort M2 | 18 | 14 | 0 | 4 | none (no alerts) | 9 frames, 2 streams, 8 client frames |
-| Cobra | 38 | 34 | 0 | 4 | RAD 700i, RAD 490i, RAD 480i | 65 frames, 2 streams, 16 client frames |
+| Cobra | 38 | 34 | 0 | 4 | RAD 700i, RAD 490i, RAD 480i | 67 frames (65 RAD, 2 Road Scout), 2 streams, 16 client frames |
 | Uniden | 19 | 16 | 2 | 1 | all five models | 88 values, 27 commands, 64 setting offsets |
 | Radenso DS1 | 7 | 6 | 1 | 0 | DS1 | 17 values, 7 commands |
 | Valentine One | 13 | 5 | 7 | 1 | V1 Gen2 | 13 frames, 1 stream, 2 client frames |
