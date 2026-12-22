@@ -107,7 +107,7 @@ pairing:
       note: "an observation, not a conclusion. The official app with the Ci is not captured yet"
 
 login:
-  Max 360c: {order: "A3, then A1 and A2 together, A4, A5 00, A3 01, a second A1, A4, A3 00. Same shape as the Max 360c Mk II", pre_login: true, status: verified}
+  Max 360c: {order: "A3, then A1 and A2 together, A4, A5 00, A3 01 and a second A1 in either order, A4, A3 00. Same shape as the Max 360c Mk II", pre_login: true, status: verified}
   Max 3: {order: "A3, then A1 and A2 together, one A4, A3 00 before any A5", rechallenge: "none. One A1 in 28 minutes with the official app", status: verified}
   Max 4: {rechallenge: "sends a new A1 about every 7.5 s for the whole session. Answer each with A4", status: verified, official_app: open}
   Redline 360c: {a1: "sent right after its first A2, before A5", status: verified}
@@ -124,8 +124,8 @@ framing:
   status: verified
 
 requests:
-  - {cmd: "80", name: lock out current alert, frame: "F5 01 80", risk: persistent, status: inferred, models: [Redline 360c, MaxCam 360c, Max 4], note: "not tried. Not tried on the Max 360c. Verified on the Cobra, see cobra/opcodes.yaml. Max 360 Mk II with no GPS fix: refused with F5 02 84 01. Not tried on the Max 3"}
-  - {cmd: "81", name: unlock, frame: "F5 01 81", risk: persistent, status: inferred, models: [Redline 360c, MaxCam 360c, Max 4], note: "not tried. Verified on the Cobra, see cobra/opcodes.yaml"}
+  - {cmd: "80", name: lock out current alert, frame: "F5 01 80", risk: persistent, status: verified, models: [Redline 360c, MaxCam 360c, Max 4], note: "verified on the Redline 360c from the official app. No reply frame. Band byte 29 becomes 09 in the next record. Acts on the first live record. Inferred on the MaxCam 360c and Max 4. Not tried on the Max 360c. Verified on the Cobra, see cobra/opcodes.yaml. Max 360 Mk II with no GPS fix: refused with F5 02 84 01. Not tried on the Max 3"}
+  - {cmd: "81", name: unlock, frame: "F5 01 81", risk: persistent, status: verified, models: [Redline 360c, MaxCam 360c, Max 4], note: "verified on the Redline 360c from the official app. No reply frame. Band byte 09 becomes 29 in the next record. Which record it acts on with several locked out is open. Inferred on the MaxCam 360c and Max 4. Verified on the Cobra, see cobra/opcodes.yaml"}
   - {cmd: "82", name: setting info, frame: "F5 02 82 <n>", reply: "8B", risk: read-only, status: verified}
   - {cmd: "83", name: change setting, frame: "F5 03 83 <n> <v>", reply: "F5 03 8A <n> <v>", risk: risky, status: verified, note: "ignored before login. Numbers and values differ per model", example_redline_ci_360c: "F5 03 83 09 02, reply F5 03 8A 09 02 in 167 ms"}
   - {cmd: "84", name: all settings, frame: "F5 02 84 00", reply: "8A", risk: read-only, status: verified}
@@ -141,6 +141,7 @@ requests:
   - cmd: "9E"
     name: mute and unmute
     risk: reversible
+    risk_note: "only where 9E 00 works. The Redline 360c, Max 3, and Max 360c echo 9E 00 and stay muted until the alert ends. An echo is not an unmute. Don't retry a mute on a locked-out alert, see Lockout"
     status: verified
     per_model:
       Redline 360c: {mute: "F5 02 9E 01 (verified)", unmute: "none. 9E 00 is echoed and ignored (verified)"}

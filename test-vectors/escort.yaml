@@ -379,6 +379,16 @@ frames:
     expect:
       type: alerts
       alerts: [{band: X, mhz: 10511, arrow: 1, front: 3, rear: 0, bit5: true}, {band: X, mhz: 10525, arrow: 1, front: 0, rear: 0, bit5: true}, {band: K, mhz: 24174, arrow: 0, front: 0, rear: 10, bit5: false}]
+  - name: AE body inside an A9 frame, skipped, not an X alert and not an all clear
+    model: Redline Ci 360c
+    source: ci-devtrace
+    hex: "F5 06 A9 AE 05 00 00 01"
+    expect: {type: alerts, form: long, alerts: [], invalid: 1}
+  - name: locked-out K then an AE body in one A9, keep the K
+    model: Redline Ci 360c
+    source: ci-devtrace
+    hex: "F5 0B A9 6E 3C 09 00 00 AE 02 00 00 01"
+    expect: {type: alerts, form: long, alerts: [{band: K, mhz: 24174, bit5: false}], invalid: 1}
   - name: muted by its own button
     model: Redline Ci 360c
     source: ci-devtrace

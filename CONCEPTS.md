@@ -161,7 +161,7 @@ Both sides challenge each other. The order:
 5. You answer it with `A4`.
 6. The detector sends `F5 02 A3 00`: accepted.
 
-`A1`, `A2`, `A3`, and `A4` each carry 10 data bytes. **This repo doesn't document how the answers are computed and doesn't publish keys.** It only names the opcodes so a parser can recognize them. The reference clients take the login as a module you supply.
+Your `A3` and `A4` and the detector's `A1` and `A2` each carry 10 data bytes. The detector's `A3` carries one status byte. An `A4` from the detector after your `A6` is a connection delay reply (`F5 03 A4 05 00`), not a login frame. **This repo doesn't document how the answers are computed and doesn't publish keys.** It only names the opcodes so a parser can recognize them. The reference clients take the login as a module you supply.
 
 Brand differences:
 

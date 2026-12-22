@@ -2,6 +2,20 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.11.12 (2026-12-22)
+
+Corrections from an outside review. No byte value changed and nothing moved to Verified on the review alone.
+
+- Decoders: a radar record with bit 7 set in r0 or r1 is skipped and counted in `invalid`, so the Ci's `AE` body in an `A9` frame is no longer an X alert at 686 MHz. A list of only skipped records is not an all clear. The Cobra decoder keeps the records in a combined `99` frame. The Escort decoder keeps an unknown combined suffix raw instead of reading it as a long list. Short Escort records now carry `bit5`. A zero length byte no longer makes a two-byte frame, a body too short for its opcode raises `ValueError`, and an odd pair list is rejected.
+- Clients: the Cobra client shows laser as present until the model reply says RAD 700i. Both clients use one deadline per login stage, stop when the poll task fails instead of waiting forever, skip frames the decoder rejects, and refuse a detector with no name. The Escort client prints all clear for a combined empty list too, and refuses the Redline Ci 360c with an accurate reason (its pre-login need is open).
+- `escort/PROTOCOL.md`: the new `A1` and `A3 01` come together, accept either order. The Max 360c Mk II numeric comparison line removed, question 183. Ci drop notes: normal gaps overlap the silence before a drop, the cause stays open, and the `A9` share is stated as 75% of last writes against 63% of all writes. A pending lockout or unlock is not resent on its own after a reconnect. The short form allows several records.
+- `CONCEPTS.md`: login lengths by direction. The detector's `A3` is one status byte.
+- `CLIENT-GUIDE.md`: the same Ci drop and resend changes.
+- Redline 360c lockout brought up to date in questions 13 and 14, the missing-example list, `escort/opcodes.yaml`, and the Cobra comparison table.
+- `opcodes.yaml`: `9E` gets a `risk_note` on models where unmute doesn't work. Cobra `85` replies with the block as stored, since the RAD 700i rewrites b4.
+- `cobra/PROTOCOL.md`: DualPro start replies no longer say every RAD sends `A8 05`. The RAD 700i sends `07`.
+- `COVERAGE.md`: Cobra 67 frames (65 RAD, 2 Road Scout), Escort 200. Two Ci frames added to `test-vectors/escort.yaml` and `tests/test_decoder_guards.py` added.
+
 ## 0.11.11 (2026-12-17)
 
 Uniden R8W with several signals at once.

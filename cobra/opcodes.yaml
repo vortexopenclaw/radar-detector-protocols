@@ -82,10 +82,11 @@ requests:
   - {cmd: "81", name: unlock, frame: "F5 01 81", reply: "F5 02 86 6F", risk: persistent, status: verified}
   - {cmd: "83", name: change setting, frame: "F5 03 83 <n> <v>", reply: "F5 03 8A <n> <v>", risk: risky, status: verified, note: "Cobra numbers and values, not the Redline 360c's"}
   - {cmd: "93", name: write marker bits, frame: "F5 03 93 <m1> <m2>", reply: "F5 03 97 <m1> <m2>", models: [RAD 490i, RAD 700i], risk: persistent, status: verified, note: "m1 bit 0 red light camera, bit 1 speed camera, bit 3 speed trap. m2 00. Write back every bit you read, including bit 4"}
-  - {cmd: "85", name: write band block, frame: "F5 06 85 <b0> 00 00 00 <b4>", reply: "F5 06 8C with the same bytes", risk: persistent, status: verified, note: "write back every byte you read. Verified on the RAD 700i and RAD 490i"}
+  - {cmd: "85", name: write band block, frame: "F5 06 85 <b0> 00 00 00 <b4>", reply: "F5 06 8C with the block as stored", risk: persistent, status: verified, note: "write back every byte you read. Verified on the RAD 700i and RAD 490i. The RAD 700i stores b4 02 as 06 and 04 as 00, so compare the 8C reply, not your write"}
   - cmd: "9E"
     name: mute and unmute
     risk: reversible
+    risk_note: "unmute works on the RAD 700i. On the RAD 490i 9E 00 is echoed with its effect open. An echo is not an unmute. A mute press on a locked-out alert removed the lockout on the RAD 700i, so don't retry a mute there"
     status: verified
     mute: "F5 02 9E 01"
     unmute: "F5 02 9E 00"

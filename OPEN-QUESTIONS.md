@@ -6,7 +6,7 @@ Everything I don't know yet, grouped by detector. Each item says what would answ
 
 Run every test parked, on your own detector. Note original settings before changing them, and put them back after.
 
-Numbers stay fixed so links don't break. Questions 100 to 104 were added in 0.9.0, 105 to 109 in 0.9.3, 110 to 129 in 0.10.0, 130 in 0.10.2, 131 to 135 in 0.10.3, 136 and 137 in 0.10.4, 138 and 139 in 0.10.6, 140 and 141 in 0.10.7, 142 in 0.10.8, 143 and 144 in 0.10.9, 145 and 146 in 0.10.10, 147 in 0.10.11, 148 and 149 in 0.10.12, 150 to 152 in 0.10.14, 153 to 165 in 0.11.0, 166 and 167 in 0.11.1, 168 to 171 in 0.11.3, and 172 to 174 and 179 in 0.11.4, and 180 to 182 in 0.11.6. None were added in 0.10.5. They sit in their detector's section. Each detector also lists its messages with no captured example yet.
+Numbers stay fixed so links don't break. Questions 100 to 104 were added in 0.9.0, 105 to 109 in 0.9.3, 110 to 129 in 0.10.0, 130 in 0.10.2, 131 to 135 in 0.10.3, 136 and 137 in 0.10.4, 138 and 139 in 0.10.6, 140 and 141 in 0.10.7, 142 in 0.10.8, 143 and 144 in 0.10.9, 145 and 146 in 0.10.10, 147 in 0.10.11, 148 and 149 in 0.10.12, 150 to 152 in 0.10.14, 153 to 165 in 0.11.0, 166 and 167 in 0.11.1, 168 to 171 in 0.11.3, and 172 to 174 and 179 in 0.11.4, 180 to 182 in 0.11.6, and 183 in 0.11.12. None were added in 0.10.5. They sit in their detector's section. Each detector also lists its messages with no captured example yet.
 
 A **Lead** is a pointer from a public source (a manual, a support page, a published spec, or arithmetic on our own samples) that narrows a question without closing it. **Capture wanted** describes a capture that would answer it. Leads added in 0.9.1 come from public-source notes by the Dukes app developer.
 
@@ -29,7 +29,7 @@ A **Lead** is a pointer from a public source (a manual, a support page, a publis
 The Escort page gives a real hex example for every message except these. Login bytes and the pre-login step are withheld on purpose and aren't listed.
 
 - **`A6` connection delay request and its `A4` reply** (`F5 03 A4 05 00` was seen from a bench client whose log isn't on disk). **How to answer:** send `F5 01 A6` after the login and log the reply.
-- **`80` lockout and `81` unlock** on any Escort model. Questions 13, 23, 28, and 37.
+- **`80` lockout and `81` unlock** on any Escort model but the Redline 360c. The Max 360 Mk II refused `80` with no GPS fix. Questions 23, 28, 37, and 181.
 - **`AA` actual speed** and **`AD`** from the official app to an Escort model. Both are on the Cobra page. **How to answer:** a capture of the official app with a GPS fix, moving.
 - **`F3` and `F4`** unknown setting replies. **How to answer:** send `F5 02 82 <n>` for a setting number the model lacks.
 - **`9A`, `9B`, `A0`, `A8`, and `C0` requests** from public notes. Not tried.
@@ -39,8 +39,8 @@ The Escort page gives a real hex example for every message except these. Login b
 
 11. **Which way the `A9` arrow points.** r3 bits 5 and 6 and r4 look like arrow and rear strength on the Max 360c Mk II. **How to answer:** hold one K source in front, then behind, then to the side, 30 seconds each, and log r3 and r4 of each record.
 12. **Are the extra Ka records receiver images?** **How to answer:** log one Ka source at several distances and count the records and their spacing.
-13. **Lockout `80` and unlock `81`.** **How to answer:** send `F5 01 80` during a live K alert with a GPS fix, check the next pass, then `F5 01 81`.
-14. **Band byte bit 5.** Only seen set so far on the Redline 360c. **Lead:** on the Redline Ci 360c it was clear on natively locked-out K records and set on live ones. **How to answer:** log records on a returning locked-out K alert.
+13. **Lockout `80` and unlock `81`.** **Answered in 0.10.12** for the official app: `80` and `81` work, no reply frame comes, and band byte `29` becomes `09` and back in the next record. Verified. Still open: which record `81` acts on with several locked out, the detector's own buttons (question 148), and whether a lockout survives a power cycle. **How to answer:** with two K signals locked out, send `F5 01 81` and log which record gets bit 5 back. Then power cycle and check a stored lockout on the next pass.
+14. **Band byte bit 5.** **Answered in 0.10.12:** clear on a locked-out signal and set on a live one, `29` to `09` after `80`. Verified. A locked-out signal that came back 24 s later arrived already at `09`. Number kept so the others don't shift.
 15. **Band block labels on the Redline 360c.** Mostly answered in 0.10.2: from the official app, K-Band is b0 bit 1, Mesta Fusion is b5 bit 1, and MultaRadar CD and CT are b4 `02` and `04`, each toggled on its own. The page has no Expand row. What is left: b0 bit 0 is X-Band by elimination only. **How to answer:** toggle X-Band on the Redline 360c in the official app and log the `85` write.
 16. **What laser r0 means.** Values `00`, `01`, `02`, `09`, and `0A` seen, changing within one alert. **Lead:** on the Redline Ci 360c r0 was always `01` and r1 carried a gun ID, with values like `08` and `0A`. The Redline 360c's r0 values `09` and `0A` look like those. **How to answer:** fire known guns one at a time and log r0 for each. Then cover both laser lenses with opaque tape for 2 minutes and see whether the records stop.
 17. **Does each mute button press send exactly one `80 01`?** **How to answer:** press the button once every 5 seconds for a minute, count the `80 01` frames, and note the screen.
@@ -55,6 +55,7 @@ The Escort page gives a real hex example for every message except these. Login b
 23. **Mute, unmute, and lockout.** **How to answer:** on a live alert send `F5 02 9E 01`, then `F5 02 9E 00`, and log `9E` and `99`. Lockout as for the Redline 360c.
 24. **Laser records.** **How to answer:** a laser gun, logging `A9`, and check whether r0 behaves as on the Redline 360c.
 25. **Setting writes.** The map matches the Redline 360c's by `82` reads only. **How to answer:** change one setting in the official app and log the `83` write and `8A` echo.
+183. **Which pairing method the Max 360c Mk II uses.** The pairing notes say Just Works with the detector reporting NoInputNoOutput. An older note said numeric comparison, and a NoInputNoOutput device can't do that. **How to answer:** pair from scratch with an HCI log running and read the IO capability and auth flags in the SMP Pairing Request and Response.
 
 ## Escort Max 360 Mk II
 

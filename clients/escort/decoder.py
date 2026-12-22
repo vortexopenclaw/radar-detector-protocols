@@ -12,7 +12,7 @@ RX_UUID = "b5e22deb-31ee-42ab-be6a-9be0837aa344"  # notify, detector to client
 
 # Band byte r2: (r2 & 0x1F) >> 2. K, Ka, and laser are Verified. The rest are Inferred.
 BANDS = {0: "X", 1: "Ku", 2: "K", 4: "Ka", 5: "POP", 6: "Laser", 7: "Strelka"}
-# Bit 6 set: the same index picks a photo radar type. Inferred, never seen on a real signal.
+# Bit 6 set: the same index picks a photo radar type. The table is Inferred. Band byte 61 was seen on the Redline Ci 360c.
 PHOTO = {0: "MultaRadar CD", 1: "MultaRadar CT", 2: "Gatso", 3: "VG-2", 4: "Robot"}
 
 # Redline Ci 360c laser record r1, by the source shot at it. Tester entries are
@@ -73,7 +73,12 @@ class FrameBuffer:
                     self.buf.clear()
                     break
                 del self.buf[:start]
-            if len(self.buf) < 2 or len(self.buf) < self.buf[1] + 2:
+            if len(self.buf) < 2:
+                break
+            if self.buf[1] == 0:  # len counts cmd, so 0 can't be a frame. Drop the F5 and resync
+                del self.buf[:1]
+                continue
+            if len(self.buf) < self.buf[1] + 2:
                 break
             n = self.buf[1] + 2
             out.append(bytes(self.buf[:n]))
@@ -99,9 +104,12 @@ def _radar(r0, r1, r2, rec):
 
 
 def decode_short(r):
-    """Short form, four bytes: r0, r1 frequency, r2 band, r3 strength. MaxCam 360c and Max 4."""
+    """Short form, four bytes: r0, r1 frequency, r2 band, r3 strength. MaxCam 360c, Max 4, and Max 3.
+
+    bit5 is band byte bit 5, as in the long form.
+    """
     r0, r1, r2, r3 = r
-    return _radar(r0, r1, r2, {"band": _band(r2), "strength": r3})
+    return _radar(r0, r1, r2, {"band": _band(r2), "strength": r3, "bit5": bool(r2 & 0x20)})
 
 
 def decode_long(r):
@@ -116,11 +124,21 @@ def decode_long(r):
     return _radar(r0, r1, r2, rec)
 
 
-def _alerts(cmd, d):
+def _bad_radar(r):
+    """A radar record packs 7 bits into each of r0 and r1. Bit 7 set means it isn't a record."""
+    return _band(r[2]) != "Laser" and bool((r[0] | r[1]) & 0x80)
+
+
+def _alerts(cmd, d, out):
+    """Fill out with the alert list. Records with bit 7 in r0 or r1 are skipped and counted in invalid."""
     size, fn = (4, decode_short) if cmd == 0x82 else (5, decode_long)
     if len(d) % size:
         raise ValueError("%02X data is not a multiple of %d bytes" % (cmd, size))
-    return [fn(d[i:i + size]) for i in range(0, len(d), size)]
+    recs = [d[i:i + size] for i in range(0, len(d), size)]
+    out.update(form="short" if cmd == 0x82 else "long", alerts=[fn(r) for r in recs if not _bad_radar(r)])
+    bad = sum(1 for r in recs if _bad_radar(r))
+    if bad:
+        out["invalid"] = bad  # not an all clear if alerts is empty
 
 
 def _ascii(b):
@@ -128,6 +146,8 @@ def _ascii(b):
 
 
 def _pairs(b):
+    if len(b) % 2:
+        raise ValueError("odd number of bytes in a pair list")
     return {"%02X" % b[i]: b[i + 1] for i in range(0, len(b) - 1, 2)}
 
 
@@ -136,13 +156,23 @@ def decode(fr):
     if len(fr) < 3 or fr[0] != 0xF5 or len(fr) != fr[1] + 2:
         raise ValueError("not a complete F5 frame: %s" % bytes(fr).hex(" "))
     cmd, d = fr[2], bytes(fr[3:])
-    out = {"cmd": "%02X" % cmd}
+    try:
+        return _decode(cmd, d, {"cmd": "%02X" % cmd})
+    except IndexError:
+        raise ValueError("%02X body too short: %s" % (cmd, bytes(fr).hex(" "))) from None
+
+
+def _decode(cmd, d, out):
     if cmd in (0x82, 0xA9):
-        out.update(type="alerts", form="short" if cmd == 0x82 else "long", alerts=_alerts(cmd, d))
+        out["type"] = "alerts"
+        _alerts(cmd, d, out)
     elif cmd == 0x99:
         out.update(type="status", status=d[0], muted=bool(d[0] & 0x04))
         if len(d) > 1:  # combined status frame: an alert list frame without F5 and len
-            out.update(form="short" if d[1] == 0x82 else "long", alerts=_alerts(d[1], d[2:]))
+            if d[1] in (0x82, 0xA9):
+                _alerts(d[1], d[2:], out)
+            else:  # unknown suffix: keep it raw
+                out.update(alert_frame="%02X" % d[1], data=d[2:].hex(" ").upper())
     elif cmd == 0x95:
         out.update(type="model", family=d[0], name=_ascii(d[1:]))
     elif cmd == 0x92:

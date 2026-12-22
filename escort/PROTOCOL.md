@@ -56,6 +56,7 @@ sequenceDiagram
     P->>D: F5 02 A5 00
     D-->>P: F5 0B A1 + 10 bytes, a new challenge
     D-->>P: F5 02 A3 01, not logged in yet
+    Note over P,D: The new A1 and A3 01 come in one notification. Accept either order
     P->>D: F5 0B A4 + 10 bytes, your answer
     D-->>P: F5 02 A3 00, login accepted
     D-->>P: F5 02 A6 01, F5 01 A7
@@ -122,7 +123,7 @@ F5  len  cmd  data...
 - **Pre-login step on the Redline 360c, Max 360c, and Max 360c Mk II.** The official app performs an extra step before the login on the Redline 360c, the Max 360c, and the Max 360c Mk II. Details are withheld for now while we follow up with the manufacturer. A third-party client that skips it pairs and subscribes, but gets no reply at all to `A3` or `94`. Verified. That the step is required for the login is Inferred. Back off and show a clear status instead of re-pairing in a loop.
 - The official app performed the same withheld step on the MaxCam 360c, before its `A3`. Verified. A third-party client logged in to the MaxCam 360c without it earlier, so it isn't needed there. Verified.
 - **Max 360c needs an encrypted, bonded link before the account characteristic write.** Until the link is paired and encrypted the write is refused with ATT error `05`. Verified.
-- **Max 360c Mk II needs an encrypted, bonded link before the account characteristic write.** It uses numeric comparison pairing. Without the bond the write fails with ATT error `05`, and the detector does not answer until the link is bonded and encrypted. Verified.
+- **Max 360c Mk II needs an encrypted, bonded link before the account characteristic write.** Without the bond the write fails with ATT error `05`, and the detector does not answer until the link is bonded and encrypted. Verified. An earlier version of this page also said numeric comparison, which a NoInputNoOutput detector can't do. Which method it uses is question 183.
 - **Max 360 Mk II uses LE Legacy pairing.** Just Works, with the detector reporting NoInputNoOutput, bonding, and no Secure Connections. The Redline 360c and Max 360c Mk II use LE Secure Connections. The first write before pairing is refused with ATT error `05`, which starts pairing. Verified, firmware `2.066X4.1965`. Legacy Just Works has no protection against a sniffer present during pairing, so treat a bond on this model as convenience, not secrecy. Inferred.
 - **Max 3 uses LE Legacy pairing**, like the Max 360 Mk II. Just Works, the detector reports NoInputNoOutput, bonding, no Secure Connections. The first `F5` write before pairing is refused with ATT error `05`, which starts pairing. Verified, firmware `2.038V1.024`. The same sniffer caveat applies. Inferred.
 - **Max 360c: LE Legacy pairing seen when the phone didn't ask for Secure Connections.** The first account write before pairing is refused with ATT error `05`, which starts pairing. The phone asked for bonding and MITM without Secure Connections. The detector answered NoInputNoOutput, bonding, Secure Connections, no MITM. With no SC from the phone the result was LE Legacy Just Works. Verified, firmware `1.032K3.000N3.008`. The detector's own response had the SC bit, so Legacy came from the phone's request. Whether a phone that asks for SC gets it is untested, question 180.
@@ -196,7 +197,7 @@ Device Information on the Max 360c:
 - No PnP ID characteristic. The Max 360c Mk II has one.
 - Serial Number: present. Never publish yours.
 - `95` reply `F5 0B 95 00 4D 61 78 20 33 36 30 63 00` (`Max 360c`, mixed case). `92` reply `F5 13 92 40` followed by `1.032K3.000N3.008`, with no `00`.
-- Login: `A3`, then `A1` and `A2` together, `A4`, `A5 00`, `A3 01`, a second `A1`, `A4`, and `A3 00`. The same shape as the Max 360c Mk II. Bytes withheld.
+- Login: `A3`, then `A1` and `A2` together, `A4`, `A5 00`, `A3 01` and a second `A1`, `A4`, and `A3 00`. The same shape as the Max 360c Mk II. Bytes withheld.
 - Start replies: `81 01`, `A8 07`, `85 0A`, `AB 00`, `8F 27 02 7F 7F 02 00`, `9B 1B 21`, `97 03 01`, `8C 20 00 7A 01 00 00`. `D1 00` gets `F5 02 F0 D1`.
 
 Device Information on the MaxCam 360c:
@@ -224,7 +225,7 @@ Your challenge `A3`, the detector's answer `A2`, then `F5 02 A5 00`, the detecto
 
 - **`A5` is `F5 02 A5 00`.** Earlier versions of this page said `F5 01 A5`. Every capture shows the two-byte form: the official app sent `F5 02 A5 00` to the Redline 360c, the Max 4, and the Max 360c Mk II, seven times in all, and never `F5 01 A5`. Verified.
 - The MaxCam 360c didn't send its challenge until it got `A5`. The Max 4 and Redline 360c send their challenge `A1` right after their first answer `A2`, or even before it, before any `A5`. Accept `A1` at any point after your `A3`.
-- The Redline 360c, Max 360c, and Max 360c Mk II sent `F5 02 A3 01` after `A5`, then a new `A1`. After the app answered it, `F5 02 A3 00` followed. Verified. That `01` means "not logged in yet" is Inferred.
+- The Redline 360c, Max 360c, and Max 360c Mk II sent `F5 02 A3 01` and a new `A1` after `A5`. On the Redline 360c both came in one notification. Accept them in either order. After the app answered the `A1`, `F5 02 A3 00` followed. Verified. That `01` means "not logged in yet" is Inferred.
 - **Max 4 re-challenges.** For the whole session the Max 4 sends a new `A1` about every 7.5 seconds. Answer each with `A4`. Login state replies follow, and the link stays up. Verified with a third-party client. Whether the official app sees the same is open. Don't log every round.
 - **Max 3 login.** `A3`, then `A1` and `A2` together 30 ms apart, one `A4`, and `A3 00` before any `A5`. The Max 3 sent one `A1` in 28 minutes with the official app, so unlike the Max 4 it didn't re-challenge. Verified.
 
@@ -1203,7 +1204,7 @@ The Cobra RAD 700i, RAD 490i, and RAD 480i use this form too. Their samples and 
   - Max 3: `00` to `1F`. It falls 6 per frame as an alert ends (`1F 19 13 0D 07 01`), then radar records repeat at `00` for 2 to 5 frames before `F5 01 82`. Laser ended at `04` with no `00` records. Verified.
 - No direction byte.
 - `F5 01 82` is the all clear. The Max 4 keeps sending its record at strength `00` for about 4 seconds after a signal fades, then sends the all clear. Verified.
-- Only one record per frame seen so far. Several per frame is Inferred from the length. Where the Redline 360c sent a second Ka image record, the Max 4 sent one record. Verified.
+- One record per active signal, so a frame can carry several. The Max 3 sent two Ka records in one frame, below. See Several signals in one frame under `82`. Where the Redline 360c sent a second Ka image record, the Max 4 sent one record. Verified.
 
 ```text
 F5 05 82  5A 0E  32  06      MaxCam 360c, Ka, strength 6
@@ -1945,9 +1946,9 @@ These are observations from three runs. The cause is open.
 - **Second set of drives.** The drop rate ranged from about 0.35 to about 3 a minute. The longest Ci session seen was 674 s. All drops were CBError 6. No CBError 15 this time. Verified.
 - That the Ci's radio or firmware stalls and iOS's short supervision timeout then ends the link is one reading. Inferred. A capture of the official app on the same Ci would tell whether the drops follow the Ci or the client.
 - **A 10 minute drive.** 24 drops, all CBError 6, 14 with the app in the foreground and 10 in the background. 9 came within 5 s of connecting, 2 of them during setup. 4 connects failed with CBError 15. Verified, a third-party iPhone client's log.
-- **The silence before a drop is short.** The Ci's notifications normally came a median 613 ms apart (90% within 1051 ms). Before each drop they just stopped, and the shortest silence before a drop was 738 ms. Write responses over 200 ms rose from 7.9% to 18.4% in the last 3 s before drops. Verified from the same log. A link supervision timeout of about 0.75 to 1 s, set by the Ci, fits that. Inferred. Apple recommends 2 to 6 s, and an iOS app can't change it.
-- **The client's writes didn't explain it.** 645 writes, all with response, one at a time. The `A9` speed reply was the last write before 18 of 24 drops, which matches its 63% share of all writes. Verified.
-- **What a client must do about it.** A frame that is queued, or written but not yet answered, when the link drops is lost. One lockout `80` sat behind an unanswered write and never went out, while the client had already told the driver it was saved. Verified. Keep a pending lockout or unlock across the drop, send it again after the reconnect only if the same signal is live, and give up after a set time. Inferred.
+- **The silence before a drop is short.** The Ci's notifications normally came a median 613 ms apart (90% within 1051 ms). Before each drop they just stopped, and the shortest silence before a drop was 738 ms. Write responses over 200 ms rose from 7.9% to 18.4% in the last 3 s before drops. Verified from the same log. Normal gaps overlap the silence before a drop, so about 1 s of silence doesn't predict a drop by itself. A short link supervision timeout set by the Ci is one possible cause. Inferred. Notification gaps don't measure it, and the cause is open. Apple recommends 2 to 6 s, and an iOS app can't change it.
+- **The client's writes didn't explain it.** 645 writes, all with response, one at a time. The `A9` speed reply was the last write before 18 of 24 drops (75%). It is 63% of all writes, so it comes before a drop a little more often than its share, not by a margin that points to it. Verified.
+- **What a client must do about it.** A frame that is queued, or written but not yet answered, when the link drops is lost. One lockout `80` sat behind an unanswered write and never went out, while the client had already told the driver it was saved. Verified. Don't send a pending lockout or unlock again on your own after the reconnect. If the first one did land, a second `80` locks the next live record, not yours. Show it as not confirmed, read bit 5 in the fresh alert list, and let the driver ask again. Inferred.
 
 ### Doubled replies (observation)
 
@@ -2015,7 +2016,7 @@ Each of these was found in a real third-party client. The fix is on this page.
 - **Matching a saved lockout to a live signal by exact frequency.** The same X read 10522 to 10525 MHz within seconds. Use a tolerance. See Frequency under Alert records.
 - **Telling the driver it's stored in the detector when the frame was only queued.** No reply comes. Only band byte bit 5 proves it, and a link drop can lose the frame. See Link drops under Redline Ci 360c.
 - **Hard-coding GATT handles across Escort models.** The Max 360c has the account and extra characteristics one handle lower than the Redline 360c and Max 360c Mk II. Discover every characteristic by UUID.
-- **Treating a Ci link drop as the end of the session.** The Ci drops often and comes back within seconds. Keep alerts and pending commands across it.
+- **Treating a Ci link drop as the end of the session.** The Ci drops often and comes back within seconds. Keep alerts across it. Show a pending command as not confirmed and don't resend it on your own.
 
 ## Dash cam (MaxCam 360c)
 
