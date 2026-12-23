@@ -5,7 +5,7 @@ All notable changes to this repository. Dates are UTC.
 ## 0.14.2 (2026-12-23)
 
 - Model names are now written R4w, R8w, and R9w, the way Uniden writes them. Text the detectors and Uniden's servers send keeps its capital W, such as `R8W@xx`, so match it exactly.
-- `uniden/SETTINGS-FILE.md`: Laser TP Mode added for the R4w, Pulse and Receive Verified.
+- `uniden/SETTINGS-FILE.md`: Laser TP Mode added for the R4w: Constant, Pulse, and Receive, Verified.
 
 ## 0.14.1 (2026-12-23)
 
