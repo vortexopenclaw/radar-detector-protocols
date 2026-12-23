@@ -20,7 +20,7 @@ This is a first version with known gaps. Everything I know so far is in the dete
 
 | Detector | Folder | Where it stands |
 |---|---|---|
-| Uniden R4, R4W, R8, R8W, R9W | [`uniden/`](uniden/PROTOCOL.md) | Most complete. Text protocol. Alerts (including MRCD on the R8W), telemetry, mute, unmute, laser jammer modes, and lockout work. Settings mapped from official app sweeps of the R8W and R4. |
+| Uniden R4, R4w, R8, R8w, R9w | [`uniden/`](uniden/PROTOCOL.md) | Most complete. Text protocol. Alerts (including MRCD on the R8w), telemetry, mute, unmute, laser jammer modes, and lockout work. Settings mapped from official app sweeps of the R8w and R4. |
 | Valentine One Gen2 | [`valentine-one/`](valentine-one/PROTOCOL.md) | Valentine publishes the ESP protocol. We cover how it fits together and what we confirmed, and link to the official spec. |
 | Valentine One Gen1 | [`valentine-one/GEN1.md`](valentine-one/GEN1.md) | Through a V1connection LE module, firmware V3.8945. Same ESP packets. Laser shows only in display data, never in the alert table. Mode letters, region bits, and mute confirmed. |
 | Escort Redline 360c | [`escort/`](escort/PROTOCOL.md) | Binary `F5` frames behind a login, plus a pre-login step whose details are withheld. Alerts, mute, the physical mute button, and the full settings, band, marker, and K filter maps are confirmed, with band labels from the official app. No unmute. Lockout and unlock (`80`, `81`) confirmed. Direction is Inferred. Laser `r0` is open. |
@@ -40,7 +40,7 @@ This is a first version with known gaps. Everything I know so far is in the dete
 | TMG | [`tmg/`](tmg/PROTOCOL.md) | A laser jammer. Early and partial. Classic Bluetooth serial, not LE. Pairing, the firmware banner, the heartbeat, and the app's frames are confirmed. The unit ignored every command on our bench, so what the commands do is open. |
 | Escort M2 dash cam | [`escort/M2.md`](escort/M2.md) | Not a detector. Its own `AA 55` frames over BLE. Framing, 19 settings, the Wi-Fi access point switch, driver ID, and SD card commands confirmed. |
 
-Not Bluetooth, but useful with it: [`uniden/SETTINGS-FILE.md`](uniden/SETTINGS-FILE.md) covers the `.bin` settings files that Uniden's computer software saves for its R series detectors. The R8W, R8, and R4W are mapped so far, so you can read one or build a changed copy.
+Not Bluetooth, but useful with it: [`uniden/SETTINGS-FILE.md`](uniden/SETTINGS-FILE.md) covers the `.bin` settings files that Uniden's computer software saves for its R series detectors. The R8w, R8, and R4w are mapped so far, so you can read one or build a changed copy.
 
 The Escort M2 dash cam advertises the Cobra service id but isn't a detector and doesn't use the `F5` protocol. Detector clients should skip it. Its own control channel is on [`escort/M2.md`](escort/M2.md).
 
@@ -53,7 +53,7 @@ CONCEPTS.md                shared ideas: connection, pairing, framing, checksums
 CLIENT-GUIDE.md            client behavior: connecting, mute, lockout, alerts, settings, testing
 <brand>/PROTOCOL.md        the detector page, for people
 valentine-one/GEN1.md      the Valentine One Gen1 through a V1connection LE
-uniden/SETTINGS-FILE.md    Uniden R series settings files (.bin), with the R8W map in settings-file.yaml
+uniden/SETTINGS-FILE.md    Uniden R series settings files (.bin), with the R8w map in settings-file.yaml
 <brand>/opcodes.yaml       the same facts, for code
 clients/<brand>/           reference client.py and decoder.py for each brand
 clients/escort/m2.py       decoder for the Escort M2 dash cam
@@ -81,7 +81,7 @@ Talk to a detector you own, parked. Install bleak, then run the client for your 
 
 ```sh
 pip install bleak
-python clients/uniden/client.py             # R4, R4W, R8, R8W, R9W. Bond in BT Pairing first
+python clients/uniden/client.py             # R4, R4w, R8, R8w, R9w. Bond in BT Pairing first
 python clients/radenso-ds1/client.py        # DS1. Bond in pairing mode first. Polls, never writes settings
 python clients/valentine-one/client.py      # V1 Gen2. No pairing
 python clients/escort/client.py --auth my_auth.py   # MaxCam 360c, Max 4. Bond first

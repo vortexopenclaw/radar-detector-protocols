@@ -1,4 +1,4 @@
-"""Minimal Uniden R4, R4W, R8, R8W, and R9W client: connect, subscribe, print alerts.
+"""Minimal Uniden R4, R4w, R8, R8w, and R9w client: connect, subscribe, print alerts.
 
     pip install bleak
     python client.py [--mute]

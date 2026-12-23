@@ -14,7 +14,7 @@ Most Inferred items here come from Radenso's own Android app, Radenso Nexus, whi
 
 **Never send Uniden setting numbers to a DS1.** The same index means a different thing, and some DS1 indexes are one-shot actions that can't be undone. Inferred.
 
-- `BTreqSETC:53=1` sets display color Amber on a Uniden R8W. On a DS1, index 53 is "delete all user marks", and writing 1 triggers it.
+- `BTreqSETC:53=1` sets display color Amber on a Uniden R8w. On a DS1, index 53 is "delete all user marks", and writing 1 triggers it.
 - On a DS1, index 54 deletes all GPS lockouts, and index 47 sets the home location.
 - Uniden index 1 is sensitivity. On a DS1 it is voice.
 

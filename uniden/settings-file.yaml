@@ -1,8 +1,8 @@
-# Uniden R8W settings file (.bin), machine-readable. UI firmware 144.
+# Uniden R8w settings file (.bin), machine-readable. UI firmware 144.
 # Offsets count from the start of the file. A value is the byte ANDed with its mask, not shifted.
 # complete: false means only some of the menu's values were seen, so the field may be wider than its mask. Don't write a value that isn't listed.
 schema_version: 1
-model: R8W
+model: R8w
 ui_firmware: 144
 status: verified
 risk: persistent
