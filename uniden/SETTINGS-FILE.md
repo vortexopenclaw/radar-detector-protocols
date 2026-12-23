@@ -1,49 +1,71 @@
-# Uniden R8W settings file (.bin)
+# Uniden R series settings files (.bin)
 
-Uniden's update software for computers can save a detector's settings to a small `.bin` file and load them back. This isn't Bluetooth, but it holds the same settings as the [Bluetooth settings table](PROTOCOL.md#settings) in a different, packed layout. This page covers the R8W with UI firmware 144, and lists what is [different on the R8](#r8-differences-verified-r8-ui-firmware-145). The layout is not the same on every model, so don't use this map on another one.
+Uniden's R Series Tool, the update software for computers, can save a detector's settings to a small `.bin` file and load them back. This isn't Bluetooth, but the file holds the same settings as the [Bluetooth settings table](PROTOCOL.md#settings) in a different, packed layout.
+
+Every model seen so far uses the same kind of file: the same markers, the same header, and the same K and Ka block records. **Where each setting sits inside the file depends on the model, and sometimes on the firmware.** So this page starts with what is shared, then has a section for each model that has been mapped.
 
 Each fact is tagged **Verified** (seen working on a real detector), **Inferred** (from patterns, not yet confirmed), or **Documented by the manufacturer**. A heading tagged Verified covers everything under it. Things I don't know yet are in [Open questions](../OPEN-QUESTIONS.md).
 
-Machine-readable map: [`settings-file.yaml`](settings-file.yaml). Reference code: [`settings_file.py`](../clients/uniden/settings_file.py), which reads a file and builds a changed one. Test vector: [`uniden-settings-file.yaml`](../test-vectors/uniden-settings-file.yaml).
+## Models
+
+| Model | Model code | File size | Firmware seen | Settings map |
+|---|---|---|---|---|
+| R8W | `70` | 278 | 142, 144 | [Verified on 144](#settings-map-r8w-and-r8), 134 of 135 settings |
+| R8 | `48` | 278 | 144, 145 | [Verified on 145](#settings-map-r8w-and-r8), same map as the R8W with [these differences](#r8-differences-verified-r8-ui-firmware-145) |
+| R4W | `60` | 102, or 86 on firmware 122 | 122, 127, 129 | [Its own layout](#r4w), being mapped now |
+| R4 | `38` | 102 | 142 | Not mapped. From two saved files, Inferred |
+| R7 | `1C` | 278 | 153 | Not mapped. From two saved files, Inferred |
+| R3, R9W, and others | | | | No files seen yet |
+
+Machine-readable map: [`settings-file.yaml`](settings-file.yaml). Reference code: [`settings_file.py`](../clients/uniden/settings_file.py), which reads a file and builds a changed one. Test vector: [`uniden-settings-file.yaml`](../test-vectors/uniden-settings-file.yaml). These three cover the R8W only for now, and the code refuses files from other models.
 
 ```mermaid
 flowchart LR
   A[Read settings from the detector] --> B[Save the .bin file]
-  B --> C[Change masked bits only]
-  C --> D[Open the file and store it to the detector]
-  D --> E[Read back and compare]
+  B --> C[Check the model code]
+  C --> D[Change masked bits only]
+  D --> E[Open the file and store it to the detector]
+  E --> F[Read back and compare]
 ```
 
 ## Before you write a file
 
-- Files made by the official software load onto the detector and read back the same, except the six bytes under [Quirks](#quirks-verified-r8w). Verified.
-- A file built by the reference code from factory defaults, with 118 settings applied, also loads through the official software and reads back byte for byte. Verified on the R8W with UI firmware 144.
-- Settings change how the detector warns you. Save your own settings first, and read the detector back after every store.
+- Check the [model code](#model-code-verified-r8w-r8-r4w) and the firmware number first. Don't use one model's map or file on another model, even when the file size matches. The R8 and R8W files are the same size and still store some settings differently.
 - Start from a file saved by the same model and firmware. Change only the masked bits and leave every other byte as you found it.
 - Don't write a value that isn't listed. Some menus have more values than are listed here.
+- Settings change how the detector warns you. Save your own settings first, and read the detector back after every store.
+- Files built from these maps load through the official software and read back byte for byte. Verified on the R8W with UI firmware 144 and the R8 with UI firmware 145.
 
-## Connecting over USB (Verified, R8W)
+## Connecting over USB (Verified, R8W, R8, R4W)
 
-- The computer can only talk to the R8W while the detector is powered off. Plug in USB with the detector off.
-- While USB is connected, the detector won't turn on, so USB and Bluetooth can't be used at the same time. Unplug USB, then cycle the power.
+- The computer can only talk to the detector while it is powered off. Plug in USB with the detector off. The R8 failed to load with its power on.
+- While USB is connected, the detector won't turn on, so USB and Bluetooth can't be used at the same time. Unplug USB, then cycle the power. Verified on the R8W.
 
-## File layout (Verified, R8W)
+## File layout (Verified, R8W, R8, R4W)
 
-278 bytes. Numbers are little-endian. Offsets count from the start of the file.
+Numbers are little-endian. Offsets count from the start of the file, or from the end where that is noted, because the length depends on the model.
 
 | Offset | Length | Field | Value |
 |---|---|---|---|
 | `0x00` | 4 | start marker | `USET` |
-| `0x04` | 4 | header length | `0C 00 00 00`, 12 |
-| `0x08` | 4 | payload length | `01 01 00 00`, 257 |
-| `0x0C` | 257 | payload | the settings, `0x0C` to `0x10C` |
-| `0x10D` | 1 | UI firmware | `90`, 144 |
-| `0x10E` | 1 | model code | `70` on the R8W. See [Model code](#model-code-verified-r8w-r8-r4w) |
-| `0x10F` | 7 | end marker | `USERSET` |
+| `0x04` | 4 | header length | `0C 00 00 00`, 12 on every model |
+| `0x08` | 4 | payload length | file size minus 21 |
+| `0x0C` | varies | payload | the settings |
+| 9 from the end | 1 | UI firmware | `90` is 144, shown as 1.44 |
+| 8 from the end | 1 | model code | see [Models](#models) |
+| 7 from the end | 7 | end marker | `USERSET` |
 
-No checksum has turned up. Files with different settings from the same firmware end in the same bytes.
+| Payload length | Models |
+|---|---|
+| 257 | R8W, R8, and R7 |
+| 81 | R4W on firmware 127 and 129, and R4 |
+| 65 | R4W on firmware 122 |
 
-Example, factory defaults, first 32 bytes:
+The R4W's file grew between firmware versions, so check the length too, not just the model.
+
+No checksum has turned up. Files with different settings from the same model and firmware end in the same bytes.
+
+Example, R8W factory defaults, the first 32 bytes and the end:
 
 ```text
 55 53 45 54 0C 00 00 00 01 01 00 00 00 01 FF FF 84 E0 A0 60 54 AF FE 37 00 E7 7F 0A EF 43 12 63
@@ -51,35 +73,28 @@ Example, factory defaults, first 32 bytes:
             0C 00 00 00                          header length 12
                         01 01 00 00              payload length 257
                                     00 01 FF FF  payload starts
+
+90 70 55 53 45 52 53 45 54
+90                                               UI firmware 144
+   70                                            model code, R8W
+      55 53 45 52 53 45 54                       USERSET
 ```
 
 ### Model code (Verified, R8W, R8, R4W)
 
-The byte before the end marker is different on each model and stays the same when the settings or the firmware change.
+The byte before the end marker is different on each model and stays the same when the settings or the firmware change. No pattern in the numbers has turned up. What the software does with a file from another model hasn't been tested, so check this byte yourself before you load a file. The R4 and R7 codes come from saved files only, Inferred.
 
-| Model | Code | Firmware seen | Seen in |
-|---|---|---|---|
-| R8W | `70` | 142, 144 | read from a detector |
-| R8 | `48` | 144, 145 | read from a detector |
-| R4W | `60` | 122, 127, 129 | read from a detector |
-| R4 | `38` | 142 | one pair of saved files. Inferred |
-| R7 | `1C` | 153 | one pair of saved files. Inferred |
+## K and Ka blocks
 
-It is always the byte right after the firmware number and right before `USERSET`, so its offset depends on the file length. No pattern in the numbers has turned up. What the software does with a file from another model hasn't been tested, so check this byte yourself before you load a file.
+Every block is a packed little-endian record with a frequency range, a level, and a mode. The record is the same on every mapped model. The offsets and the level numbers are not.
 
-### Other models (Inferred)
+| Block | R8W and R8 (Verified) | R4W (Inferred) |
+|---|---|---|
+| User K Block1 to 5 | `0x30`, `0x34`, `0x38`, `0x3C`, `0x40` | `0x2C`, `0x30`, `0x34`, `0x38`, `0x3C` |
+| K Block1 to 3 | `0x44`, `0x48`, `0x4C` | `0x40`, `0x44`, `0x48` |
+| Ka Block1 and 2 | `0x58`, `0x60` | `0x50`, `0x58` |
 
-R4, R4W, and R7 files use the same markers and header, with the firmware number in the same place before the end marker. The payload is 257 bytes on the R7. It is 81 bytes on the R4 and on the R4W with firmware 127 and 129, and 65 bytes on an R4W file from firmware 122, so the size can change between firmware versions. The settings inside those files aren't mapped here.
-
-## K and Ka blocks (Verified, R8W)
-
-Every block is a packed little-endian record with a frequency range, a direction, and a level.
-
-| Block | Offsets |
-|---|---|
-| User K Block1 to 5 | `0x30`, `0x34`, `0x38`, `0x3C`, `0x40` |
-| K Block1 to 3 | `0x44`, `0x48`, `0x4C` |
-| Ka Block1 and 2 | `0x58`, `0x60` |
+The R4W offsets come from its factory defaults, where the frequencies match what the software shows. A changed file hasn't been loaded yet.
 
 K record, one 32-bit number:
 
@@ -102,9 +117,13 @@ Ka record, two 32-bit numbers:
 | second, 26 to 27 | direction | 0 Front, 1 Rear, 2 Side |
 | second, 28 to 30 | mode | 0 use the level, 1 Weak, 3 Mute, 4 `-P`, 7 Off |
 
-Levels: 0.5 = 50, 1.0 = 57, 1.5 = 64, 2.0 = 71, 2.5 = 77, 3.0 = 84, 3.5 = 91, 4.0 = 99, 4.5 = 105, 5.0 = 111, 5.5 = 117, 6.0 = 123, 6.5 = 129, 7.0 = 136, 7.5 = 142, 8.0 = 255. When the mode isn't 0, the software ignores the level byte and leaves an old value there. On the Ka blocks, only levels 2.0 to 3.5 have been seen.
+The R4W's software has no direction setting.
 
-Example, K Block1 at `0x44`:
+Levels on the R8W and R8: 0.5 = 50, 1.0 = 57, 1.5 = 64, 2.0 = 71, 2.5 = 77, 3.0 = 84, 3.5 = 91, 4.0 = 99, 4.5 = 105, 5.0 = 111, 5.5 = 117, 6.0 = 123, 6.5 = 129, 7.0 = 136, 7.5 = 142, 8.0 = 255. The R8's software offers 0.5 to 5.0. When the mode isn't 0, the software ignores the level byte and leaves an old value there. On the Ka blocks, only levels 2.0 to 3.5 have been seen.
+
+Levels on the R4W use other numbers. So far, 2.0 = 74 and 4.0 = 117.
+
+Example, K Block1 at `0x44` on the R8W:
 
 ```text
 3F 45 6E 09     0x096E453F
@@ -115,9 +134,9 @@ Example, K Block1 at `0x44`:
                 mode 0
 ```
 
-## Settings map (Verified, R8W)
+## Settings map: R8W and R8
 
-134 settings are mapped, counting the block fields above. Names are the ones the official software shows. A value is the byte with its mask applied, not shifted. No two settings share a bit.
+134 settings are mapped, counting the block fields above. Names are the ones the official software shows. A value is the byte with its mask applied, not shifted. No two settings share a bit. Verified on the R8W with UI firmware 144. The R8 uses the same map except for the [differences below](#r8-differences-verified-r8-ui-firmware-145).
 
 ### User Preference
 
@@ -240,9 +259,9 @@ Example, K Block1 at `0x44`:
 
 Not mapped yet: Speed Unit. See [Speed Unit and km/h values](#speed-unit-and-kmh-values-verified-on-the-r8-inferred-on-the-r8w).
 
-## R8 differences (Verified, R8, UI firmware 145)
+### R8 differences (Verified, R8, UI firmware 145)
 
-The R8 file has the same length and the same 135 settings in the same order. The model byte at `0x10E` is `48`. In 15 test files that cycled the settings through their known values, everything in the settings map above gave the same result on the R8 except these:
+The R8 file has the same length and the same 135 settings in the same order. In 15 test files that cycled the settings through their known values, everything in the map above gave the same result on the R8 except these:
 
 | Setting | Byte | Mask | Values on the R8 |
 |---|---|---|---|
@@ -254,9 +273,7 @@ The R8 file has the same length and the same 135 settings in the same order. The
 | K Band and Ka Band Color | `0x27`, `0x26` | `0x70` | the same numbers, times 16 |
 | Gatso RT3/4 On/Off, Scan Icon | `0x29`, `0x25` | `0x01`, `0x10` | same as the R8W: On `00`, Off is the set bit. The official software (v2.27) shows both the wrong way round on the R8. With the bits set, the software says On and the detector's own menu says Off |
 
-- K block levels use the same numbers as the R8W. The software offers 0.5 to 5.0 on the R8.
 - The factory default for Auto Mute Alert Level is 8, read from the detector's own menu. The software only offers Off and 1 to 5 on the R8, so after a factory reset it shows a blank and refuses to save a file until a level is picked. Levels 6 to 8 aren't mapped.
-- Files built with these differences load through the official software and read back byte for byte.
 
 ### Speed Unit and km/h values (Verified on the R8. Inferred on the R8W)
 
@@ -270,8 +287,17 @@ Speed Unit is byte `0x12`, mask `0x80`: mph `80`, km/h `00`. The speed settings 
 | Limit Speed | `0x11` | `0x1F` | Off `00`, 130 km/h `0D`, 160 km/h `10`. More values exist |
 | Speed Camera Alert Range | `0x24` | `0xE0` | Auto `00`, 300 m `20`, 600 m `40`, 760 m `60`, 900 m `80` |
 
-## Quirks (Verified, R8W)
+## R4W
 
-- Changing Speed Unit to km/h in the software empties every speed setting, and it won't save until they are filled in. Change the speed settings together with the unit.
-- A store sometimes fails with a message. After a failed store, open the file again before you retry. A retry without that reported success but left the detector's old settings in place.
-- Bytes `0x1C`, `0x2D`, `0x50`, `0x52`, `0x56`, and `0x57` can change after a factory reset, but opening a file doesn't change them. The software keeps the detector's own values. What they hold is open.
+The R4W has its own layout, so the map above doesn't work on it. The software shows 116 settings, 19 fewer than on the R8W and R8. It has no rear attenuation, arrow color, block direction, or Rear K Band Mute settings. The settings are being mapped one at a time on an R4W with UI firmware 129, and the map will go here when it is done.
+
+## R4, R7, and the rest
+
+The two R4 files are the same length as the R4W's on firmware 127 and 129, and the two R7 files are the same length as the R8's. That doesn't mean the settings sit in the same places, so treat them as unmapped.
+
+## Quirks
+
+- Changing Speed Unit to km/h in the software empties every speed setting, and it won't save until they are filled in. Change the speed settings together with the unit. Verified on the R8W and R8.
+- A load or a store sometimes fails with a message. After a failed store, open the file again before you retry. A retry without that reported success but left the detector's old settings in place. Verified on the R8W.
+- On the R8W, bytes `0x1C`, `0x2D`, `0x50`, `0x52`, `0x56`, and `0x57` can change after a factory reset, but opening a file doesn't change them. The software keeps the detector's own values. On the R8, `0x52` holds Auto Mute Alert Level and Alert Temporary Volume. What the rest hold is open.
+- On the R8 and R4W, the software labels two maximum frequency rows wrong. K Block2's row reads "K Block1 2ilter Maximum Frequency" and K Block3's reads "K Block1 Filter Maximum Frequency".
