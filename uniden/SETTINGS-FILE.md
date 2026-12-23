@@ -1,6 +1,6 @@
 # Uniden R8W settings file (.bin)
 
-Uniden's update software for computers can save a detector's settings to a small `.bin` file and load them back. This isn't Bluetooth, but it holds the same settings as the [Bluetooth settings table](PROTOCOL.md#settings) in a different, packed layout. This page covers the R8W with UI firmware 144. The layout is not the same on every model, so don't use this map on another one.
+Uniden's update software for computers can save a detector's settings to a small `.bin` file and load them back. This isn't Bluetooth, but it holds the same settings as the [Bluetooth settings table](PROTOCOL.md#settings) in a different, packed layout. This page covers the R8W with UI firmware 144, and lists what is [different on the R8](#r8-differences-verified-r8-ui-firmware-145). The layout is not the same on every model, so don't use this map on another one.
 
 Each fact is tagged **Verified** (seen working on a real detector), **Inferred** (from patterns, not yet confirmed), or **Documented by the manufacturer**. A heading tagged Verified covers everything under it. Things I don't know yet are in [Open questions](../OPEN-QUESTIONS.md).
 
@@ -55,7 +55,7 @@ Example, factory defaults, first 32 bytes:
 
 ### Other models (Inferred)
 
-R4, R4W, R7, and R8 files use the same markers and header, with the firmware number in the same place before the end marker. The payload is 257 bytes on the R7 and R8. It is 81 bytes on the R4 and on the R4W with firmware 127, and 65 bytes on an R4W file from firmware 122, so the size can change between firmware versions. The byte after the firmware number was `1C` on the R7, `38` on the R4, `48` on the R8, and `60` on the R4W. The settings inside those files aren't mapped.
+R4, R4W, and R7 files use the same markers and header, with the firmware number in the same place before the end marker. The payload is 257 bytes on the R7. It is 81 bytes on the R4 and on the R4W with firmware 127, and 65 bytes on an R4W file from firmware 122, so the size can change between firmware versions. The byte after the firmware number was `1C` on the R7, `38` on the R4, and `60` on the R4W. The settings inside those files aren't mapped.
 
 ## K and Ka blocks (Verified, R8W)
 
@@ -224,7 +224,37 @@ Example, K Block1 at `0x44`:
 | Auto Dim Set Dim Brightness | `0x1F` | `0x07` | Bright `04`, Dim `03`, Dimmer `02`, Dark `01`, Off `00` |
 | Main Dim | `0x14` | `0x70` | Auto `50`, Bright `40`, Dim `30`, Dimmer `20`, Dark `10`, Off `00` |
 
-Not mapped yet: Speed Unit.
+Not mapped yet: Speed Unit. See [Speed Unit and km/h values](#speed-unit-and-kmh-values-verified-on-the-r8-inferred-on-the-r8w).
+
+## R8 differences (Verified, R8, UI firmware 145)
+
+The R8 file has the same length and the same 135 settings in the same order. The model byte at `0x10E` is `48`. In 15 test files that cycled the settings through their known values, everything in the settings map above gave the same result on the R8 except these:
+
+| Setting | Byte | Mask | Values on the R8 |
+|---|---|---|---|
+| Auto Mute Alert Level | `0x15`, `0x52` | `0x08`, `0x1E` | Off `00 00`, Level 1 `08 02`, Level 2 `08 04`, Level 3 `08 06`, Level 4 `08 08`, Level 5 `08 0A` |
+| Alert Temporary Volume | `0x52` | `0x01` | On `00`, Off `01` |
+| K Band Bogey Level | `0x2C` | `0x0F` | Level 1 to 5 only, `01` to `05`. The detector lowers a higher value |
+| Alert Display | `0x2A` | `0x0C` | Type 1 `04`, Type 2 `00`. The detector changes Type 3 to Type 2 |
+| X Band, MRCD/T, and Gatso RT3/4 Color | `0x27`, `0x26`, `0x28` | `0x07` | Signal 0, Red 1, Blue 2, Green 3, Orange 4, Yellow 5, White 6, Violet 7 |
+| K Band and Ka Band Color | `0x27`, `0x26` | `0x70` | the same numbers, times 16 |
+| Gatso RT3/4 On/Off, Scan Icon | `0x29`, `0x25` | `0x01`, `0x10` | same bits, but the software shows On and Off the other way round from the R8W. Which one matches the detector's own menu is open |
+
+- K block levels use the same numbers as the R8W. The software offers 0.5 to 5.0 on the R8.
+- After a factory reset, the software shows Auto Mute Alert Level as blank and refuses to save a file until a level is picked.
+- Files built with these differences load through the official software and read back byte for byte.
+
+### Speed Unit and km/h values (Verified on the R8. Inferred on the R8W)
+
+Speed Unit is byte `0x12`, mask `0x80`: mph `80`, km/h `00`. The speed settings keep their bytes and masks. In km/h they hold the speed divided by 10:
+
+| Setting | Byte | Mask | km/h values |
+|---|---|---|---|
+| Auto City Speed | `0x2A` | `0xF0` | 10 to 100 km/h, `10` to `A0` |
+| Red Light Camera Quiet Ride | `0x13` | `0x1F` | Off `00`, 80 to 140 km/h, `08` to `0E` |
+| Quiet Ride | `0x12` | `0x0F` | Off `00`, 10 to 140 km/h, `01` to `0E` |
+| Limit Speed | `0x11` | `0x1F` | Off `00`, 130 km/h `0D`, 160 km/h `10`. More values exist |
+| Speed Camera Alert Range | `0x24` | `0xE0` | Auto `00`, 300 m `20`, 600 m `40`, 760 m `60`, 900 m `80` |
 
 ## Quirks (Verified, R8W)
 

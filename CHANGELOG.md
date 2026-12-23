@@ -2,6 +2,15 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.13.0 (2026-12-23)
+
+The Uniden R8 settings file, and km/h.
+
+- `uniden/SETTINGS-FILE.md`: what is different on the R8 with UI firmware 145, Verified. Auto Mute Alert Level and Alert Temporary Volume are in other bits, and the band colors use other numbers.
+- Speed Unit and the km/h values mapped on the R8. Inferred on the R8W.
+- The map file and reference code still cover the R8W only.
+- Question 188 added, questions 184, 186, and 187 updated.
+
 ## 0.12.1 (2026-12-23)
 
 The rest of the Uniden R8W settings file, and a built file loaded on the detector.
