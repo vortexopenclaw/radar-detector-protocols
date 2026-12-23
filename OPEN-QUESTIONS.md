@@ -22,7 +22,7 @@ A **Lead** is a pointer from a public source (a manual, a support page, a publis
 8. **Untested Escort models.** Max 360. The Max 360 Mk II was tested in 0.11.3 and the Max 360c in 0.11.6. **How to answer:** a scan for service `b5e22de9-31ee-42ab-be6a-9be0837aa344`, the `95` model reply, and one alert from the official app. The Redline Ci 360c was tested in 0.10.0 through a third-party client. Its own questions are under Escort Redline Ci 360c.
 9. **Which reply answers which official app request.** After the login the app sends `99`, `AF`, `8C`, `95`, and `92` as requests, and the detector sends `85`, `AB`, `8F`, `9B`, and `97`. The pairing comes from request order only. **How to answer:** send each request alone with a 1 second gap and log the reply.
 10. **Which detector does the official app follow when several are connected?** Pop-ups, mute, and `AE` went to one detector, the first one connected. **How to answer:** connect the Max 4 alone and trigger Ka and laser. Then connect the Max 4 first and a Cobra second and repeat, noting which alerts pop up.
-100. **What `F5 02 A3 01` means.** The Redline 360c and Max 360c Mk II sent it after `A5`, with a new `A1`, before the final `A3 00`. "Not logged in yet" is Inferred. **How to answer:** log a full login from the official app on the Max 4 and a Cobra, and note whether `A3 01` ever appears without a following `A1`.
+100. **What `F5 02 A3 01` means.** **Mostly answered in 0.13.5:** it always comes with a new `A1` from the detector, so answer that `A1` and wait for `A3 00`. The Redline 360c, Redline Ci 360c, Max 360c, and Max 360c Mk II send it. The Max 3, Max 360 Mk II, DualPro 360, RAD 480i, and Road Scout go straight to `A3 00`. "Not logged in yet" is still Inferred. What is left: the Max 4. **How to answer:** log a full login from the official app on the Max 4.
 
 ### Escort messages with no captured example yet
 
@@ -55,7 +55,7 @@ The Escort page gives a real hex example for every message except these. Login b
 23. **Mute, unmute, and lockout.** **How to answer:** on a live alert send `F5 02 9E 01`, then `F5 02 9E 00`, and log `9E` and `99`. Lockout as for the Redline 360c.
 24. **Laser records.** **How to answer:** a laser gun, logging `A9`, and check whether r0 behaves as on the Redline 360c.
 25. **Setting writes.** The map matches the Redline 360c's by `82` reads only. **How to answer:** change one setting in the official app and log the `83` write and `8A` echo.
-183. **Which pairing method the Max 360c Mk II uses.** The pairing notes say Just Works with the detector reporting NoInputNoOutput. An older note said numeric comparison, and a NoInputNoOutput device can't do that. **How to answer:** pair from scratch with an HCI log running and read the IO capability and auth flags in the SMP Pairing Request and Response.
+183. **Which pairing method the Max 360c Mk II uses.** **Answered in 0.13.5:** Just Works with LE Secure Connections. Its Pairing Response reports NoInputNoOutput, bonding, and no MITM, so numeric comparison isn't possible.
 
 ## Escort Max 360 Mk II
 

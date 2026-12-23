@@ -225,7 +225,7 @@ Your challenge `A3`, the detector's answer `A2`, then `F5 02 A5 00`, the detecto
 
 - **`A5` is `F5 02 A5 00`.** Earlier versions of this page said `F5 01 A5`. Every capture shows the two-byte form: the official app sent `F5 02 A5 00` to the Redline 360c, the Max 4, and the Max 360c Mk II, seven times in all, and never `F5 01 A5`. Verified.
 - The MaxCam 360c didn't send its challenge until it got `A5`. The Max 4 and Redline 360c send their challenge `A1` right after their first answer `A2`, or even before it, before any `A5`. Accept `A1` at any point after your `A3`.
-- The Redline 360c, Max 360c, and Max 360c Mk II sent `F5 02 A3 01` and a new `A1` after `A5`. On the Redline 360c both came in one notification. Accept them in either order. After the app answered the `A1`, `F5 02 A3 00` followed. Verified. That `01` means "not logged in yet" is Inferred.
+- The Redline 360c, Redline Ci 360c, Max 360c, and Max 360c Mk II send `F5 02 A3 01` and a new `A1` after `A5`. On the Redline 360c both came in one notification. Accept them in either order. After the app answers the `A1`, `F5 02 A3 00` follows. `A3 01` has never been seen without an `A1` next to it. The Max 3 and Max 360 Mk II don't send it. Verified. That `01` means "not logged in yet" is Inferred.
 - **Max 4 re-challenges.** For the whole session the Max 4 sends a new `A1` about every 7.5 seconds. Answer each with `A4`. Login state replies follow, and the link stays up. Verified with a third-party client. Whether the official app sees the same is open. Don't log every round.
 - **Max 3 login.** `A3`, then `A1` and `A2` together 30 ms apart, one `A4`, and `A3 00` before any `A5`. The Max 3 sent one `A1` in 28 minutes with the official app, so unlike the Max 4 it didn't re-challenge. Verified.
 

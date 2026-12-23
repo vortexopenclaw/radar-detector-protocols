@@ -2,6 +2,11 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.13.5 (2026-12-23)
+
+- `escort/PROTOCOL.md`: which Escort models send `F5 02 A3 01` during the login, and that it always comes with a new `A1`. Question 100 mostly answered.
+- Question 183 answered: the Max 360c Mk II pairs with Just Works and LE Secure Connections.
+
 ## 0.13.4 (2026-12-23)
 
 - `uniden/SETTINGS-FILE.md`: the R9 and R9W don't support these settings files, so they are off the list of models still to map.
