@@ -28,7 +28,7 @@ Spelling: prose uses Redline 360c, Max 360c, Max 360c Mk II, Max 360 Mk II, MaxC
 | Unmute `9E 00` | **no unmute** (echoed, ignored) | not tested | not tested | **no unmute** (echoed, ignored) | not confirmed | not tested | **no unmute** (echoed, ignored) | **no unmute** (echoed, ignored) | **no unmute** (echoed, ignored) |
 | Lockout `80` / unlock `81` | **Verified** | Inferred | Inferred | `80` refused with `84 01` with no GPS fix. Successful lockout not seen | Inferred | Inferred | not tested | not tested | not sent by the official app without GPS |
 | Locked-out alerts | not seen | band byte bit 5 clear. Own-button unlock and its own lockouts seen | not seen | not seen | not seen | not seen | not seen | not seen | not seen |
-| Detector challenge `A1` | with its first `A2` | with its first `A2` | not documented | with its first `A2` | after `A5` | with its first `A2`, then again every 7.5 s | with its first `A2` | with its first `A2`, and again after `A5 00` | with its first `A2`, login order on the Cobra page |
+| Detector challenge `A1` | with its first `A2` | with its first `A2` | not documented | with its first `A2` | after `A5` | with its first `A2`, and again after `A5 00`. Every 7.5 s with a third-party client | with its first `A2` | with its first `A2`, and again after `A5 00` | with its first `A2`, login order on the Cobra page |
 | Settings map | full map below | Redline 360c numbers, see Redline Ci 360c | full map below, same numbers as the Redline 360c | same numbers and allowed lists as the Max 360c Mk II, all written, factory defaults below | Redline 360c numbers and allowed lists read from the unit, not swept | full map below | full map below, Max 4 numbers, 18 settings | full map below, Redline 360c numbers and option bytes plus `2A`, no Meter Mode `02`, all written | 18 settings, Escort numbers, see the Cobra page |
 | K filter group `D1` | yes | yes | yes | yes | yes, read only | no (`F0`). K Notch is setting `2A` | no (`F0`). No K Notch setting `2A` either | no (`F0`). K Notch Filter is setting `2A` | no (`F0`). Don't send `D0` |
 | Band block | 6 bytes, map below, labels from the official app | 6 bytes, X, MultaRadar, and Mesta Fusion bits seen | 6 bytes, full map below | 6 bytes, full map below, Ka Narrow 1 to 10 | 5 bytes. Mask has no POP bit and no b5 | 6 bytes, full map below | 6 bytes, full map below, adds RDR, Ka Narrow 1 to 9 | 6 bytes, full map below. Mask `27 02 7F 7F 02 00`: no POP, one MultaRadar bit, no Mesta Fusion. Ka Narrow 1 to 10 | 5 bytes, mask `27 02 7F 7F 02`, no POP, one MultaRadar bit, no Mesta Fusion |
@@ -55,7 +55,7 @@ sequenceDiagram
     D-->>P: F5 0B A2 + 10 bytes, its answer
     P->>D: F5 02 A5 00
     D-->>P: F5 0B A1 + 10 bytes, a new challenge
-    D-->>P: F5 02 A3 01, not logged in yet
+    D-->>P: F5 02 A3 01, login not finished
     Note over P,D: The new A1 and A3 01 come in one notification. Accept either order
     P->>D: F5 0B A4 + 10 bytes, your answer
     D-->>P: F5 02 A3 00, login accepted
@@ -225,8 +225,8 @@ Your challenge `A3`, the detector's answer `A2`, then `F5 02 A5 00`, the detecto
 
 - **`A5` is `F5 02 A5 00`.** Earlier versions of this page said `F5 01 A5`. Every capture shows the two-byte form: the official app sent `F5 02 A5 00` to the Redline 360c, the Max 4, and the Max 360c Mk II, seven times in all, and never `F5 01 A5`. Verified.
 - The MaxCam 360c didn't send its challenge until it got `A5`. The Max 4 and Redline 360c send their challenge `A1` right after their first answer `A2`, or even before it, before any `A5`. Accept `A1` at any point after your `A3`.
-- The Redline 360c, Redline Ci 360c, Max 360c, and Max 360c Mk II send `F5 02 A3 01` and a new `A1` after `A5`. On the Redline 360c both came in one notification. Accept them in either order. After the app answers the `A1`, `F5 02 A3 00` follows. `A3 01` has never been seen without an `A1` next to it. The Max 3 and Max 360 Mk II don't send it. Verified. That `01` means "not logged in yet" is Inferred.
-- **Max 4 re-challenges.** For the whole session the Max 4 sends a new `A1` about every 7.5 seconds. Answer each with `A4`. Login state replies follow, and the link stays up. Verified with a third-party client. Whether the official app sees the same is open. Don't log every round.
+- The Redline 360c, Redline Ci 360c, Max 360c, Max 360c Mk II, and Max 4 answer `A5` with `F5 02 A3 01` and a new `A1`. `A3 01` means the login isn't finished. The `A1` comes in the same notification, right before it, or up to about 2 seconds after it, so accept either order. Answer the `A1`, and `F5 02 A3 00` follows. The Max 3 and Max 360 Mk II don't send `A3 01`. Verified.
+- **Max 4 re-challenges a third-party client.** For the whole session it sends a new `A1` about every 7.5 seconds. Answer each with `A4`. Login state replies follow, and the link stays up. Don't log every round. With the official app it sends three `A1` during the login and then no more. Verified. What the official app does differently is open.
 - **Max 3 login.** `A3`, then `A1` and `A2` together 30 ms apart, one `A4`, and `A3 00` before any `A5`. The Max 3 sent one `A1` in 28 minutes with the official app, so unlike the Max 4 it didn't re-challenge. Verified.
 
 ## Message reference
@@ -706,7 +706,7 @@ Detector to phone, after `A5` or `A4`.
 | 0 | 1 | start | `F5` |
 | 1 | 1 | len | `02` |
 | 2 | 1 | cmd | `A3` |
-| 3 | 1 | result | `00` accepted. `01` seen before the last `A4`, "not logged in yet" Inferred |
+| 3 | 1 | result | `00` accepted. `01` login not finished, answer the next `A1` |
 
 ```text
 F5 02 A3 01
@@ -796,7 +796,7 @@ F5 0E 92 40 34 2E 30 36 38 57 33 2E 32 31 33 39
             34 2E 30 36 38 57 33 2E 32 31 33 39    "4.068W3.2139". Redline 360c, official app
 ```
 
-Other models: Max 4 `"10.050\3.006"`, Max 3 `"2.038V1.024"`, Max 360c Mk II `"1.066X4.1965"`, Max 360c `"1.032K3.000N3.008"`. The MaxCam 360c sends `F5 18 92 40 "ESCORT MAXcam 360cR23" 00`. On the Max 3 the part before the letter, `2.038`, is the firmware the official app shows as `V 2.038`. Verified. Expect the same on the other models. Inferred.
+Other models: Max 4 `"10.050\3.006"`, Max 3 `"2.038V1.024"`, Max 360c Mk II `"1.066X4.1965"`, Max 360c `"1.032K3.000N3.008"`. The MaxCam 360c sends `F5 18 92 40 "ESCORT MAXcam 360cR23" 00`. On the Max 3 the part before the letter, `2.038`, is the firmware the official app shows as `V 2.038`. On the Max 4 it shows `V 10.050`, the part before the backslash, while the detector's own startup screen says 1.5. Verified. Expect the same on the other models. Inferred.
 
 #### `81` GPS fitted (Verified)
 
@@ -1750,7 +1750,7 @@ Read with `F5 01 86`. Written whole with `85`, echoed back in `8C`. Always write
 
 - The sweep toggled every switch above except Ka Narrow 7 to 10 again, with the same bytes. MultaRadar CD wrote b4 `02` and CT wrote `04`, each on its own, and the Max 4 echoed each as written. Verified. The Cobra RAD 700i stores the same writes differently, see the Cobra page.
 - **SuperWide keeps the Narrow bits on the Max 4 too.** Ka-Band SuperWide On wrote `85 26 02 3A 79 00 00`, b2 still `3A`, and a read 3.5 minutes later returned the same block. The app hid the Narrow rows meanwhile. Verified.
-- Ka Narrow 7 to 10 were toggled under their labels in one sweep. In a later sweep the notes say the page showed Narrow 1 to 6 only. Why the page differed I don't know yet, see the open questions.
+- The app's Band Settings page lists Laser, POP, X-Band, TSR, Ka-Band SuperWide, Ka-Band Narrow 1 to 10, K-Band, MultaRadar CD, MultaRadar CT, and Mesta Fusion. Verified.
 
 ```text
 F5 07 8C 26 02 3A 79 00 00      Ka-Band SuperWide on. b2 keeps 3A (Narrow 2, 4, 5, 6)

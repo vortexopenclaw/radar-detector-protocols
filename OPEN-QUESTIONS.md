@@ -22,7 +22,7 @@ A **Lead** is a pointer from a public source (a manual, a support page, a publis
 8. **Untested Escort models.** Max 360. The Max 360 Mk II was tested in 0.11.3 and the Max 360c in 0.11.6. **How to answer:** a scan for service `b5e22de9-31ee-42ab-be6a-9be0837aa344`, the `95` model reply, and one alert from the official app. The Redline Ci 360c was tested in 0.10.0 through a third-party client. Its own questions are under Escort Redline Ci 360c.
 9. **Which reply answers which official app request.** After the login the app sends `99`, `AF`, `8C`, `95`, and `92` as requests, and the detector sends `85`, `AB`, `8F`, `9B`, and `97`. The pairing comes from request order only. **How to answer:** send each request alone with a 1 second gap and log the reply.
 10. **Which detector does the official app follow when several are connected?** Pop-ups, mute, and `AE` went to one detector, the first one connected. **How to answer:** connect the Max 4 alone and trigger Ka and laser. Then connect the Max 4 first and a Cobra second and repeat, noting which alerts pop up.
-100. **What `F5 02 A3 01` means.** **Mostly answered in 0.13.5:** it always comes with a new `A1` from the detector, so answer that `A1` and wait for `A3 00`. The Redline 360c, Redline Ci 360c, Max 360c, and Max 360c Mk II send it. The Max 3, Max 360 Mk II, DualPro 360, RAD 480i, and Road Scout go straight to `A3 00`. "Not logged in yet" is still Inferred. What is left: the Max 4. **How to answer:** log a full login from the official app on the Max 4.
+100. **What `F5 02 A3 01` means.** **Answered in 0.13.6:** the login isn't finished. A new `A1` comes with it or within about 2 seconds, so answer that `A1` and wait for `A3 00`. The Redline 360c, Redline Ci 360c, Max 360c, Max 360c Mk II, and Max 4 send it. The Max 3, Max 360 Mk II, DualPro 360, RAD 480i, and Road Scout go straight to `A3 00`.
 
 ### Escort messages with no captured example yet
 
@@ -109,11 +109,11 @@ Everything here comes from our own Ci through a third-party iPhone client, and 1
 
 33. **What the non-`F5` notifications are.** 9 to 19 bytes after the login bursts, and 9 bytes right after each combined `99` status frame, different each time. **How to answer:** log raw notifications from a third-party client and check whether the bytes repeat, keep a fixed size, or change with the frame before them.
 34. **What `b5e22dec` is for.** The official app doesn't use it. **How to answer:** read its properties and descriptors only. Don't write to it.
-35. **Which part of the version `10.050\3.006` is the detector firmware.** **Lead (0.11.4):** on the Max 3 the part of `2.038V1.024` before the letter is the firmware the official app shows (`V 2.038`). **How to answer:** compare with the version the detector shows at power-on.
+35. **Which part of the version `10.050\3.006` is the detector firmware.** **Answered in 0.13.6:** the part before the backslash. The official app shows it as `V 10.050`. The detector's own startup screen says 1.5 for the same firmware, so don't expect the two to match.
 36. **An X record.** **How to answer:** an X source, logging `82`.
 37. **Mute, unmute, and lockout.** The official app never sent `9E` to the Max 4. **How to answer:** on a live alert send `F5 02 9E 01`, then `F5 02 9E 00`, and log `9E` and `99`. Lockout as for the Redline 360c.
-38. **Does the official app see the 7.5 second re-challenge?** **How to answer:** a capture of the official app with the Max 4 alone for 5 minutes, counting `A1` frames.
-130. **Does the official app show Ka Narrow 7 to 10 for the Max 4?** In one sweep those four switches were toggled under their labels and wrote b2 bit 6 and b3 bits 0 to 2. In a later sweep the notes say the Band Settings page showed Narrow 1 to 6 only, and nothing wrote b3. Whether the rows were really gone or just not scrolled to I don't know yet. **How to answer:** a screenshot of the whole Max 4 Band Settings page, scrolled to the end, with SuperWide off.
+38. **Does the official app see the 7.5 second re-challenge?** **Answered in 0.13.6:** no. With the official app the Max 4 sent three `A1` during the login and none in the 7 minutes after it. Why it repeats with a third-party client is still open. **How to answer:** compare what the two clients send in the first seconds after `A3 00`.
+130. **Does the official app show Ka Narrow 7 to 10 for the Max 4?** **Answered in 0.13.6:** yes. The Band Settings page lists Ka-Band Narrow 1 to 10 when SuperWide is off. 7 to 10 are below the first screen.
 
 ## Cobra RAD 700i
 

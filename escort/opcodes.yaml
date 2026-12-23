@@ -109,7 +109,7 @@ pairing:
 login:
   Max 360c: {order: "A3, then A1 and A2 together, A4, A5 00, A3 01 and a second A1 in either order, A4, A3 00. Same shape as the Max 360c Mk II", pre_login: true, status: verified}
   Max 3: {order: "A3, then A1 and A2 together, one A4, A3 00 before any A5", rechallenge: "none. One A1 in 28 minutes with the official app", status: verified}
-  Max 4: {rechallenge: "sends a new A1 about every 7.5 s for the whole session. Answer each with A4", status: verified, official_app: open}
+  Max 4: {rechallenge: "with a third-party client, sends a new A1 about every 7.5 s for the whole session. Answer each with A4", status: verified, official_app: "no repeats after the login"}
   Redline 360c: {a1: "sent right after its first A2, before A5", status: verified}
 
 framing:
