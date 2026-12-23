@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.14.1 (2026-12-23)
+
+- `uniden/SETTINGS-FILE.md`: laser jammer settings in the R4W file, Verified: Laser TP, TP1 to TP6, pulse times, and the button settings. The official software doesn't show them and doesn't write them from a file. Question 191 for the other models.
+
 ## 0.14.0 (2026-12-23)
 
 - `uniden/SETTINGS-FILE.md`: the R4W settings map, 115 of 116 settings, Verified with UI firmware 129. 14 built files were stored and read back byte for byte.

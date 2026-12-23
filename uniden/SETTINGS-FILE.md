@@ -404,6 +404,26 @@ The R4W has its own layout, so the map above doesn't work on it. The software sh
 | Auto Dim Set Dim Brightness | `0x1B` | `0x07` | Dim | Bright `04`, Dim `03`, Dimmer `02`, Dark `01`, Off `00` |
 | Main Dim | `0x0C` | `0x70` | Auto | Auto `50`, Bright `40`, Dim `30`, Dimmer `20`, Dark `10`, Off `00` |
 
+### Laser jammer settings (Verified, R4W, UI firmware 129)
+
+The software (v2.27, macOS) shows no laser jammer settings, but the saved file holds them. Read on an R4W with Uniden laser jammers, changing the settings in the detector's own menu between saves.
+
+| Setting | Byte | Mask | Values |
+|---|---|---|---|
+| Laser TP | `0x23`, `0x2A` | `0x02`, `0x40` | On `00 00`, Off `02 40` |
+| Laser TP1, TP2 | `0x23` | `0x30`, `0xC0` | direction, see below |
+| Laser TP3, TP4, TP5, TP6 | `0x22` | `0x03`, `0x0C`, `0x30`, `0xC0` | direction, see below |
+| Laser TP1 to TP6 in use | `0x2A` | `0x01`, `0x02`, `0x04`, `0x08`, `0x10`, `0x20` | set when the head is in use, clear when it is Off |
+| Pulse On | `0x20` | `0x07` | seconds minus 3. 4 s `01` and 10 s `07` seen |
+| Pulse Off | `0x20` | `0x30` | 30 s `00`, 60 s `30` |
+| Any Button Rx | `0x20` | `0x80` | Off `00`, On `80` |
+| Power Button Rx | `0x21` | `0x70` | Toggle `00`, 30 s `50` |
+
+- Direction is a 2-bit number at the mask's position: 0 Front Rx, 1 Front Tx, 2 Rear Rx, 3 Rear Tx. It reads 0 when the head is Off.
+- **You can't set these from a file with the official software.** When it opens a file it replaces the jammer bits with the detector's own, so a store leaves them alone, Laser TP included. It still reports success. Set them in the detector's menu.
+- Constant, Pulse, and Receive mode, and the other values of the pulse and power button settings, aren't mapped.
+- The R8W and R8 haven't been checked.
+
 ### K levels in City mode (Verified, R4W, UI firmware 129)
 
 With Detection Mode on City, the software (v2.27) shows a different level for the same K block and User K block bytes. The bytes don't change. Highway, Advanced, and Auto City show the level as mapped, and so do the Ka blocks.
