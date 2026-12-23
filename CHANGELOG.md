@@ -2,6 +2,15 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.13.6 (2026-12-23)
+
+Four Escort Max 4 questions answered with the official app.
+
+- Login: the Max 4 also sends `F5 02 A3 01`, which means the login isn't finished. Question 100.
+- The Max 4 doesn't repeat its challenge every 7.5 seconds with the official app, only with a third-party client. Question 38.
+- The Band Settings page shows Ka-Band Narrow 1 to 10. Question 130.
+- `V 10.050` in the app is 1.5 on the detector's startup screen. Question 35.
+
 ## 0.13.5 (2026-12-23)
 
 - `escort/PROTOCOL.md`: which Escort models send `F5 02 A3 01` during the login, and that it always comes with a new `A1`. Question 100 mostly answered.
