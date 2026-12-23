@@ -15,7 +15,7 @@ Each fact is tagged **Verified** (seen working on a real detector), **Inferred**
 | R4W | `60` | 102, or 86 on firmware 122 | 122, 127, 129 | [Its own layout](#r4w), being mapped now |
 | R4 | `38` | 102 | 142 | Not mapped. From two saved files, Inferred |
 | R7 | `1C` | 278 | 153 | Not mapped. From two saved files, Inferred |
-| R3, R9W, and others | | | | No files seen yet |
+| R3 | | | | No files seen yet |
 
 Machine-readable map: [`settings-file.yaml`](settings-file.yaml). Reference code: [`settings_file.py`](../clients/uniden/settings_file.py), which reads a file and builds a changed one. Test vector: [`uniden-settings-file.yaml`](../test-vectors/uniden-settings-file.yaml). These three cover the R8W only for now, and the code refuses files from other models.
 
@@ -27,6 +27,8 @@ flowchart LR
   D --> E[Open the file and store it to the detector]
   E --> F[Read back and compare]
 ```
+
+The R9 and R9W don't support these settings files.
 
 ## Before you write a file
 
@@ -291,9 +293,9 @@ Speed Unit is byte `0x12`, mask `0x80`: mph `80`, km/h `00`. The speed settings 
 
 The R4W has its own layout, so the map above doesn't work on it. The software shows 116 settings, 19 fewer than on the R8W and R8. It has no rear attenuation, arrow color, block direction, or Rear K Band Mute settings. The settings are being mapped one at a time on an R4W with UI firmware 129, and the map will go here when it is done.
 
-## R4, R7, and the rest
+## R4, R7, and R3
 
-The two R4 files are the same length as the R4W's on firmware 127 and 129, and the two R7 files are the same length as the R8's. That doesn't mean the settings sit in the same places, so treat them as unmapped.
+The two R4 files are the same length as the R4W's on firmware 127 and 129, and the two R7 files are the same length as the R8's. That doesn't mean the settings sit in the same places, so treat them as unmapped. No R3 files have been seen yet.
 
 ## Quirks
 
