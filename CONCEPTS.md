@@ -166,7 +166,7 @@ Your `A3` and `A4` and the detector's `A1` and `A2` each carry 10 data bytes. Th
 Brand differences:
 
 - When `A1` arrives depends on the model. The RAD 490i and MaxCam 360c wait for your `A5`. The Max 4 and Redline 360c send it right after their first `A2`, or even before it. The RAD 480i sends it on its own before you send anything, and repeats it every 1.3 to 2 seconds until answered. Accept `A1` at any point after your `A3`.
-- The Redline 360c, Redline Ci 360c, Max 360c, Max 360c Mk II, and Max 4 answer `A5` with `F5 02 A3 01` and a new `A1`. `A3 01` means the login isn't finished. Answer the `A1`, and `F5 02 A3 00` follows. Verified.
+- Escort detectors can send `F5 02 A3 01` and a new `A1` during the login. `A3 01` means the login isn't finished. Answer the `A1`, and `F5 02 A3 00` follows. Whether it happens can differ from one session to the next on the same model, so handle both. Verified.
 - With a third-party client, the Max 4 sends a new `A1` about every 7.5 seconds for the whole session. Answer each one. It doesn't do this with the official app.
 - **Always finish the login.** A Redline 360c that saw a session with no login refused the same client for over ten minutes.
 

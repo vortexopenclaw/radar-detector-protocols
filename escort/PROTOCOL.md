@@ -225,9 +225,9 @@ Your challenge `A3`, the detector's answer `A2`, then `F5 02 A5 00`, the detecto
 
 - **`A5` is `F5 02 A5 00`.** Earlier versions of this page said `F5 01 A5`. Every capture shows the two-byte form: the official app sent `F5 02 A5 00` to the Redline 360c, the Max 4, and the Max 360c Mk II, seven times in all, and never `F5 01 A5`. Verified.
 - The MaxCam 360c didn't send its challenge until it got `A5`. The Max 4 and Redline 360c send their challenge `A1` right after their first answer `A2`, or even before it, before any `A5`. Accept `A1` at any point after your `A3`.
-- The Redline 360c, Redline Ci 360c, Max 360c, Max 360c Mk II, and Max 4 answer `A5` with `F5 02 A3 01` and a new `A1`. `A3 01` means the login isn't finished. The `A1` comes in the same notification, right before it, or up to about 2 seconds after it, so accept either order. Answer the `A1`, and `F5 02 A3 00` follows. The Max 3 and Max 360 Mk II don't send `A3 01`. Verified.
+- **`F5 02 A3 01` means the login isn't finished.** A new `A1` comes in the same notification, right before it, or up to about 2 seconds after it. Answer the `A1`, and `F5 02 A3 00` follows. Seen on the Redline 360c, Redline Ci 360c, Max 360c, Max 360c Mk II, Max 4, and Max 3, usually after `A5`. It can differ between sessions: the Max 3 sent it in one login and went straight to `A3 00` in another. Handle both on every model. Verified.
 - **Max 4 re-challenges a third-party client.** For the whole session it sends a new `A1` about every 7.5 seconds. Answer each with `A4`. Login state replies follow, and the link stays up. Don't log every round. With the official app it sends three `A1` during the login and then no more. Verified. What the official app does differently is open.
-- **Max 3 login.** `A3`, then `A1` and `A2` together 30 ms apart, one `A4`, and `A3 00` before any `A5`. The Max 3 sent one `A1` in 28 minutes with the official app, so unlike the Max 4 it didn't re-challenge. Verified.
+- **Max 3 login.** Two forms seen with the official app. In one, `A3`, then `A1` and `A2` together, one `A4`, and `A3 00` before any `A5`. In the other, a second `A1` came 2.7 seconds after the first, before the app had answered, then `A4`, `A3 01`, another `A1`, `A4`, and `A3 00`. After `A3 00` it doesn't repeat its challenge. Verified.
 
 ## Message reference
 
@@ -1536,19 +1536,19 @@ F5 2B 8A 01 00 02 04 04 0A 06 04 1B 01 07 03 08 00 09 02 0A 01 0D 04 0E 00 0F 01
 - Read at owner settings, not factory. This model's factory defaults are open.
 - The settings page also has a Wi-Fi Hotspot Configuration row. It was not opened, so no write for it is known. Don't write to it.
 
-| No. | App label | Values | Owner state at capture (not factory) |
+| No. | App label | Values | Factory default |
 |---|---|---|---|
 | `15` | Language | `00` English, `01` Spanish | `00` |
 | `1A` | User Mode | `00` Novice, `01` Advanced | `01` |
 | `0E` | Units | `00` Imperial, `01` Metric | `00` |
-| `0A` | Voice | `00` Off, `01` On | `00` |
+| `0A` | Voice | `00` Off, `01` On | `01` |
 | `0D` | Auto Power | `00` Off, `02` 1 Hour, `03` 2 Hours, `04` 4 Hours, `05` 8 Hours | `04` |
 | `23` | Interface Mode | `01` Mode 1, `02` Mode 2 | `01` |
-| `02` | Brightness | `00` Full dark, `01` Minimum, `02` Medium, `03` Maximum, `04` Auto | `03` |
+| `02` | Brightness | `00` Full dark, `01` Minimum, `02` Medium, `03` Maximum, `04` Auto | `04` |
 | `16` | Display Color | `00` Amber, `01` Red, `02` Green, `03` Blue | `01` |
-| `06` | Meter Mode | `00` Standard Signal Meter, `04` Standard Front/Rear 1 Signal, `05` Standard Front/Rear 2 Signals, `06` SpecDisplay / Tech Display Front/Rear 1 Signal, `07` SpecDisplay / Tech Display Front/Rear 2 Signals, `08` Expert Meter / Threat Display Front/Rear, `03` Simple. No `02` | `07` |
+| `06` | Meter Mode | `00` Standard Signal Meter, `04` Standard Front/Rear 1 Signal, `05` Standard Front/Rear 2 Signals, `06` SpecDisplay / Tech Display Front/Rear 1 Signal, `07` SpecDisplay / Tech Display Front/Rear 2 Signals, `08` Expert Meter / Threat Display Front/Rear, `03` Simple. No `02` | `00` |
 | `1B` | Arrow Mode | `01` Single, `02` Multiple, `04` Band | `02` |
-| `04` | Pilot Mode | `00` Full Word, `0A` Full Word Scanning Bar | `00` |
+| `04` | Pilot Mode | `00` Full Word, `0A` Full Word Scanning Bar | `0A` |
 | `17` | Display Actual Speed | `00` Off, `01` On | `01` |
 | `14` | Over Speed Alert | mph value, `00` Off. The app shows a switch only: On writes `14` (20), Off writes `00` | `00` |
 | `1C` | Over Speed Limit Alert | `00` Off, `01` At Limit, `02` 5 Over, `03` 7 Over, `04` 10 Over, `05` 15 Over, `06` 20 Over, `07` 25 Over | `00` |
@@ -1557,9 +1557,20 @@ F5 2B 8A 01 00 02 04 04 0A 06 04 1B 01 07 03 08 00 09 02 0A 01 0D 04 0E 00 0F 01
 | `2A` | K Notch Filter | `00` Off, `01` On | `01` |
 | `10` | AutoLearn | `00` Off, `01` On | `01` |
 | `07` | AutoMute | `00` Off, `02` Low, `03` Medium, `04` High | `03` |
-| `08` | Audio Tones | `00` Standard, `02` Mild, `03` Standard Plus | `03` |
-| `01` | Sensitivity | `00` Auto, `01` AutoNoX, `05` Highway, `06` AutoLoK | `05` |
-| `09` | Shifts | `00` Off, `01` Receive Only, `02` Shift, `03` Shift 4 Seconds, `04` Shift 6 Seconds, `05` Shift 8 Seconds, `06` Shift 10 Seconds | `03` |
+| `08` | Audio Tones | `00` Standard, `02` Mild, `03` Standard Plus | `00` |
+| `01` | Sensitivity | `00` Auto, `01` AutoNoX, `05` Highway, `06` AutoLoK | `00` |
+| `09` | Shifts | `00` Off, `01` Receive Only, `02` Shift, `03` Shift 4 Seconds, `04` Shift 6 Seconds, `05` Shift 8 Seconds, `06` Shift 10 Seconds | `02` |
+| `15` | Language | `00` English, `01` Spanish | `00` |
+| `1A` | User Mode | `00`, `01`. `01` shows as Advanced | `01` |
+| `0E` | Units | `00` Imperial, `01` Metric | `00` |
+| `16` | Display Color | `00` Amber, `01` Red, `02` Green, `03` Blue | `03` |
+| `17` | Display Actual Speed | `00` Off, `01` On | `01` |
+| `14` | Over Speed Alert | `00` Off, 20 to 160 mph in steps of 5 | `46`, 70 mph |
+| `13` | Cruise Alert | `00` Off, 20 to 160 mph in steps of 5 | `14`, 20 mph |
+| `0F` | GPS Filter | `00` Off, `01` On | `01` |
+| `10` | AutoLearn | `00` Off, `01` On | `01` |
+
+On the last nine rows the numbers, allowed lists, and factory values were read from the Max 3. The names of the values that weren't on screen come from the Max 4 and Redline 360c maps, Inferred.
 
 ```text
 F5 2D 8A 01 00 02 03 04 00 06 07 1B 02 07 03 08 03 09 03 0A 00 0D 04 0E 00 0F 01 10 01 13 23 14 00 15 00 16 01 17 01 1A 01 1C 00 23 01 2A 01
@@ -1587,12 +1598,12 @@ F5 03 83 2A 00      K Notch Filter Off, echoed F5 03 8A 2A 00. Max 360c, officia
 
 ### Max 3 (Verified)
 
-- `84 00` returns one `8A` frame with 18 pairs. The official app reads `82` allowed lists only for the nine settings it shows.
+- `84 00` returns one `8A` frame with 18 pairs. The official app can show all 18 and reads an `82` allowed list for each one it shows.
 - Every setting below was written from the official app under its label and confirmed with the `8A` echo. Firmware `2.038V1.024`. 85 writes (35 settings, 38 band block, 12 markers), 85 echoes, 93 to 214 ms. No write went without a reply.
 - Sensitivity is echoed twice, like the Redline 360c, Max 4, and Max 360 Mk II.
 - No `1B` arrow mode, no `1C` over speed limit, no `23` interface mode, no `2A` K Notch Filter, and no K filter group.
-- The app shows no Language, Units, User Mode, Display Color, Display Actual Speed, Over Speed, Cruise, GPS Filter, or AutoLearn row for this model. Their numbers (`15`, `0E`, `1A`, `16`, `17`, `14`, `13`, `0F`, `10`) are in the dump. Whether the detector takes writes to them is open.
-- Read at owner settings, not factory. The Max 3 has not been reset, so its factory defaults are open.
+- The app showed Language, Units, User Mode, Display Color, Display Actual Speed, Over Speed, Cruise, GPS Filter, and AutoLearn in one session and hid them in another, with the same firmware. Why is open. Their numbers are always in the dump. Cruise and Over Speed take writes and echo them. The other seven haven't been written.
+- Factory defaults were read right after a reset, before any write. The detector's own startup screen says 1.6 for the firmware the app shows as `V 2.038`.
 
 | No. | App label | Values | Owner state at capture (not factory) |
 |---|---|---|---|
@@ -1607,6 +1618,8 @@ F5 03 83 2A 00      K Notch Filter Off, echoed F5 03 8A 2A 00. Max 360c, officia
 | `09` | Shifts | `00` Off, `01` Receive Only, `02` Shift, `03` Shift 4 Seconds, `04` Shift 6 Seconds, `05` Shift 8 Seconds, `06` Shift 10 Seconds | `03` |
 
 ```text
+F5 25 8A 01 00 02 04 04 0A 06 00 07 03 08 00 09 02 0A 01 0D 04 0E 00 0F 01 10 01 13 14 14 46 15 00 16 03 17 01 1A 01
+      Max 3, factory defaults, firmware 2.038V1.024
 F5 25 8A 01 00 02 02 04 00 06 02 07 03 08 00 09 03 0A 00 0D 00 0E 00 0F 01 10 01 13 23 14 00 15 00 16 03 17 01 1A 01
       Max 3, owner settings, firmware 2.038V1.024
 F5 04 8B 08 00 02
@@ -1628,7 +1641,7 @@ F5 04 8B 08 00 02
 | Markers `93` | same six bits | same | same |
 | Band block | same layout plus RDR, Ka Narrow 1 to 9 | Ka Narrow 1 to 10 | Ka Narrow 1 to 10 |
 
-- Marker bits `93` work as on the other models. Owner state `03 01`. Air Patrol m2 `20`, Other m1 `10`, Red Light & Speed Camera m2 `01`, Red Light Camera m1 `01`, Speed Camera m1 `02`, Speed Trap m1 `08`. Each was written under its label. Verified.
+- Marker bits `93` work as on the other models. Factory default `1B 01`: everything on except Air Patrol. Air Patrol m2 `20`, Other m1 `10`, Red Light & Speed Camera m2 `01`, Red Light Camera m1 `01`, Speed Camera m1 `02`, Speed Trap m1 `08`. Each was written under its label. Verified.
 
 ### Redline Ci 360c
 
@@ -1849,7 +1862,7 @@ F5 07 85 23 02 12 7D 00 00      Ka-Band Narrow 10 on (b3 bit 2). Max 360 Mk II, 
 - The page has no K-Band Narrow rows. b3 bits 3 to 6 (`78`, on at factory) were never written. The Redline 360c shows them as K-Band Narrow 1 to 4.
 - SuperWide on wrote b0 `27` and kept b2 `12`, like the Max 4 and Max 360c Mk II.
 
-**Max 3, six bytes.** Same layout as the Max 4, plus one new switch. Owner state `22 02 7A 39 00 00`. Every switch on the official app's Band Settings page was toggled under its label, and each write changed only its own bit and was echoed as written (19 rows, 38 writes). Verified:
+**Max 3, six bytes.** Same layout as the Max 4, plus one new switch. Factory default `23 02 12 79 00 00`: Laser, X-Band, K-Band, TSR, and Ka-Band Narrow 2, 5, and 8 on. Every switch on the official app's Band Settings page was toggled under its label, and each write changed only its own bit and was echoed as written (19 rows, 38 writes). Verified:
 
 | Byte | Bit | Mask | App label |
 |---|---|---|---|
@@ -1873,7 +1886,7 @@ F5 07 85 26 02 7A 39 00 00      Ka-Band SuperWide on. b2 keeps 7A. Max 3, offici
 ```
 
 - The page lists Laser, POP, X-Band, TSR, RDR, Ka-Band SuperWide, Ka-Band Narrow 1 to 9, K-Band, MultaRadar CD, MultaRadar CT, and Mesta Fusion. There is no Ka-Band Narrow 10 and no K-Band Narrow row. Verified.
-- b3 bit 2 (Ka Narrow 10 on the other models) is not in the Max 3 mask `8F`. b3 bits 3 to 6 are in the mask but have no row and were never written. b3 read `39` (bit 6 clear), like the MaxCam 360c, where the Max 4 and Mk II models hold `79`. Verified as read. Whether that is a model default is open.
+- b3 bit 2 (Ka Narrow 10 on the other models) is not in the Max 3 mask `8F`. b3 bits 3 to 6 are in the mask but have no row and were never written. b3 is `79` after a factory reset, like the Max 4 and Mk II models. The same unit read `39` (bit 6 clear) before the reset. Verified. What bit 6 does here is open, so write it back as read.
 - What RDR detects or filters is open. That it is a radar band or filter is Inferred.
 - MultaRadar CD and CT echoed as written, and SuperWide kept the Narrow bits, as on the Max 4. Verified.
 

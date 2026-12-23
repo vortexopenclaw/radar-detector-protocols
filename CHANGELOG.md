@@ -2,6 +2,12 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.13.7 (2026-12-23)
+
+- Escort Max 3 factory defaults, read right after a reset: settings, bands, and markers. Question 174.
+- The official app can show all 18 Max 3 settings. Cruise and Over Speed take writes. Question 173 mostly answered.
+- Correction: `F5 02 A3 01` depends on the session, not the model. 0.13.5 and 0.13.6 said the Max 3 doesn't send it, and it does.
+
 ## 0.13.6 (2026-12-23)
 
 Four Escort Max 4 questions answered with the official app.

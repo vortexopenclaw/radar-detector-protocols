@@ -14,7 +14,7 @@ models:
   - {name: Max 360c Mk II, family_byte: "00", alert_form: A9, pre_login: true, unmute: open, status: verified, note: "every setting, band switch, marker switch, and K filter written from the official app under its label. Same settings numbers and band layout as the Redline 360c"}
   - {name: Max 360 Mk II, family_byte: "00", model_string: "MAX 360 MKII", alert_form: A9, pre_login: false, unmute: false, status: verified, note: "firmware 2.066X4.1965, official app. Every setting, band switch, marker switch, and K filter written under its label, from factory defaults. Same settings numbers as the Max 360c Mk II. Mute works, unmute is echoed and ignored. 80 with no GPS fix is refused with 84 01. Laser has no gun ID"}
   - {name: Max 4, family_byte: "00", alert_form: "82", arrows: false, arrows_status: inferred, unmute: open, status: verified, note: "full settings and band map written from the official app. Mute and lockout not tested. Third-party client login verified"}
-  - {name: Max 3, family_byte: "00", model_string: "MAX 3", alert_form: "82", arrows: false, pre_login: false, unmute: false, status: verified, note: "firmware 2.038V1.024 (the app shows V 2.038), official app, owner settings not factory. All nine app settings, every band switch, and every marker switch written under its label. Mute works, unmute is echoed and ignored. Laser field 00 00 or 7F 01, laser either way, no gun ID. No arrows"}
+  - {name: Max 3, family_byte: "00", model_string: "MAX 3", alert_form: "82", arrows: false, pre_login: false, unmute: false, status: verified, note: "firmware 2.038V1.024 (the app shows V 2.038), official app, factory defaults read after a reset. Nine settings, cruise, over speed, every band switch, and every marker switch written under its label. Mute works, unmute is echoed and ignored. Laser field 00 00 or 7F 01, laser either way, no gun ID. No arrows"}
   - {name: Redline Ci 360c, family_byte: "00", model_string: "REDLINE Ci 360c", alert_form: A9, status: verified, source: "our own unit through a third-party iPhone client. Official app not captured", note: "same login order and settings numbers as the Redline 360c. Laser r1 is a gun ID. Locked-out records clear band bit 5"}
   - {name: Max 360, status: open, note: "not tested"}
 transport: ble
@@ -108,7 +108,7 @@ pairing:
 
 login:
   Max 360c: {order: "A3, then A1 and A2 together, A4, A5 00, A3 01 and a second A1 in either order, A4, A3 00. Same shape as the Max 360c Mk II", pre_login: true, status: verified}
-  Max 3: {order: "A3, then A1 and A2 together, one A4, A3 00 before any A5", rechallenge: "none. One A1 in 28 minutes with the official app", status: verified}
+  Max 3: {order: "A3, then A1 and A2 together, one A4, A3 00 before any A5. In another session A3 01 and a further A1 came before A3 00", rechallenge: "none. One A1 in 28 minutes with the official app", status: verified}
   Max 4: {rechallenge: "with a third-party client, sends a new A1 about every 7.5 s for the whole session. Answer each with A4", status: verified, official_app: "no repeats after the login"}
   Redline 360c: {a1: "sent right after its first A2, before A5", status: verified}
 
@@ -197,7 +197,7 @@ replies:
   - {cmd: "9E", name: mute echo, format: "same frame as received", status: verified}
   - {cmd: "A1", name: login challenge from detector, data_len: 10, status: verified}
   - {cmd: "A2", name: login answer from detector, data_len: 10, status: verified}
-  - {cmd: "A3", name: login state, example: "F5 02 A3 00", status: verified, note: "00 accepted. The Redline 360c, Max 360c, and Max 360c Mk II sent F5 02 A3 01 after A5, before the last A4. Not logged in yet is inferred"}
+  - {cmd: "A3", name: login state, example: "F5 02 A3 00", status: verified, note: "00 accepted. 01 login not finished: answer the next A1. Can differ between sessions on the same model"}
   - {cmd: "A4", name: connection delay reply, example: "F5 03 A4 05 00", status: verified}
   - {cmd: "A6", name: detector asks for speed limit, example: "F5 02 A6 01", status: verified, models: [MaxCam 360c, Max 4, Redline Ci 360c], note: "Max 4 stops once the client sends A9 and AB about once a second", redline_ci_360c: {when: "inside the login-accepted notification only", values_seen: ["01"], limit_only: inferred, status: verified}}
   - {cmd: "A7", name: detector asks for over-speed data, example: "F5 01 A7", status: verified, models: [MaxCam 360c, Max 4]}

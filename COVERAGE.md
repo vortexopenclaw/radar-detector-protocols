@@ -86,7 +86,7 @@ The gaps are listed under "Messages with no captured example yet" in `OPEN-QUEST
 | Jam state over BLE | n/a | Open (not seen in two Shift-mode frames) | n/a | n/a | n/a | n/a | n/a | n/a |
 | Dash cam | n/a | n/a | n/a | n/a | `AA 55` channel Verified (M2 framing, reads only). Setting names open | n/a | n/a | n/a |
 
-Not tested: Max 360. Whether it uses the Escort protocol is open. The Max 3 and Max 360c were swept at their owner settings, not factory.
+Not tested: Max 360. Whether it uses the Escort protocol is open. The Max 360c was swept at its owner settings, not factory.
 
 ## Escort M2 dash cam
 
