@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.13.4 (2026-12-23)
+
+- `uniden/SETTINGS-FILE.md`: the R9 and R9W don't support these settings files, so they are off the list of models still to map.
+
 ## 0.13.3 (2026-12-23)
 
 - `uniden/SETTINGS-FILE.md` now covers the whole Uniden R series instead of the R8W alone: what every model shares first, then a table of models and a section for each mapped layout.
