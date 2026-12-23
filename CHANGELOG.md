@@ -2,6 +2,16 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.12.0 (2026-12-23)
+
+The Uniden R8W settings file. Not Bluetooth, but the same settings.
+
+- `uniden/SETTINGS-FILE.md`: the `.bin` file Uniden's computer software saves for the R8W with UI firmware 144. Header, K and Ka block records, and 116 of 135 settings, Verified. R4, R4W, R7, and R8 files share the header, Inferred.
+- `uniden/settings-file.yaml`: the same map for code.
+- `clients/uniden/settings_file.py`: reads a file and builds a changed copy. It refuses other models, other firmware, and values that haven't been seen. A built file hasn't been loaded onto a detector yet.
+- `test-vectors/uniden-settings-file.yaml` and `tests/test_uniden_settings_file.py` added.
+- Questions 184 to 187 added.
+
 ## 0.11.12 (2026-12-22)
 
 Corrections from an outside review. No byte value changed and nothing moved to Verified on the review alone.

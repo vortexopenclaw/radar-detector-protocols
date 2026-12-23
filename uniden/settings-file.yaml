@@ -1,0 +1,119 @@
+# Uniden R8W settings file (.bin), machine-readable. UI firmware 144.
+# Offsets count from the start of the file. A value is the byte ANDed with its mask, not shifted.
+# complete: false means only some of the menu's values were seen, so the field may be wider than its mask. Don't write a value that isn't listed.
+schema_version: 1
+model: R8W
+ui_firmware: 144
+status: verified
+risk: persistent
+file_length: 278
+
+blocks:   # packed little-endian records, see SETTINGS-FILE.md
+  k:
+    base_mhz: 23900
+    offsets: {K Block1: 0x44, K Block2: 0x48, K Block3: 0x4C, User K Block1: 0x30, User K Block2: 0x34, User K Block3: 0x38, User K Block4: 0x3C, User K Block5: 0x40}
+  ka:
+    base_mhz: 33399
+    offsets: {Ka Block1: 0x58, Ka Block2: 0x60}
+  direction: {Front: 0, Rear: 1, Side: 2}
+  mode: {Level: 0, Weak: 1, Max: 2, Mute: 3, "-P": 4, "Off": 7}
+  level: {"0.5": 50, "1.0": 57, "1.5": 64, "2.0": 71, "2.5": 77, "3.0": 84, "3.5": 91, "4.0": 99, "4.5": 105, "5.0": 111, "5.5": 117, "6.0": 123, "6.5": 129, "7.0": 136, "7.5": 142, "8.0": 255}
+
+fields:
+  - {tab: User Preference, name: "Menu Mode", bytes: [0x20], masks: [0x80], complete: true, factory: "Expert", values: {"Basic": 0x00, "Expert": 0x80}}
+  - {tab: User Preference, name: "Detection Mode", bytes: [0x2A], masks: [0x03], complete: true, factory: "Highway", values: {"City": 0x00, "Highway": 0x01, "Advanced": 0x02, "Auto City": 0x03}}
+  - {tab: User Preference, name: "BT/WIFI", bytes: [0x25], masks: [0x80], complete: true, factory: "On", values: {"Off": 0x00, "On": 0x80}}
+  - {tab: User Preference, name: "Auto Mute Memory On/Off", bytes: [0x22], masks: [0x20], complete: true, factory: "On", values: {"Off": 0x00, "On": 0x20}}
+  - {tab: User Preference, name: "Backlight Enable", bytes: [0x15], masks: [0x04], complete: true, factory: "On", values: {"Off": 0x00, "On": 0x04}}
+  - {tab: User Preference, name: "GMT", bytes: [0x10], masks: [0x0F], complete: false, factory: "-8", values: {"-12": 0x00, "-11": 0x01, "-10": 0x02, "-9": 0x03, "-8": 0x04, "-7": 0x05, "-6": 0x06, "-5": 0x07, "-4": 0x08, "-3": 0x09, "-2": 0x0A, "-1": 0x0B}}
+  - {tab: User Preference, name: "DST", bytes: [0x12], masks: [0x20], complete: true, factory: "Off", values: {"Off": 0x20, "On": 0x00}}
+  - {tab: User Preference, name: "Low Battery Warning", bytes: [0x15], masks: [0x02], complete: true, factory: "Off", values: {"Off": 0x02, "On": 0x00}}
+  - {tab: User Preference, name: "Vehicle Battery Saver", bytes: [0x13], masks: [0x40], complete: true, factory: "Off", values: {"Off": 0x40, "On": 0x00}}
+  - {tab: User Preference, name: "Self Test", bytes: [0x15], masks: [0x01], complete: true, factory: "On", values: {"Off": 0x00, "On": 0x01}}
+  - {tab: User Preference, name: "Memory Quota", bytes: [0x10C], masks: [0x0F], complete: false, factory: "1750/250", values: {"1750/250": 0x01, "1700/300": 0x02, "1650/350": 0x03, "1600/400": 0x04, "1550/450": 0x05, "1500/500": 0x06, "1450/550": 0x07, "1400/600": 0x08}}
+  - {tab: Band Setting, name: "X Sensitive", bytes: [0x1A], masks: [0x38], complete: true, factory: "100%", values: {"30%": 0x00, "40%": 0x08, "50%": 0x10, "60%": 0x18, "70%": 0x20, "80%": 0x28, "90%": 0x30, "100%": 0x38}}
+  - {tab: Band Setting, name: "K Sensitive", bytes: [0x1A], masks: [0x07], complete: true, factory: "100%", values: {"30%": 0x00, "40%": 0x01, "50%": 0x02, "60%": 0x03, "70%": 0x04, "80%": 0x05, "90%": 0x06, "100%": 0x07}}
+  - {tab: Band Setting, name: "Ka Sensitive", bytes: [0x19], masks: [0x07], complete: false, factory: "100%", values: {"30%": 0x00, "40%": 0x01, "50%": 0x02, "60%": 0x03, "70%": 0x04, "80%": 0x05, "90%": 0x06, "100%": 0x07}}
+  - {tab: Band Setting, name: "Auto City Speed", bytes: [0x2A], masks: [0xF0], complete: false, factory: "40mph", values: {"15mph": 0x30, "20mph": 0x40, "25mph": 0x50, "30mph": 0x60, "35mph": 0x70, "40mph": 0x80, "45mph": 0x90, "50mph": 0xA0, "55mph": 0xB0, "60mph": 0xC0}}
+  - {tab: Band Setting, name: "Rear K Attenuation", bytes: [0x25], masks: [0x0F], complete: true, factory: "100%", values: {"30%": 0x01, "40%": 0x02, "50%": 0x03, "60%": 0x04, "70%": 0x05, "80%": 0x06, "90%": 0x07, "100%": 0x08}}
+  - {tab: Band Setting, name: "Rear Ka Attenuation", bytes: [0x53], masks: [0xF0], complete: false, factory: "100%", values: {"30%": 0x10, "40%": 0x20, "50%": 0x30, "60%": 0x40, "70%": 0x50, "80%": 0x60, "90%": 0x70, "100%": 0x80}}
+  - {tab: Band Setting, name: "Rear X Attenuation", bytes: [0x53], masks: [0x0F], complete: true, factory: "100%", values: {"30%": 0x01, "40%": 0x02, "50%": 0x03, "60%": 0x04, "70%": 0x05, "80%": 0x06, "90%": 0x07, "100%": 0x08}}
+  - {tab: Band Setting, name: "X Band On/Off", bytes: [0x16], masks: [0x20], complete: true, factory: "Off", values: {"Off": 0x20, "On": 0x00}}
+  - {tab: Band Setting, name: "K Band On/Off", bytes: [0x16], masks: [0x10], complete: true, factory: "On", values: {"Off": 0x00, "On": 0x10}}
+  - {tab: Band Setting, name: "Ka Band On/Off", bytes: [0x16], masks: [0x08], complete: true, factory: "On", values: {"Off": 0x00, "On": 0x08}}
+  - {tab: Band Setting, name: "Laser On/Off", bytes: [0x16], masks: [0x04], complete: true, factory: "On", values: {"Off": 0x00, "On": 0x04}}
+  - {tab: Band Setting, name: "Laser Gun ID On/Off", bytes: [0x2E], masks: [0x01], complete: true, factory: "Off", values: {"Off": 0x00, "On": 0x01}}
+  - {tab: Band Setting, name: "Laser Gun ID Voice On/Off", bytes: [0x51], masks: [0x80], complete: true, factory: "Off", values: {"Off": 0x00, "On": 0x80}}
+  - {tab: Band Setting, name: "K POP On/Off", bytes: [0x13], masks: [0x20], complete: true, factory: "Off", values: {"Off": 0x20, "On": 0x00}}
+  - {tab: Band Setting, name: "MRCD/T On/Off", bytes: [0x1A], masks: [0x80], complete: true, factory: "Off", values: {"Off": 0x00, "On": 0x80}}
+  - {tab: Band Setting, name: "Gatso RT3/4 On/Off", bytes: [0x29], masks: [0x01], complete: true, factory: "Off", values: {"Off": 0x01, "On": 0x00}}
+  - {tab: Band Setting, name: "Ka POP On/Off", bytes: [0x16], masks: [0x02], complete: true, factory: "Off", values: {"Off": 0x02, "On": 0x00}}
+  - {tab: Band Setting, name: "K Filter", bytes: [0x25], masks: [0x20], complete: true, factory: "On", values: {"Off": 0x00, "On": 0x20}}
+  - {tab: Band Setting, name: "Ka Filter", bytes: [0x16], masks: [0x80], complete: true, factory: "Off", values: {"Off": 0x80, "On": 0x00}}
+  - {tab: Band Setting, name: "TSF", bytes: [0x17], masks: [0x01], complete: true, factory: "Off", values: {"Off": 0x01, "On": 0x00}}
+  - {tab: Band Setting, name: "K Narrow/Wide/Extended", bytes: [0x22], masks: [0xC0], complete: true, factory: "Wide", values: {"Narrow": 0x00, "Wide": 0x40, "Extended": 0x80}}
+  - {tab: Band Setting, name: "Ka Narrow/Wide/Segmentation", bytes: [0x17], masks: [0x60], complete: true, factory: "Narrow", values: {"Narrow": 0x20, "Wide": 0x00, "Segmentation": 0x40}}
+  - {tab: Band Setting, name: "Ka Seg1 33.399 GHz to 33.705 GHz", bytes: [0x18], masks: [0x01], complete: true, factory: "On", values: {"Off": 0x01, "On": 0x00}}
+  - {tab: Band Setting, name: "Ka Seg2 33.705 GHz to 33.903 GHz", bytes: [0x18], masks: [0x02], complete: true, factory: "On", values: {"Off": 0x02, "On": 0x00}}
+  - {tab: Band Setting, name: "Ka Seg3 33.903 GHz to 34.191 GHz", bytes: [0x18], masks: [0x04], complete: true, factory: "On", values: {"Off": 0x04, "On": 0x00}}
+  - {tab: Band Setting, name: "Ka Seg4 34.191 GHz to 34.587 GHz", bytes: [0x18], masks: [0x08], complete: true, factory: "On", values: {"Off": 0x08, "On": 0x00}}
+  - {tab: Band Setting, name: "Ka Seg5 34.587 GHz to 34.803 GHz", bytes: [0x18], masks: [0x10], complete: true, factory: "On", values: {"Off": 0x10, "On": 0x00}}
+  - {tab: Band Setting, name: "Ka Seg6 34.803 GHz to 35.163 GHz", bytes: [0x18], masks: [0x20], complete: true, factory: "On", values: {"Off": 0x20, "On": 0x00}}
+  - {tab: Band Setting, name: "Ka Seg7 35.163 GHz to 35.379 GHz", bytes: [0x18], masks: [0x40], complete: true, factory: "On", values: {"Off": 0x40, "On": 0x00}}
+  - {tab: Band Setting, name: "Ka Seg8 35.379 GHz to 35.613 GHz", bytes: [0x18], masks: [0x80], complete: true, factory: "On", values: {"Off": 0x80, "On": 0x00}}
+  - {tab: Band Setting, name: "Ka Seg9 35.613 GHz to 35.701 GHz", bytes: [0x19], masks: [0x08], complete: true, factory: "On", values: {"Off": 0x08, "On": 0x00}}
+  - {tab: Band Setting, name: "Priority", bytes: [0x1B], masks: [0x18], complete: true, factory: "MRCD Ka", values: {"Signal": 0x00, "MRCD Ka": 0x08, "Ka MRCD": 0x10}}
+  - {tab: Band Setting, name: "Mute Memory Band Option", bytes: [0x1B], masks: [0x40], complete: true, factory: "X K", values: {"X K": 0x00, "X K Ka": 0x40}}
+  - {tab: Band Setting, name: "Auto Mute Memory Band Option", bytes: [0x21], masks: [0x80], complete: true, factory: "X K", values: {"X K": 0x00, "X K Ka": 0x80}}
+  - {tab: Band Setting, name: "Rear K Band Mute", bytes: [0x24], masks: [0x01], complete: true, factory: "Off", values: {"Off": 0x01, "On": 0x00}}
+  - {tab: Band Setting, name: "Quiet Ride MRCD/T On/Off", bytes: [0x20], masks: [0x40], complete: true, factory: "Off", values: {"Off": 0x40, "On": 0x00}}
+  - {tab: GPS, name: "GPS On/Off", bytes: [0x15], masks: [0x80], complete: true, factory: "On", values: {"Off": 0x00, "On": 0x80}}
+  - {tab: GPS, name: "Speed Camera Off/On", bytes: [0x11], masks: [0x40], complete: true, factory: "On", values: {"Off": 0x00, "On": 0x40}}
+  - {tab: GPS, name: "Speed Camera Alert Range", bytes: [0x24], masks: [0xE0], complete: true, factory: "1000ft", values: {"Auto": 0x00, "1000ft": 0x20, "2000ft": 0x40, "2500ft": 0x60, "3000ft": 0x80}}
+  - {tab: GPS, name: "Red Light Camera On/Off", bytes: [0x11], masks: [0x20], complete: true, factory: "On", values: {"Off": 0x00, "On": 0x20}}
+  - {tab: GPS, name: "Red Light Camera Quiet Ride", bytes: [0x13], masks: [0x1F], complete: true, factory: "Off", values: {"Off": 0x00, "50mph": 0x0A, "55mph": 0x0B, "60mph": 0x0C, "65mph": 0x0D, "70mph": 0x0E, "75mph": 0x0F, "80mph": 0x10, "85mph": 0x11}}
+  - {tab: GPS, name: "POI PassChime", bytes: [0x29], masks: [0x08], complete: true, factory: "Off", values: {"Off": 0x00, "On": 0x08}}
+  - {tab: GPS, name: "Quiet Ride", bytes: [0x12], masks: [0x0F], complete: false, factory: "Off", values: {"Off": 0x00, "5mph": 0x01, "10mph": 0x02, "15mph": 0x03, "20mph": 0x04, "25mph": 0x05, "30mph": 0x06, "35mph": 0x07, "40mph": 0x08, "45mph": 0x09, "50mph": 0x0A, "55mph": 0x0B, "60mph": 0x0C, "65mph": 0x0D, "70mph": 0x0E}}
+  - {tab: GPS, name: "Limit Speed", bytes: [0x11], masks: [0x1F], complete: false, factory: "Off", values: {"65mph": 0x0D, "70mph": 0x0E, "75mph": 0x0F, "80mph": 0x10, "85mph": 0x11, "90mph": 0x12, "95mph": 0x13, "100mph": 0x14, "Off": 0x00}}
+  - {tab: Sound, name: "Voice On/Off", bytes: [0x16], masks: [0x40], complete: true, factory: "On", values: {"Off": 0x00, "On": 0x40}}
+  - {tab: Sound, name: "Ka Frequency Voice", bytes: [0x1B], masks: [0x20], complete: true, factory: "Off", values: {"Off": 0x00, "On": 0x20}}
+  - {tab: Sound, name: "X Band Alert Tone", bytes: [0x1E], masks: [0xF0], complete: false, factory: "Tone 1", values: {"Tone 1": 0x10, "Tone 2": 0x20, "Tone 3": 0x30, "Tone 4": 0x40, "Tone 5": 0x50, "Tone 6": 0x60, "Tone 7": 0x70, "Tone 8": 0x80}}
+  - {tab: Sound, name: "K Band Alert Tone", bytes: [0x1E], masks: [0x0F], complete: false, factory: "Tone 2", values: {"Tone 1": 0x01, "Tone 2": 0x02, "Tone 3": 0x03, "Tone 4": 0x04, "Tone 5": 0x05, "Tone 6": 0x06, "Tone 7": 0x07, "Tone 8": 0x08, "Tone 9": 0x09}}
+  - {tab: Sound, name: "K Band Bogey Tone", bytes: [0x2F], masks: [0x07], complete: true, factory: "Tone 1", values: {"Off": 0x06, "Tone 1": 0x01, "Tone 2": 0x02, "Tone 3": 0x03, "Tone 4": 0x04, "Tone 5": 0x05}}
+  - {tab: Sound, name: "K Band Bogey Level", bytes: [0x2C], masks: [0x0F], complete: true, factory: "Level 4", values: {"Level 1": 0x01, "Level 2": 0x02, "Level 3": 0x03, "Level 4": 0x04, "Level 5": 0x05, "Level 6": 0x06, "Level 7": 0x07, "Level 8": 0x08}}
+  - {tab: Sound, name: "MRCD Alert Tone", bytes: [0x23], masks: [0x0F], complete: true, factory: "Tone 6", values: {"Tone 1": 0x01, "Tone 2": 0x02, "Tone 3": 0x03, "Tone 4": 0x04, "Tone 5": 0x05, "Tone 6": 0x06, "Tone 7": 0x07, "Tone 8": 0x08, "Tone 9": 0x09, "Tone 10": 0x0A, "Tone 11": 0x0B, "Tone 12": 0x0C}}
+  - {tab: Sound, name: "Gatso RT3/4 Alert Tone", bytes: [0x29], masks: [0xF0], complete: false, factory: "Tone 9", values: {"Tone 2": 0x20, "Tone 3": 0x30, "Tone 4": 0x40, "Tone 5": 0x50, "Tone 6": 0x60, "Tone 7": 0x70, "Tone 8": 0x80, "Tone 9": 0x90, "Tone 10": 0xA0, "Tone 11": 0xB0, "Tone 12": 0xC0}}
+  - {tab: Sound, name: "Ka Band Alert Tone", bytes: [0x1D], masks: [0x0F], complete: false, factory: "Tone 3", values: {"Tone 1": 0x01, "Tone 2": 0x02, "Tone 3": 0x03, "Tone 4": 0x04, "Tone 5": 0x05, "Tone 6": 0x06, "Tone 7": 0x07, "Tone 8": 0x08, "Tone 9": 0x09, "Tone 10": 0x0A}}
+  - {tab: Sound, name: "Ka Band Bogey Tone", bytes: [0x23], masks: [0x70], complete: true, factory: "Tone 1", values: {"Off": 0x60, "Tone 1": 0x10, "Tone 2": 0x20, "Tone 3": 0x30, "Tone 4": 0x40, "Tone 5": 0x50}}
+  - {tab: Sound, name: "Laser Alert Tone", bytes: [0x1D], masks: [0xF0], complete: false, factory: "Tone 4", values: {"Tone 1": 0x10, "Tone 2": 0x20, "Tone 3": 0x30, "Tone 4": 0x40, "Tone 5": 0x50, "Tone 6": 0x60, "Tone 7": 0x70, "Tone 8": 0x80, "Tone 9": 0x90, "Tone 10": 0xA0, "Tone 11": 0xB0}}
+  - {tab: Sound, name: "Auto Mute Alert Level", bytes: [0x15, 0x2C], masks: [0x08, 0xF0], complete: true, factory: "Level 8", values: {"Off": [0x00, 0x00], "Level 1": [0x08, 0x10], "Level 2": [0x08, 0x20], "Level 3": [0x08, 0x30], "Level 4": [0x08, 0x40], "Level 5": [0x08, 0x50], "Level 6": [0x08, 0x60], "Level 7": [0x08, 0x70], "Level 8": [0x08, 0x80]}}
+  - {tab: Sound, name: "Auto Mute Volume", bytes: [0x1B], masks: [0x07], complete: true, factory: "Volume 2", values: {"Volume 0": 0x00, "Volume 1": 0x01, "Volume 2": 0x02, "Volume 3": 0x03, "Volume 4": 0x04, "Volume 5": 0x05, "Volume 6": 0x06, "Volume 7": 0x07}}
+  - {tab: Sound, name: "Alert Temporary Volume", bytes: [0x2F], masks: [0x40], complete: true, factory: "Off", values: {"Off": 0x40, "On": 0x00}}
+  - {tab: Sound, name: "Quiet Ride Volume", bytes: [0x24], masks: [0x0E], complete: false, factory: "Volume 1", values: {"Volume 0": 0x00, "Volume 1": 0x02, "Volume 2": 0x04, "Volume 3": 0x06, "Volume 4": 0x08, "Volume 5": 0x0A, "Volume 6": 0x0C, "Volume 7": 0x0E}}
+  - {tab: Sound, name: "Main Volume", bytes: [0x14], masks: [0x0F], complete: false, factory: "Volume 4", values: {"Volume 0": 0x00, "Volume 1": 0x01, "Volume 2": 0x02, "Volume 3": 0x03, "Volume 4": 0x04, "Volume 5": 0x05, "Volume 6": 0x06, "Volume 7": 0x07, "Volume 8": 0x08}}
+  - {tab: Display, name: "All Threat Display", bytes: [0x17], masks: [0x02], complete: true, factory: "Off", values: {"Off": 0x02, "On": 0x00}}
+  - {tab: Display, name: "Background Color", bytes: [0x17], masks: [0x1C], complete: true, factory: "Red", values: {"Blue": 0x00, "Amber": 0x04, "Green": 0x08, "Pink": 0x0C, "Gray": 0x10, "Red": 0x14, "White": 0x18, "Violet": 0x1C}}
+  - {tab: Display, name: "X Band Arrow Color", bytes: [0x21], masks: [0x07], complete: true, factory: "Red", values: {"Violet": 0x06, "White": 0x05, "Yellow": 0x04, "Orange": 0x03, "Green": 0x02, "Blue": 0x01, "Red": 0x00}}
+  - {tab: Display, name: "K Band Arrow Color", bytes: [0x21], masks: [0x38], complete: true, factory: "Red", values: {"Violet": 0x30, "White": 0x28, "Yellow": 0x20, "Orange": 0x18, "Green": 0x10, "Blue": 0x08, "Red": 0x00}}
+  - {tab: Display, name: "MRCD/T Arrow Color", bytes: [0x20], masks: [0x07], complete: true, factory: "Red", values: {"Violet": 0x06, "White": 0x05, "Yellow": 0x04, "Orange": 0x03, "Green": 0x02, "Blue": 0x01, "Red": 0x00}}
+
+not_mapped:
+  - "Speed Unit"
+  - "GATSO RT/3/4 Arrow Color"
+  - "Ka Band Arrow Color"
+  - "X Band Color"
+  - "K Band Color"
+  - "MRCD/T Color"
+  - "Gatso RT3/4 Color"
+  - "Ka Band Color"
+  - "Main Display"
+  - "Scan Icon"
+  - "Left Display"
+  - "Alert Display"
+  - "Dark mode Brightness"
+  - "Auto Dim Mode"
+  - "Auto Dim Set Bright Time"
+  - "Auto Dim Set Bright Brightness"
+  - "Auto Dim Set Dim Time"
+  - "Auto Dim Set Dim Brightness"
+  - "Main Dim"
