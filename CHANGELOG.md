@@ -2,6 +2,14 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.12.1 (2026-12-23)
+
+The rest of the Uniden R8W settings file, and a built file loaded on the detector.
+
+- `uniden/SETTINGS-FILE.md` and `uniden/settings-file.yaml`: all the display settings added. 134 of 135 settings are mapped. Only Speed Unit is left.
+- Files built by `clients/uniden/settings_file.py` load through the official software and read back byte for byte on the R8W. Moved from Inferred to Verified, question 186.
+- Quirk added: open the file again after a failed store.
+
 ## 0.12.0 (2026-12-23)
 
 The Uniden R8W settings file. Not Bluetooth, but the same settings.
