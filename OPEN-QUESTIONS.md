@@ -215,7 +215,7 @@ Every M2 message on the page has a captured example. The `13` format request, dr
 185. **Six bytes in the R8W settings file** (`0x1C`, `0x2D`, `0x50`, `0x52`, `0x56`, `0x57`). They can change after a factory reset, and opening a file leaves them alone. **How to answer:** change settings on the detector that the software doesn't show, then save again and compare.
 186. **Does a built file load?** Answered: yes, on the R8W with UI firmware 144 and on the R8 with UI firmware 145. Both read back byte for byte. Still open: the same check on other firmware versions.
 187. **Settings files on the R4, R4W, R7, R9W, and others.** The markers and header match on the R4, R4W, and R7. The settings inside aren't mapped. **How to answer:** the same one change at a time comparison on each model.
-188. **Gatso RT3/4 and Scan Icon on the R8.** The official software shows On and Off for these two the other way round from the R8W, for the same bits. **How to answer:** store a file with the bits set, then read both settings in the detector's own menu.
+188. **Gatso RT3/4 and Scan Icon on the R8.** Answered: the bits mean the same as on the R8W. With both bits set, the detector's own menu shows Off for both, while the official software shows On. The software's labels are reversed for these two on the R8 with UI firmware 145.
 
 ### Uniden messages with no captured example yet
 

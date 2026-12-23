@@ -238,7 +238,7 @@ The R8 file has the same length and the same 135 settings in the same order. The
 | Alert Display | `0x2A` | `0x0C` | Type 1 `04`, Type 2 `00`. The detector changes Type 3 to Type 2 |
 | X Band, MRCD/T, and Gatso RT3/4 Color | `0x27`, `0x26`, `0x28` | `0x07` | Signal 0, Red 1, Blue 2, Green 3, Orange 4, Yellow 5, White 6, Violet 7 |
 | K Band and Ka Band Color | `0x27`, `0x26` | `0x70` | the same numbers, times 16 |
-| Gatso RT3/4 On/Off, Scan Icon | `0x29`, `0x25` | `0x01`, `0x10` | same bits, but the software shows On and Off the other way round from the R8W. Which one matches the detector's own menu is open |
+| Gatso RT3/4 On/Off, Scan Icon | `0x29`, `0x25` | `0x01`, `0x10` | same as the R8W: On `00`, Off is the set bit. The official software (v2.27) shows both the wrong way round on the R8. With the bits set, the software says On and the detector's own menu says Off |
 
 - K block levels use the same numbers as the R8W. The software offers 0.5 to 5.0 on the R8.
 - After a factory reset, the software shows Auto Mute Alert Level as blank and refuses to save a file until a level is picked.

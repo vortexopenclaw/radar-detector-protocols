@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.13.1 (2026-12-23)
+
+- `uniden/SETTINGS-FILE.md`: Gatso RT3/4 and Scan Icon use the same bits on the R8 as on the R8W. The official software shows them the wrong way round on the R8, checked against the detector's own menu. Question 188 answered.
+
 ## 0.13.0 (2026-12-23)
 
 The Uniden R8 settings file, and km/h.
