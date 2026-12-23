@@ -38,7 +38,7 @@ flowchart LR
 | `0x08` | 4 | payload length | `01 01 00 00`, 257 |
 | `0x0C` | 257 | payload | the settings, `0x0C` to `0x10C` |
 | `0x10D` | 1 | UI firmware | `90`, 144 |
-| `0x10E` | 1 | likely a model code | `70` on the R8W. Inferred |
+| `0x10E` | 1 | model code | `70` on the R8W. See [Model code](#model-code-verified-r8w-r8-r4w) |
 | `0x10F` | 7 | end marker | `USERSET` |
 
 No checksum has turned up. Files with different settings from the same firmware end in the same bytes.
@@ -53,9 +53,23 @@ Example, factory defaults, first 32 bytes:
                                     00 01 FF FF  payload starts
 ```
 
+### Model code (Verified, R8W, R8, R4W)
+
+The byte before the end marker is different on each model and stays the same when the settings or the firmware change.
+
+| Model | Code | Firmware seen | Seen in |
+|---|---|---|---|
+| R8W | `70` | 142, 144 | read from a detector |
+| R8 | `48` | 144, 145 | read from a detector |
+| R4W | `60` | 122, 127, 129 | read from a detector |
+| R4 | `38` | 142 | one pair of saved files. Inferred |
+| R7 | `1C` | 153 | one pair of saved files. Inferred |
+
+It is always the byte right after the firmware number and right before `USERSET`, so its offset depends on the file length. No pattern in the numbers has turned up. What the software does with a file from another model hasn't been tested, so check this byte yourself before you load a file.
+
 ### Other models (Inferred)
 
-R4, R4W, and R7 files use the same markers and header, with the firmware number in the same place before the end marker. The payload is 257 bytes on the R7. It is 81 bytes on the R4 and on the R4W with firmware 127, and 65 bytes on an R4W file from firmware 122, so the size can change between firmware versions. The byte after the firmware number was `1C` on the R7, `38` on the R4, and `60` on the R4W. The settings inside those files aren't mapped.
+R4, R4W, and R7 files use the same markers and header, with the firmware number in the same place before the end marker. The payload is 257 bytes on the R7. It is 81 bytes on the R4 and on the R4W with firmware 127 and 129, and 65 bytes on an R4W file from firmware 122, so the size can change between firmware versions. The settings inside those files aren't mapped here.
 
 ## K and Ka blocks (Verified, R8W)
 
@@ -241,7 +255,7 @@ The R8 file has the same length and the same 135 settings in the same order. The
 | Gatso RT3/4 On/Off, Scan Icon | `0x29`, `0x25` | `0x01`, `0x10` | same as the R8W: On `00`, Off is the set bit. The official software (v2.27) shows both the wrong way round on the R8. With the bits set, the software says On and the detector's own menu says Off |
 
 - K block levels use the same numbers as the R8W. The software offers 0.5 to 5.0 on the R8.
-- After a factory reset, the software shows Auto Mute Alert Level as blank and refuses to save a file until a level is picked.
+- The factory default for Auto Mute Alert Level is 8, read from the detector's own menu. The software only offers Off and 1 to 5 on the R8, so after a factory reset it shows a blank and refuses to save a file until a level is picked. Levels 6 to 8 aren't mapped.
 - Files built with these differences load through the official software and read back byte for byte.
 
 ### Speed Unit and km/h values (Verified on the R8. Inferred on the R8W)

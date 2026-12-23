@@ -216,6 +216,7 @@ Every M2 message on the page has a captured example. The `13` format request, dr
 186. **Does a built file load?** Answered: yes, on the R8W with UI firmware 144 and on the R8 with UI firmware 145. Both read back byte for byte. Still open: the same check on other firmware versions.
 187. **Settings files on the R4, R4W, R7, R9W, and others.** The markers and header match on the R4, R4W, and R7. The settings inside aren't mapped. **How to answer:** the same one change at a time comparison on each model.
 188. **Gatso RT3/4 and Scan Icon on the R8.** Answered: the bits mean the same as on the R8W. With both bits set, the detector's own menu shows Off for both, while the official software shows On. The software's labels are reversed for these two on the R8 with UI firmware 145.
+189. **Does the software check the model code in a settings file?** Not tested. **How to answer:** open a file from one model with another model connected and see whether the software refuses it. Don't store it.
 
 ### Uniden messages with no captured example yet
 
