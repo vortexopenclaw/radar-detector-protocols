@@ -411,7 +411,7 @@ The software (v2.27, macOS) shows no laser jammer settings, but the saved file h
 | Setting | Byte | Mask | Values |
 |---|---|---|---|
 | Laser TP | `0x23`, `0x2A` | `0x02`, `0x40` | On `00 00`, Off `02 40` |
-| Laser TP Mode | `0x23` | `0x0C` | Pulse `04`, Receive `08`. Constant should be `00`, Inferred |
+| Laser TP Mode | `0x23` | `0x0C` | Constant `00`, Pulse `04`, Receive `08` |
 | Laser TP1, TP2 | `0x23` | `0x30`, `0xC0` | direction, see below |
 | Laser TP3, TP4, TP5, TP6 | `0x22` | `0x03`, `0x0C`, `0x30`, `0xC0` | direction, see below |
 | Laser TP1 to TP6 in use | `0x2A` | `0x01`, `0x02`, `0x04`, `0x08`, `0x10`, `0x20` | set when the head is in use, clear when it is Off |
