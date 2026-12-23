@@ -40,6 +40,8 @@ This is a first version with known gaps. Everything I know so far is in the dete
 | TMG | [`tmg/`](tmg/PROTOCOL.md) | A laser jammer. Early and partial. Classic Bluetooth serial, not LE. Pairing, the firmware banner, the heartbeat, and the app's frames are confirmed. The unit ignored every command on our bench, so what the commands do is open. |
 | Escort M2 dash cam | [`escort/M2.md`](escort/M2.md) | Not a detector. Its own `AA 55` frames over BLE. Framing, 19 settings, the Wi-Fi access point switch, driver ID, and SD card commands confirmed. |
 
+Not Bluetooth, but useful with it: [`uniden/SETTINGS-FILE.md`](uniden/SETTINGS-FILE.md) maps the `.bin` settings file that Uniden's computer software saves for the R8W, so you can read one or build a changed copy.
+
 The Escort M2 dash cam advertises the Cobra service id but isn't a detector and doesn't use the `F5` protocol. Detector clients should skip it. Its own control channel is on [`escort/M2.md`](escort/M2.md).
 
 Feature by feature status for every model is in [COVERAGE.md](COVERAGE.md).
@@ -51,6 +53,7 @@ CONCEPTS.md                shared ideas: connection, pairing, framing, checksums
 CLIENT-GUIDE.md            client behavior: connecting, mute, lockout, alerts, settings, testing
 <brand>/PROTOCOL.md        the detector page, for people
 valentine-one/GEN1.md      the Valentine One Gen1 through a V1connection LE
+uniden/SETTINGS-FILE.md    the R8W settings file (.bin) from Uniden's software, with settings-file.yaml
 <brand>/opcodes.yaml       the same facts, for code
 clients/<brand>/           reference client.py and decoder.py for each brand
 clients/escort/m2.py       decoder for the Escort M2 dash cam

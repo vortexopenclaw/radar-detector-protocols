@@ -49,6 +49,7 @@ nav:
       - Escort: escort/PROTOCOL.md
       - Escort M2 dash cam: escort/M2.md
       - Uniden: uniden/PROTOCOL.md
+      - Uniden R8W settings file: uniden/SETTINGS-FILE.md
       - Radenso DS1: radenso-ds1/PROTOCOL.md
       - Valentine One: valentine-one/PROTOCOL.md
       - Valentine One Gen1: valentine-one/GEN1.md
