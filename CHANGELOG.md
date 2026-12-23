@@ -2,6 +2,11 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.13.3 (2026-12-23)
+
+- `uniden/SETTINGS-FILE.md` now covers the whole Uniden R series instead of the R8W alone: what every model shares first, then a table of models and a section for each mapped layout.
+- R4W K and Ka block offsets added, Inferred. Its settings are in different places from the R8W and R8, and its block levels use other numbers.
+
 ## 0.13.2 (2026-12-23)
 
 - `uniden/SETTINGS-FILE.md`: the byte before the end marker is the model code. Moved from Inferred to Verified on the R8W, R8, and R4W.

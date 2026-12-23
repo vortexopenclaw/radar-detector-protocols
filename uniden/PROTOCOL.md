@@ -855,7 +855,7 @@ Our R8 (UI firmware 145), no jammers, from the official Android app's snoop log,
 
 ## Settings
 
-Uniden's computer software saves the same settings to a `.bin` file with a different, packed layout. See [the R8W settings file](SETTINGS-FILE.md).
+Uniden's computer software saves the same settings to a `.bin` file with a different, packed layout. See [Uniden R series settings files](SETTINGS-FILE.md).
 
 - Settings 1 is a 240-byte table. `ff` means the model lacks that setting, or the detector hides it right now (see Laser jammer settings). Verified.
 - `BTreqSETC:<n>=<v>` writes one setting. The detector answers `RDrespACK`, notifies the new Settings 1 table if the value changed, then sends `BTdnSDSTR:1` (R8W) or `RDrptSETC:1` (R4 and R8). Verified on the R8W, R4, and R8.
