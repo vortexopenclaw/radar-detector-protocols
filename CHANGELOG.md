@@ -2,6 +2,12 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.14.0 (2026-12-23)
+
+- `uniden/SETTINGS-FILE.md`: the R4W settings map, 115 of 116 settings, Verified with UI firmware 129. 14 built files were stored and read back byte for byte.
+- R4W K and Ka block offsets and levels are now Verified. Its Ka records keep the mode before the frequency range.
+- New: the official software shows other K filter levels for the same bytes in City mode. Question 190.
+
 ## 0.13.7 (2026-12-23)
 
 - Escort Max 3 factory defaults, read right after a reset: settings, bands, and markers. Question 174.
