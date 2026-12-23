@@ -12,8 +12,8 @@ Each fact is tagged **Verified** (seen working on a real detector), **Inferred**
 |---|---|---|---|---|
 | R8w | `70` | 278 | 142, 144 | [Verified on 144](#settings-map-r8w-and-r8), 134 of 135 settings |
 | R8 | `48` | 278 | 144, 145 | [Verified on 145](#settings-map-r8w-and-r8), same map as the R8w with [these differences](#r8-differences-verified-r8-ui-firmware-145) |
-| R4w | `60` | 102, or 86 on firmware 122 | 122, 127, 129 | [Verified on 129](#settings-map-r4w), 115 of 116 settings, its own layout |
-| R4 | `38` | 102 | 142 | Not mapped. From two saved files, Inferred |
+| R4w | `60` | 102, or 86 on firmware 122 | 122, 127, 129 | [Verified on 129](#settings-map-r4w-and-r4), 115 of 116 settings, its own layout |
+| R4 | `38` | 102 | 142, 143 | [Verified on 143](#settings-map-r4w-and-r4), the same map as the R4w |
 | R7 | `1C` | 278 | 153 | Not mapped. From two saved files, Inferred |
 | R3 | | | | No files seen yet |
 
@@ -32,18 +32,18 @@ The R9 and R9w don't support these settings files.
 
 ## Before you write a file
 
-- Check the [model code](#model-code-verified-r8w-r8-r4w) and the firmware number first. Don't use one model's map or file on another model, even when the file size matches. The R8 and R8w files are the same size and still store some settings differently.
+- Check the [model code](#model-code-verified-r8w-r8-r4w-r4) and the firmware number first. Don't use one model's map or file on another model, even when the file size matches. The R8 and R8w files are the same size and still store some settings differently.
 - Start from a file saved by the same model and firmware. Change only the masked bits and leave every other byte as you found it.
 - Don't write a value that isn't listed. Some menus have more values than are listed here.
 - Settings change how the detector warns you. Save your own settings first, and read the detector back after every store.
-- Files built from these maps load through the official software and read back byte for byte. Verified on the R8w with UI firmware 144, the R8 with UI firmware 145, and the R4w with UI firmware 129.
+- Files built from these maps load through the official software and read back byte for byte. Verified on the R8w with UI firmware 144, the R8 with UI firmware 145, the R4w with UI firmware 129, and the R4 with UI firmware 143.
 
-## Connecting over USB (Verified, R8w, R8, R4w)
+## Connecting over USB (Verified, R8w, R8, R4w, R4)
 
 - The computer can only talk to the detector while it is powered off. Plug in USB with the detector off. The R8 failed to load with its power on.
 - While USB is connected, the detector won't turn on, so USB and Bluetooth can't be used at the same time. Unplug USB, then cycle the power. Verified on the R8w.
 
-## File layout (Verified, R8w, R8, R4w)
+## File layout (Verified, R8w, R8, R4w, R4)
 
 Numbers are little-endian. Offsets count from the start of the file, or from the end where that is noted, because the length depends on the model.
 
@@ -60,7 +60,7 @@ Numbers are little-endian. Offsets count from the start of the file, or from the
 | Payload length | Models |
 |---|---|
 | 257 | R8w, R8, and R7 |
-| 81 | R4w on firmware 127 and 129, and R4 |
+| 81 | R4w on firmware 127 and 129, and R4 on 142 and 143 |
 | 65 | R4w on firmware 122 |
 
 The R4w's file grew between firmware versions, so check the length too, not just the model.
@@ -82,15 +82,15 @@ Example, R8w factory defaults, the first 32 bytes and the end:
       55 53 45 52 53 45 54                       USERSET
 ```
 
-### Model code (Verified, R8w, R8, R4w)
+### Model code (Verified, R8w, R8, R4w, R4)
 
-The byte before the end marker is different on each model and stays the same when the settings or the firmware change. No pattern in the numbers has turned up. What the software does with a file from another model hasn't been tested, so check this byte yourself before you load a file. The R4 and R7 codes come from saved files only, Inferred.
+The byte before the end marker is different on each model and stays the same when the settings or the firmware change. No pattern in the numbers has turned up. What the software does with a file from another model hasn't been tested, so check this byte yourself before you load a file. The R7 code comes from saved files only, Inferred.
 
 ## K and Ka blocks
 
-Every block is a packed little-endian record with a frequency range, a level, and a mode. The fields are the same on every mapped model. The offsets and the level numbers are not, and the two halves of a Ka record are in the opposite order on the R4w.
+Every block is a packed little-endian record with a frequency range, a level, and a mode. The fields are the same on every mapped model. The offsets and the level numbers are not, and the two halves of a Ka record are in the opposite order on the R4w and R4.
 
-| Block | R8w and R8 (Verified) | R4w (Verified) |
+| Block | R8w and R8 (Verified) | R4w and R4 (Verified) |
 |---|---|---|
 | User K Block1 to 5 | `0x30`, `0x34`, `0x38`, `0x3C`, `0x40` | `0x2C`, `0x30`, `0x34`, `0x38`, `0x3C` |
 | K Block1 to 3 | `0x44`, `0x48`, `0x4C` | `0x40`, `0x44`, `0x48` |
@@ -108,7 +108,7 @@ K record, one 32-bit number:
 | 28 to 30 | mode | 0 use the level, 1 Weak, 2 Max, 3 Mute, 7 Off |
 | 31 | unknown | set on some blocks and not others. Keep it as you found it |
 
-Ka record, two 32-bit numbers. On the R4w the second one comes first:
+Ka record, two 32-bit numbers. On the R4w and R4 the second one comes first:
 
 | Bits | Field | Meaning |
 |---|---|---|
@@ -118,11 +118,11 @@ Ka record, two 32-bit numbers. On the R4w the second one comes first:
 | second, 26 to 27 | direction | 0 Front, 1 Rear, 2 Side |
 | second, 28 to 30 | mode | 0 use the level, 1 Weak, 3 Mute, 4 `-P`, 7 Off |
 
-The R4w's software has no direction setting.
+The software has no direction setting on the R4w and R4.
 
 Levels on the R8w and R8: 0.5 = 50, 1.0 = 57, 1.5 = 64, 2.0 = 71, 2.5 = 77, 3.0 = 84, 3.5 = 91, 4.0 = 99, 4.5 = 105, 5.0 = 111, 5.5 = 117, 6.0 = 123, 6.5 = 129, 7.0 = 136, 7.5 = 142, 8.0 = 255. The R8's software offers 0.5 to 5.0. When the mode isn't 0, the software ignores the level byte and leaves an old value there. On the Ka blocks, only levels 2.0 to 3.5 have been seen.
 
-Levels on the R4w: 0.5 = 46, 1.0 = 55, 1.5 = 64, 2.0 = 74, 2.5 = 84, 3.0 = 95, 3.5 = 106, 4.0 = 117, 4.5 = 128, 5.0 = 255. The Ka blocks use the same numbers and stop at 3.5. Verified.
+Levels on the R4w and R4: 0.5 = 46, 1.0 = 55, 1.5 = 64, 2.0 = 74, 2.5 = 84, 3.0 = 95, 3.5 = 106, 4.0 = 117, 4.5 = 128, 5.0 = 255. The Ka blocks use the same numbers and stop at 3.5. Verified.
 
 Example, K Block1 at `0x44` on the R8w:
 
@@ -288,13 +288,13 @@ Speed Unit is byte `0x12`, mask `0x80`: mph `80`, km/h `00`. The speed settings 
 | Limit Speed | `0x11` | `0x1F` | Off `00`, 130 km/h `0D`, 160 km/h `10`. More values exist |
 | Speed Camera Alert Range | `0x24` | `0xE0` | Auto `00`, 300 m `20`, 600 m `40`, 760 m `60`, 900 m `80` |
 
-## Settings map: R4w
+## Settings map: R4w and R4
 
-The R4w has its own layout, so the map above doesn't work on it. The software shows 116 settings, 19 fewer than on the R8w and R8. It has no rear attenuation, arrow color, block direction, or Rear K Band Mute settings.
+The R4w and R4 share a layout of their own, so the map above doesn't work on them. The software shows 116 settings, 19 fewer than on the R8w and R8. There are no rear attenuation, arrow color, block direction, or Rear K Band Mute settings.
 
-115 of them are mapped, counting the [block fields](#k-and-ka-blocks). Only Speed Unit is left. Verified on an R4w with UI firmware 129: 14 files that cycled the settings through their values were stored to the detector, and each one read back byte for byte. No two settings share a bit. A value is the byte with its mask applied, not shifted.
+115 of them are mapped, counting the [block fields](#k-and-ka-blocks). Only Speed Unit is left. Verified on an R4w with UI firmware 129: 14 files that cycled the settings through their values were stored to the detector, and each one read back byte for byte. The same 14 files, built from the R4's own defaults, gave the same result on an R4 with UI firmware 143. The two have the same factory defaults. No two settings share a bit. A value is the byte with its mask applied, not shifted.
 
-### R4w: User Preference
+### R4w and R4: User Preference
 
 | Setting | Byte | Mask | Factory | Values |
 |---|---|---|---|---|
@@ -310,7 +310,7 @@ The R4w has its own layout, so the map above doesn't work on it. The software sh
 | Self Test | `0x0D` | `0x01` | On | Off `00`, On `01` |
 | Memory Quota | `0x5C` | `0x1F` | 1750/250 | 1750/250 `01`, 1700/300 `02`, 1650/350 `03`, 1600/400 `04`, 1550/450 `05`, 1500/500 `06`, 1450/550 `07`, 1400/600 `08`, 1350/650 `09`, 1300/700 `0A`, 1250/750 `0B`, 1200/800 `0C`, 1150/850 `0D`, 1100/900 `0E`, 1050/950 `0F`, 1000/1000 `10`, 950/1050 `11`, 900/1100 `12`, 850/1150 `13`, 800/1200 `14`, 750/1250 `15` |
 
-### R4w: Band Setting
+### R4w and R4: Band Setting
 
 | Setting | Byte | Mask | Factory | Values |
 |---|---|---|---|---|
@@ -347,7 +347,7 @@ The R4w has its own layout, so the map above doesn't work on it. The software sh
 | Auto Mute Memory Band Option | `0x1C` | `0x80` | X K | X K `00`, X K Ka `80` |
 | Quiet Ride MRCD/T On/Off | `0x1E` | `0x20` | Off | Off `20`, On `00` |
 
-### R4w: GPS
+### R4w and R4: GPS
 
 | Setting | Byte | Mask | Factory | Values |
 |---|---|---|---|---|
@@ -360,7 +360,7 @@ The R4w has its own layout, so the map above doesn't work on it. The software sh
 | Quiet Ride | `0x12` | `0x1F` | Off | Off `00`, 5mph `01`, 10mph `02`, 15mph `03`, 20mph `04`, 25mph `05`, 30mph `06`, 35mph `07`, 40mph `08`, 45mph `09`, 50mph `0A`, 55mph `0B`, 60mph `0C`, 65mph `0D`, 70mph `0E`, 75mph `0F`, 80mph `10`, 85mph `11`, 90mph `12` |
 | Limit Speed | `0x11` | `0x1F` | Off | Off `00`, 50mph `0A`, 55mph `0B`, 60mph `0C`, 65mph `0D`, 70mph `0E`, 75mph `0F`, 80mph `10`, 85mph `11`, 90mph `12`, 95mph `13`, 100mph `14` |
 
-### R4w: Sound
+### R4w and R4: Sound
 
 | Setting | Byte | Mask | Factory | Values |
 |---|---|---|---|---|
@@ -381,7 +381,7 @@ The R4w has its own layout, so the map above doesn't work on it. The software sh
 | Quiet Ride Volume | `0x25` | `0x78` | Volume 1 | Volume 0 `00`, Volume 1 `08`, Volume 2 `10`, Volume 3 `18`, Volume 4 `20`, Volume 5 `28`, Volume 6 `30`, Volume 7 `38`, Volume 8 `40` |
 | Main Volume | `0x0C` | `0x0F` | Volume 4 | Volume 0 `00`, Volume 1 `01`, Volume 2 `02`, Volume 3 `03`, Volume 4 `04`, Volume 5 `05`, Volume 6 `06`, Volume 7 `07`, Volume 8 `08` |
 
-### R4w: Display
+### R4w and R4: Display
 
 | Setting | Byte | Mask | Factory | Values |
 |---|---|---|---|---|
@@ -406,7 +406,7 @@ The R4w has its own layout, so the map above doesn't work on it. The software sh
 
 ### Laser jammer settings (Verified, R4w, UI firmware 129)
 
-The software (v2.27, macOS) shows no laser jammer settings, but the saved file holds them. Read on an R4w with Uniden laser jammers, changing the settings in the detector's own menu between saves.
+The software (v2.27, macOS) shows no laser jammer settings, but the saved file holds them. Read on an R4w with Uniden laser jammers, changing the settings in the detector's own menu between saves. On an R4 with jammers (UI firmware 143) the same bits matched its menu at one set of values, Verified for those values only.
 
 | Setting | Byte | Mask | Values |
 |---|---|---|---|
@@ -423,9 +423,9 @@ The software (v2.27, macOS) shows no laser jammer settings, but the saved file h
 - Direction is a 2-bit number at the mask's position: 0 Front Rx, 1 Front Tx, 2 Rear Rx, 3 Rear Tx. It reads 0 when the head is Off.
 - **You can't set these from a file with the official software.** When it opens a file it replaces the jammer bits with the detector's own, so a store leaves them alone, Laser TP included. It still reports success. Set them in the detector's menu.
 - The other values of the pulse and power button settings aren't mapped.
-- The R8w and R8 haven't been checked.
+- The R8w and R8 keep the detector's own jammer values the same way when a file is opened. Verified on an R8 with jammers, and seen on the R8w in bytes `0x2D` and `0x50`. Their jammer bits aren't fully mapped yet.
 
-### K levels in City mode (Verified, R4w, UI firmware 129)
+### K levels in City mode (Verified, R4w and R4)
 
 With Detection Mode on City, the software (v2.27) shows a different level for the same K block and User K block bytes. The bytes don't change. Highway, Advanced, and Auto City show the level as mapped, and so do the Ka blocks.
 
@@ -435,13 +435,14 @@ With Detection Mode on City, the software (v2.27) shows a different level for th
 
 The R8 also showed lower levels in the City test files. Whether the detector itself filters differently in City, or only the software's display changes, is open.
 
-## R4, R7, and R3
+## R7 and R3
 
-The two R4 files are the same length as the R4w's on firmware 127 and 129, and the two R7 files are the same length as the R8's. That doesn't mean the settings sit in the same places, so treat them as unmapped. No R3 files have been seen yet.
+The two R7 files are the same length as the R8's. That doesn't mean the settings sit in the same places, so treat them as unmapped. No R3 files have been seen yet.
 
 ## Quirks
 
 - Changing Speed Unit to km/h in the software empties every speed setting, and it won't save until they are filled in. Change the speed settings together with the unit. Verified on the R8w and R8.
 - A load or a store sometimes fails with a message. After a failed store, open the file again before you retry. A retry without that reported success but left the detector's old settings in place. Verified on the R8w.
-- On the R8w, bytes `0x1C`, `0x2D`, `0x50`, `0x52`, `0x56`, and `0x57` can change after a factory reset, but opening a file doesn't change them. The software keeps the detector's own values. On the R8, `0x52` holds Auto Mute Alert Level and Alert Temporary Volume. What the rest hold is open.
-- On the R8 and R4w, the software labels two maximum frequency rows wrong. K Block2's row reads "K Block1 2ilter Maximum Frequency" and K Block3's reads "K Block1 Filter Maximum Frequency".
+- On the R8w, bytes `0x1C`, `0x2D`, `0x50`, `0x52`, `0x56`, and `0x57` can change after a factory reset, but opening a file doesn't change them. The software keeps the detector's own values. On the R8, `0x52` holds Auto Mute Alert Level and Alert Temporary Volume. `0x2D` and `0x50` are laser jammer settings. What the rest hold is open.
+- A factory reset doesn't change Memory Quota, so the Factory column shows what the test detector had. The factory value is 1000/1000, read from the detector's own menu.
+- On the R8, R4w, and R4, the software labels two maximum frequency rows wrong. K Block2's row reads "K Block1 2ilter Maximum Frequency" and K Block3's reads "K Block1 Filter Maximum Frequency".

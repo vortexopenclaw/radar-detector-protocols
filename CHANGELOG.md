@@ -2,6 +2,11 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.15.0 (2026-12-23)
+
+- `uniden/SETTINGS-FILE.md`: the R4 uses the same settings map as the R4w, 115 of 116 settings, Verified with UI firmware 143. 14 built files were stored and read back byte for byte.
+- The software keeps the detector's own laser jammer settings on the R8 and R8w too.
+
 ## 0.14.2 (2026-12-23)
 
 - Model names are now written R4w, R8w, and R9w, the way Uniden writes them. Text the detectors and Uniden's servers send keeps its capital W, such as `R8W@xx`, so match it exactly.
