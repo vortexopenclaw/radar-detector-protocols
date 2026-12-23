@@ -211,9 +211,9 @@ Every M2 message on the page has a captured example. The `13` format request, dr
 
 ### Uniden settings file
 
-184. **The rest of the R8W settings file.** Still to map: Speed Unit, GATSO RT/3/4 Arrow Color, Ka Band Arrow Color, X Band Color, K Band Color, MRCD/T Color, Gatso RT3/4 Color, Ka Band Color, Main Display, Scan Icon, Left Display, Alert Display, Dark mode Brightness, Auto Dim Mode, Auto Dim Set Bright Time, Auto Dim Set Bright Brightness, Auto Dim Set Dim Time, Auto Dim Set Dim Brightness, Main Dim. Values not listed on the [settings file page](uniden/SETTINGS-FILE.md) are open too. **How to answer:** change one setting in the official software, save, and compare the two files.
+184. **Speed Unit and unlisted values in the R8W settings file.** Speed Unit is the one setting still to map, because the software won't save a file with km/h until every speed setting is filled in again. Values not listed on the [settings file page](uniden/SETTINGS-FILE.md) are open too. **How to answer:** switch to km/h, set every speed setting, save, and compare the two files.
 185. **Six bytes in the R8W settings file** (`0x1C`, `0x2D`, `0x50`, `0x52`, `0x56`, `0x57`). They can change after a factory reset, and opening a file leaves them alone. **How to answer:** change settings on the detector that the software doesn't show, then save again and compare.
-186. **Does a built file load?** Files from the official software store and read back. One built by `clients/uniden/settings_file.py` hasn't been tried. **How to answer:** build a file with a few changes, store it to an R8W on the same firmware, read it back, and check the detector's menu.
+186. **Does a built file load?** Answered: yes, on the R8W with UI firmware 144. It reads back byte for byte. Still open: the same check on other firmware versions.
 187. **Settings files on the R4, R4W, R7, R8, R9W, and others.** The markers and header match on the R4, R4W, R7, and R8. The settings inside aren't mapped. **How to answer:** the same one change at a time comparison on each model.
 
 ### Uniden messages with no captured example yet

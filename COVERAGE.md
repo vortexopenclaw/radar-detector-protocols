@@ -50,7 +50,7 @@ The gaps are listed under "Messages with no captured example yet" in `OPEN-QUEST
 - The R8 kept a laser mute across a `0&0&0&0` right after an app mute, 2 of 2. Seen twice. Read field 7 on every record.
 - R4 front-panel mute during an armed laser alert sends `RDrptMUTE:4=1`, and putting the jammers back sends `RDrptMUTE:3=1`, both unprompted. Verified.
 - Laser jammer settings (Laser TP, mode, pulse times, TP1 to TP6, button Rx modes) and the jammer interface version: Verified on the R8W with jammers. The same settings plus Laser Gun ID Voice: Verified on the R4, including TP5. On the R8 with the jammers reseated: Laser TP Mode, TP1 to TP6, Laser Gun ID Voice, and both button Rx modes Verified, same indices and codes. Its Laser TP switch, pulse times, and Laser Rx Mode Tone weren't written.
-- Settings file (`.bin`) from Uniden's computer software: layout and 116 of 135 settings Verified on the R8W with UI firmware 144. Building a changed file is Inferred. Other models: header only, Inferred. See the [settings file page](uniden/SETTINGS-FILE.md).
+- Settings file (`.bin`) from Uniden's computer software: layout, 134 of 135 settings, and loading a built file Verified on the R8W with UI firmware 144. Other models: header only, Inferred. See the [settings file page](uniden/SETTINGS-FILE.md).
 - R9W front and rear duplicates: the cause is Verified from my hands-on use. The R9W treats its front and rear antennas as separate detectors, so a close signal appears more than once and a distant one may appear once. Which slot group belongs to which antenna is Inferred. See the Uniden page.
 - The original R9 (non-W) hasn't been tested.
 

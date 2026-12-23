@@ -16,7 +16,8 @@ flowchart LR
 
 ## Before you write a file
 
-- Files made by the official software load onto the detector and read back the same, except the six bytes under [Quirks](#quirks-verified-r8w). A file built by the reference code hasn't been loaded onto a detector yet, so treat building as Inferred.
+- Files made by the official software load onto the detector and read back the same, except the six bytes under [Quirks](#quirks-verified-r8w). Verified.
+- A file built by the reference code from factory defaults, with 118 settings applied, also loads through the official software and reads back byte for byte. Verified on the R8W with UI firmware 144.
 - Settings change how the detector warns you. Save your own settings first, and read the detector back after every store.
 - Start from a file saved by the same model and firmware. Change only the masked bits and leave every other byte as you found it.
 - Don't write a value that isn't listed. Some menus have more values than are listed here.
@@ -102,7 +103,7 @@ Example, K Block1 at `0x44`:
 
 ## Settings map (Verified, R8W)
 
-116 settings are mapped, counting the block fields above. Names are the ones the official software shows. A value is the byte with its mask applied, not shifted. No two settings share a bit.
+134 settings are mapped, counting the block fields above. Names are the ones the official software shows. A value is the byte with its mask applied, not shifted. No two settings share a bit.
 
 ### User Preference
 
@@ -204,10 +205,29 @@ Example, K Block1 at `0x44`:
 | X Band Arrow Color | `0x21` | `0x07` | Violet `06`, White `05`, Yellow `04`, Orange `03`, Green `02`, Blue `01`, Red `00` |
 | K Band Arrow Color | `0x21` | `0x38` | Violet `30`, White `28`, Yellow `20`, Orange `18`, Green `10`, Blue `08`, Red `00` |
 | MRCD/T Arrow Color | `0x20` | `0x07` | Violet `06`, White `05`, Yellow `04`, Orange `03`, Green `02`, Blue `01`, Red `00` |
+| GATSO RT/3/4 Arrow Color | `0x28` | `0x70` | Violet `60`, White `50`, Yellow `40`, Orange `30`, Green `20`, Blue `10`, Red `00` |
+| Ka Band Arrow Color | `0x20` | `0x38` | Violet `30`, White `28`, Yellow `20`, Orange `18`, Green `10`, Blue `08`, Red `00` |
+| X Band Color | `0x27` | `0x07` | White `07`, Yellow `06`, Orange `05`, Green `04`, Blue `03`, Red `02`, Arrow `01`, Signal `00`. More values exist |
+| K Band Color | `0x27` | `0x70` | White `70`, Yellow `60`, Orange `50`, Green `40`, Blue `30`, Red `20`, Arrow `10`, Signal `00`. More values exist |
+| MRCD/T Color | `0x26` | `0x07` | White `07`, Yellow `06`, Orange `05`, Green `04`, Blue `03`, Red `02`, Arrow `01`, Signal `00`. More values exist |
+| Gatso RT3/4 Color | `0x28` | `0x07` | White `07`, Yellow `06`, Orange `05`, Green `04`, Blue `03`, Red `02`, Arrow `01`, Signal `00`. More values exist |
+| Ka Band Color | `0x26` | `0x70` | White `70`, Yellow `60`, Orange `50`, Green `40`, Blue `30`, Red `20`, Arrow `10`, Signal `00`. More values exist |
+| Main Display | `0x2F` | `0x18` | Mode `08`, Scan `00`, Time `10` |
+| Scan Icon | `0x25` | `0x10` | Off `10`, On `00` |
+| Left Display | `0x10` | `0xE0` | Elevation `20`, Voltage `40`, Compass `60`, Speed `80`, Speed + Compass `A0` |
+| Alert Display | `0x2A` | `0x0C` | Type 1 `04`, Type 2 `00`, Type 3 `08` |
+| Dark mode Brightness | `0x22` | `0x07` | Bright `04`, Dim `03`, Dimmer `02` |
+| Auto Dim Mode | `0x1F` | `0x40` | Time `00`, Sensor `40` |
+| Auto Dim Set Bright Time | `0x2B` | `0x0F` | 5:30am `00`, 5:45am `01`, 6:00am `02`, 6:15am `03`, 6:30am `04`, 6:45am `05`, 7:00am `06`, 7:15am `07`, 7:30am `08` |
+| Auto Dim Set Bright Brightness | `0x1F` | `0x38` | Bright `20`, Dim `18`, Dimmer `10` |
+| Auto Dim Set Dim Time | `0x2B` | `0xF0` | 5:00pm `00`, 5:15pm `10`, 5:30pm `20`, 5:45pm `30`, 6:00pm `40`, 6:15pm `50`, 6:30pm `60`, 6:45pm `70`, 7:00pm `80`, 7:15pm `90`, 7:30pm `A0`, 7:45pm `B0`. More values exist |
+| Auto Dim Set Dim Brightness | `0x1F` | `0x07` | Bright `04`, Dim `03`, Dimmer `02`, Dark `01`, Off `00` |
+| Main Dim | `0x14` | `0x70` | Auto `50`, Bright `40`, Dim `30`, Dimmer `20`, Dark `10`, Off `00` |
 
-Not mapped yet: Speed Unit, GATSO RT/3/4 Arrow Color, Ka Band Arrow Color, X Band Color, K Band Color, MRCD/T Color, Gatso RT3/4 Color, Ka Band Color, Main Display, Scan Icon, Left Display, Alert Display, Dark mode Brightness, Auto Dim Mode, Auto Dim Set Bright Time, Auto Dim Set Bright Brightness, Auto Dim Set Dim Time, Auto Dim Set Dim Brightness, Main Dim.
+Not mapped yet: Speed Unit.
 
 ## Quirks (Verified, R8W)
 
 - Changing Speed Unit to km/h in the software empties every speed setting, and it won't save until they are filled in. Change the speed settings together with the unit.
+- A store sometimes fails with a message. After a failed store, open the file again before you retry. A retry without that reported success but left the detector's old settings in place.
 - Bytes `0x1C`, `0x2D`, `0x50`, `0x52`, `0x56`, and `0x57` can change after a factory reset, but opening a file doesn't change them. The software keeps the detector's own values. What they hold is open.

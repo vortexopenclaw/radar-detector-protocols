@@ -96,24 +96,24 @@ fields:
   - {tab: Display, name: "X Band Arrow Color", bytes: [0x21], masks: [0x07], complete: true, factory: "Red", values: {"Violet": 0x06, "White": 0x05, "Yellow": 0x04, "Orange": 0x03, "Green": 0x02, "Blue": 0x01, "Red": 0x00}}
   - {tab: Display, name: "K Band Arrow Color", bytes: [0x21], masks: [0x38], complete: true, factory: "Red", values: {"Violet": 0x30, "White": 0x28, "Yellow": 0x20, "Orange": 0x18, "Green": 0x10, "Blue": 0x08, "Red": 0x00}}
   - {tab: Display, name: "MRCD/T Arrow Color", bytes: [0x20], masks: [0x07], complete: true, factory: "Red", values: {"Violet": 0x06, "White": 0x05, "Yellow": 0x04, "Orange": 0x03, "Green": 0x02, "Blue": 0x01, "Red": 0x00}}
+  - {tab: Display, name: "GATSO RT/3/4 Arrow Color", bytes: [0x28], masks: [0x70], complete: true, factory: "Red", values: {"Violet": 0x60, "White": 0x50, "Yellow": 0x40, "Orange": 0x30, "Green": 0x20, "Blue": 0x10, "Red": 0x00}}
+  - {tab: Display, name: "Ka Band Arrow Color", bytes: [0x20], masks: [0x38], complete: true, factory: "Red", values: {"Violet": 0x30, "White": 0x28, "Yellow": 0x20, "Orange": 0x18, "Green": 0x10, "Blue": 0x08, "Red": 0x00}}
+  - {tab: Display, name: "X Band Color", bytes: [0x27], masks: [0x07], complete: false, factory: "Signal", values: {"White": 0x07, "Yellow": 0x06, "Orange": 0x05, "Green": 0x04, "Blue": 0x03, "Red": 0x02, "Arrow": 0x01, "Signal": 0x00}}
+  - {tab: Display, name: "K Band Color", bytes: [0x27], masks: [0x70], complete: false, factory: "Signal", values: {"White": 0x70, "Yellow": 0x60, "Orange": 0x50, "Green": 0x40, "Blue": 0x30, "Red": 0x20, "Arrow": 0x10, "Signal": 0x00}}
+  - {tab: Display, name: "MRCD/T Color", bytes: [0x26], masks: [0x07], complete: false, factory: "Signal", values: {"White": 0x07, "Yellow": 0x06, "Orange": 0x05, "Green": 0x04, "Blue": 0x03, "Red": 0x02, "Arrow": 0x01, "Signal": 0x00}}
+  - {tab: Display, name: "Gatso RT3/4 Color", bytes: [0x28], masks: [0x07], complete: false, factory: "Signal", values: {"White": 0x07, "Yellow": 0x06, "Orange": 0x05, "Green": 0x04, "Blue": 0x03, "Red": 0x02, "Arrow": 0x01, "Signal": 0x00}}
+  - {tab: Display, name: "Ka Band Color", bytes: [0x26], masks: [0x70], complete: false, factory: "Signal", values: {"White": 0x70, "Yellow": 0x60, "Orange": 0x50, "Green": 0x40, "Blue": 0x30, "Red": 0x20, "Arrow": 0x10, "Signal": 0x00}}
+  - {tab: Display, name: "Main Display", bytes: [0x2F], masks: [0x18], complete: true, factory: "Mode", values: {"Mode": 0x08, "Scan": 0x00, "Time": 0x10}}
+  - {tab: Display, name: "Scan Icon", bytes: [0x25], masks: [0x10], complete: true, factory: "Off", values: {"Off": 0x10, "On": 0x00}}
+  - {tab: Display, name: "Left Display", bytes: [0x10], masks: [0xE0], complete: true, factory: "Speed", values: {"Elevation": 0x20, "Voltage": 0x40, "Compass": 0x60, "Speed": 0x80, "Speed + Compass": 0xA0}}
+  - {tab: Display, name: "Alert Display", bytes: [0x2A], masks: [0x0C], complete: true, factory: "Type 1", values: {"Type 1": 0x04, "Type 2": 0x00, "Type 3": 0x08}}
+  - {tab: Display, name: "Dark mode Brightness", bytes: [0x22], masks: [0x07], complete: true, factory: "Dimmer", values: {"Bright": 0x04, "Dim": 0x03, "Dimmer": 0x02}}
+  - {tab: Display, name: "Auto Dim Mode", bytes: [0x1F], masks: [0x40], complete: true, factory: "Sensor", values: {"Time": 0x00, "Sensor": 0x40}}
+  - {tab: Display, name: "Auto Dim Set Bright Time", bytes: [0x2B], masks: [0x0F], complete: true, factory: "6:30am", values: {"5:30am": 0x00, "5:45am": 0x01, "6:00am": 0x02, "6:15am": 0x03, "6:30am": 0x04, "6:45am": 0x05, "7:00am": 0x06, "7:15am": 0x07, "7:30am": 0x08}}
+  - {tab: Display, name: "Auto Dim Set Bright Brightness", bytes: [0x1F], masks: [0x38], complete: true, factory: "Bright", values: {"Bright": 0x20, "Dim": 0x18, "Dimmer": 0x10}}
+  - {tab: Display, name: "Auto Dim Set Dim Time", bytes: [0x2B], masks: [0xF0], complete: false, factory: "6:00pm", values: {"5:00pm": 0x00, "5:15pm": 0x10, "5:30pm": 0x20, "5:45pm": 0x30, "6:00pm": 0x40, "6:15pm": 0x50, "6:30pm": 0x60, "6:45pm": 0x70, "7:00pm": 0x80, "7:15pm": 0x90, "7:30pm": 0xA0, "7:45pm": 0xB0}}
+  - {tab: Display, name: "Auto Dim Set Dim Brightness", bytes: [0x1F], masks: [0x07], complete: true, factory: "Dim", values: {"Bright": 0x04, "Dim": 0x03, "Dimmer": 0x02, "Dark": 0x01, "Off": 0x00}}
+  - {tab: Display, name: "Main Dim", bytes: [0x14], masks: [0x70], complete: true, factory: "Auto", values: {"Auto": 0x50, "Bright": 0x40, "Dim": 0x30, "Dimmer": 0x20, "Dark": 0x10, "Off": 0x00}}
 
 not_mapped:
   - "Speed Unit"
-  - "GATSO RT/3/4 Arrow Color"
-  - "Ka Band Arrow Color"
-  - "X Band Color"
-  - "K Band Color"
-  - "MRCD/T Color"
-  - "Gatso RT3/4 Color"
-  - "Ka Band Color"
-  - "Main Display"
-  - "Scan Icon"
-  - "Left Display"
-  - "Alert Display"
-  - "Dark mode Brightness"
-  - "Auto Dim Mode"
-  - "Auto Dim Set Bright Time"
-  - "Auto Dim Set Bright Brightness"
-  - "Auto Dim Set Dim Time"
-  - "Auto Dim Set Dim Brightness"
-  - "Main Dim"
