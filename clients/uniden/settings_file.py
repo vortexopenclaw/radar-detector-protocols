@@ -1,6 +1,6 @@
-"""Read an Uniden R8W settings file (.bin) and build a changed copy. No detector or Bluetooth code.
+"""Read an Uniden R8w settings file (.bin) and build a changed copy. No detector or Bluetooth code.
 
-The map is uniden/settings-file.yaml, for the R8W with UI firmware 144. Needs PyYAML.
+The map is uniden/settings-file.yaml, for the R8w with UI firmware 144. Needs PyYAML.
 A built file changes only the masked bits. Values that were never seen are refused.
 
     python clients/uniden/settings_file.py my-settings.bin
@@ -30,13 +30,13 @@ SUFFIX = {
 
 
 def check(data):
-    """Raise ValueError unless this is an R8W file with the mapped firmware."""
+    """Raise ValueError unless this is an R8w file with the mapped firmware."""
     if len(data) != SPEC["file_length"] or data[:4] != b"USET" or data[-7:] != b"USERSET":
-        raise ValueError("not an R8W settings file")
+        raise ValueError("not an R8w settings file")
     if int.from_bytes(data[4:8], "little") != 12 or int.from_bytes(data[8:12], "little") != len(data) - 21:
         raise ValueError("unexpected header")
     if data[-9] != SPEC["ui_firmware"] or data[-8] != 0x70:
-        raise ValueError("mapped for R8W UI firmware %d only" % SPEC["ui_firmware"])
+        raise ValueError("mapped for R8w UI firmware %d only" % SPEC["ui_firmware"])
 
 
 def _split(name):

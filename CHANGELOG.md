@@ -2,14 +2,19 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.14.2 (2026-12-23)
+
+- Model names are now written R4w, R8w, and R9w, the way Uniden writes them. Text the detectors and Uniden's servers send keeps its capital W, such as `R8W@xx`, so match it exactly.
+- `uniden/SETTINGS-FILE.md`: Laser TP Mode added for the R4w, Pulse and Receive Verified.
+
 ## 0.14.1 (2026-12-23)
 
-- `uniden/SETTINGS-FILE.md`: laser jammer settings in the R4W file, Verified: Laser TP, TP1 to TP6, pulse times, and the button settings. The official software doesn't show them and doesn't write them from a file. Question 191 for the other models.
+- `uniden/SETTINGS-FILE.md`: laser jammer settings in the R4w file, Verified: Laser TP, TP1 to TP6, pulse times, and the button settings. The official software doesn't show them and doesn't write them from a file. Question 191 for the other models.
 
 ## 0.14.0 (2026-12-23)
 
-- `uniden/SETTINGS-FILE.md`: the R4W settings map, 115 of 116 settings, Verified with UI firmware 129. 14 built files were stored and read back byte for byte.
-- R4W K and Ka block offsets and levels are now Verified. Its Ka records keep the mode before the frequency range.
+- `uniden/SETTINGS-FILE.md`: the R4w settings map, 115 of 116 settings, Verified with UI firmware 129. 14 built files were stored and read back byte for byte.
+- R4w K and Ka block offsets and levels are now Verified. Its Ka records keep the mode before the frequency range.
 - New: the official software shows other K filter levels for the same bytes in City mode. Question 190.
 
 ## 0.13.7 (2026-12-23)
@@ -34,45 +39,45 @@ Four Escort Max 4 questions answered with the official app.
 
 ## 0.13.4 (2026-12-23)
 
-- `uniden/SETTINGS-FILE.md`: the R9 and R9W don't support these settings files, so they are off the list of models still to map.
+- `uniden/SETTINGS-FILE.md`: the R9 and R9w don't support these settings files, so they are off the list of models still to map.
 
 ## 0.13.3 (2026-12-23)
 
-- `uniden/SETTINGS-FILE.md` now covers the whole Uniden R series instead of the R8W alone: what every model shares first, then a table of models and a section for each mapped layout.
-- R4W K and Ka block offsets added, Inferred. Its settings are in different places from the R8W and R8, and its block levels use other numbers.
+- `uniden/SETTINGS-FILE.md` now covers the whole Uniden R series instead of the R8w alone: what every model shares first, then a table of models and a section for each mapped layout.
+- R4w K and Ka block offsets added, Inferred. Its settings are in different places from the R8w and R8, and its block levels use other numbers.
 
 ## 0.13.2 (2026-12-23)
 
-- `uniden/SETTINGS-FILE.md`: the byte before the end marker is the model code. Moved from Inferred to Verified on the R8W, R8, and R4W.
+- `uniden/SETTINGS-FILE.md`: the byte before the end marker is the model code. Moved from Inferred to Verified on the R8w, R8, and R4w.
 - The R8's factory default for Auto Mute Alert Level is 8, which the official software can't show.
 - Question 189 added.
 
 ## 0.13.1 (2026-12-23)
 
-- `uniden/SETTINGS-FILE.md`: Gatso RT3/4 and Scan Icon use the same bits on the R8 as on the R8W. The official software shows them the wrong way round on the R8, checked against the detector's own menu. Question 188 answered.
+- `uniden/SETTINGS-FILE.md`: Gatso RT3/4 and Scan Icon use the same bits on the R8 as on the R8w. The official software shows them the wrong way round on the R8, checked against the detector's own menu. Question 188 answered.
 
 ## 0.13.0 (2026-12-23)
 
 The Uniden R8 settings file, and km/h.
 
 - `uniden/SETTINGS-FILE.md`: what is different on the R8 with UI firmware 145, Verified. Auto Mute Alert Level and Alert Temporary Volume are in other bits, and the band colors use other numbers.
-- Speed Unit and the km/h values mapped on the R8. Inferred on the R8W.
-- The map file and reference code still cover the R8W only.
+- Speed Unit and the km/h values mapped on the R8. Inferred on the R8w.
+- The map file and reference code still cover the R8w only.
 - Question 188 added, questions 184, 186, and 187 updated.
 
 ## 0.12.1 (2026-12-23)
 
-The rest of the Uniden R8W settings file, and a built file loaded on the detector.
+The rest of the Uniden R8w settings file, and a built file loaded on the detector.
 
 - `uniden/SETTINGS-FILE.md` and `uniden/settings-file.yaml`: all the display settings added. 134 of 135 settings are mapped. Only Speed Unit is left.
-- Files built by `clients/uniden/settings_file.py` load through the official software and read back byte for byte on the R8W. Moved from Inferred to Verified, question 186.
+- Files built by `clients/uniden/settings_file.py` load through the official software and read back byte for byte on the R8w. Moved from Inferred to Verified, question 186.
 - Quirk added: open the file again after a failed store.
 
 ## 0.12.0 (2026-12-23)
 
-The Uniden R8W settings file. Not Bluetooth, but the same settings.
+The Uniden R8w settings file. Not Bluetooth, but the same settings.
 
-- `uniden/SETTINGS-FILE.md`: the `.bin` file Uniden's computer software saves for the R8W with UI firmware 144. Header, K and Ka block records, and 116 of 135 settings, Verified. R4, R4W, R7, and R8 files share the header, Inferred.
+- `uniden/SETTINGS-FILE.md`: the `.bin` file Uniden's computer software saves for the R8w with UI firmware 144. Header, K and Ka block records, and 116 of 135 settings, Verified. R4, R4w, R7, and R8 files share the header, Inferred.
 - `uniden/settings-file.yaml`: the same map for code.
 - `clients/uniden/settings_file.py`: reads a file and builds a changed copy. It refuses other models, other firmware, and values that haven't been seen. A built file hasn't been loaded onto a detector yet.
 - `test-vectors/uniden-settings-file.yaml` and `tests/test_uniden_settings_file.py` added.
@@ -94,10 +99,10 @@ Corrections from an outside review. No byte value changed and nothing moved to V
 
 ## 0.11.11 (2026-12-17)
 
-Uniden R8W with several signals at once.
+Uniden R8w with several signals at once.
 
-- `uniden/PROTOCOL.md`: R8W packets with two K, K and Ka, and laser, Ka, and K, with and without jammers. The R8W orders slots laser, Ka, K. A LASER record's field 4 copies the other records when it shares a packet. Laser Gun ID on and off sent the same record. Verified.
-- `CLIENT-GUIDE.md`: slot order is per model, the R8W matches Escort and Cobra.
+- `uniden/PROTOCOL.md`: R8w packets with two K, K and Ka, and laser, Ka, and K, with and without jammers. The R8w orders slots laser, Ka, K. A LASER record's field 4 copies the other records when it shares a packet. Laser Gun ID on and off sent the same record. Verified.
+- `CLIENT-GUIDE.md`: slot order is per model, the R8w matches Escort and Cobra.
 
 ## 0.11.10 (2026-12-17)
 
@@ -105,7 +110,7 @@ Several signals at once: the short `82` alert list, Uniden mixed-band slots, and
 
 - `escort/PROTOCOL.md`: `82` frames with two and three records, Verified. Each frame is the full list of active signals in band order laser, Ka, K, and two signals in one band each get a record. Shared question 6 closed.
 - `cobra/PROTOCOL.md`: the same for the Cobra short form, with a laser, Ka, and K frame.
-- `uniden/PROTOCOL.md`: R9W packets with K and Ka in different slots. Every slot carries its own band, slot order is not band priority, and each packet is the full list. Verified.
+- `uniden/PROTOCOL.md`: R9w packets with K and Ka in different slots. Every slot carries its own band, slot order is not band priority, and each packet is the full list. Verified.
 - `CLIENT-GUIDE.md`: a "Several signals at once" section for every brand.
 
 ## 0.11.9 (2026-12-17)
@@ -227,8 +232,8 @@ Three of our own devices on 2026-12-16, parked: the Radenso DS1 (an Android HCI 
 - Redline Ci 360c lockout with its own button: two presses 0.57 s apart, and 4.22 s after the second the first unlocked record (K 24.102 GHz) lost bit 5. The phone sent only `A9` speed frames. Verified, 1 of 1, from a later export of the third 2026-12-15 log.
 - Band byte bit 6 on a real signal: the Ci sent band byte `61` at 24.076, 24.086, and 24.156 GHz, 121 records on 2026-12-15. Verified as bytes. MultaRadar CD stays Inferred. Open question 2 updated.
 - New parser guard: the Ci sent an `AE` body inside an `A9` frame, 4 times. Skip any `A9` record whose r0 or r1 has bit 7 set.
-- Stale lines fixed. The Escort Lockout section said `80` and `81` were Inferred on the Redline 360c, Verified since 0.10.12. Band byte bit 5 said it was only ever seen set on the Redline 360c. The Uniden page said `BTreqMMEM` was Inferred on the R4W and R8, and that the R8 lockout reply was open, both Verified in 0.10.12. The R4W lockout notes called the mute field "field 8" where the table says field 7.
-- `COVERAGE.md`: Uniden lockout Verified on the R4W and R8, Escort lockout Verified on the Redline 360c, Ci own-button mute Verified, and Ci photo radar bit seen. README detector rows brought up to date.
+- Stale lines fixed. The Escort Lockout section said `80` and `81` were Inferred on the Redline 360c, Verified since 0.10.12. Band byte bit 5 said it was only ever seen set on the Redline 360c. The Uniden page said `BTreqMMEM` was Inferred on the R4w and R8, and that the R8 lockout reply was open, both Verified in 0.10.12. The R4w lockout notes called the mute field "field 8" where the table says field 7.
+- `COVERAGE.md`: Uniden lockout Verified on the R4w and R8, Escort lockout Verified on the Redline 360c, Ci own-button mute Verified, and Ci photo radar bit seen. README detector rows brought up to date.
 - `CAPTURING.md`: new section, Logging a session with marks.
 
 ## 0.10.14 (2026-12-15)
@@ -247,30 +252,30 @@ Our Redline Ci 360c on 2026-12-15, three logs from a third-party iPhone client t
 
 ## 0.10.13 (2026-12-15)
 
-Our R8W (UI firmware 144) on 2026-12-15. The official Android app with an HCI snoop log re-walked the rows the first R8W sweep missed. Every narrated change was matched to its write and the byte that changed in the Settings 1 notification.
+Our R8w (UI firmware 144) on 2026-12-15. The official Android app with an HCI snoop log re-walked the rows the first R8w sweep missed. Every narrated change was matched to its write and the byte that changed in the Settings 1 notification.
 
-- New section, R8W re-sweep. Written and Verified on the R8W: City Mode (1), Auto City Mode Speed (5), Speed Unit (68), X, K, and Ka Band (15 to 17), K POP, MRCD, Gatso, Ka POP (28 to 31), K and Ka Band Filter and TSF (32 to 34), Ka Frequency Voice (14), Rear K, Ka, and X Band Balance (177 to 179, bytes 193 to 195, every value), K Block1 and 3 mode (141, 149, bytes 141, 153), and K Block1 to 3 direction (142, 146, 150, bytes 142, 148, 154). Same indices, bytes, and codes as the R4 and R8. No differences.
+- New section, R8w re-sweep. Written and Verified on the R8w: City Mode (1), Auto City Mode Speed (5), Speed Unit (68), X, K, and Ka Band (15 to 17), K POP, MRCD, Gatso, Ka POP (28 to 31), K and Ka Band Filter and TSF (32 to 34), Ka Frequency Voice (14), Rear K, Ka, and X Band Balance (177 to 179, bytes 193 to 195, every value), K Block1 and 3 mode (141, 149, bytes 141, 153), and K Block1 to 3 direction (142, 146, 150, bytes 142, 148, 154). Same indices, bytes, and codes as the R4 and R8. No differences.
 - 92 `BTreqSETC` writes and 88 timed notes. All 88 notes matched a write within -0.2 to +0.7 s. All 92 writes got `RDrespACK` (+35 to +101 ms), Settings 1 (+143 to +212 ms), then `BTdnSDSTR:1` (+221 to +342 ms). No `RDrptSETC`. The four writes with no note were index 0.
 - Side effects, Verified: City Mode City lowered six K filter modes to Level 0.5 and 1.0, as on the R8, and Advanced put them back. Speed Unit km/h converted bytes 5, 11, 87, and also byte 90 (Limit Speed 100 to 160). mph put all four back.
 - Restore check: the last Settings 1 notification matched the read at connect in all 240 bytes.
-- `clients/uniden/decoder.py`: the R8W view now decodes bytes 5, 15 to 17, 28 to 34, 68, and 193 to 195.
-- `opcodes.yaml`: the R8W is listed on the rows above. Settings map rows added to `uniden/PROTOCOL.md`.
+- `clients/uniden/decoder.py`: the R8w view now decodes bytes 5, 15 to 17, 28 to 34, 68, and 193 to 195.
+- `opcodes.yaml`: the R8w is listed on the rows above. Settings map rows added to `uniden/PROTOCOL.md`.
 - 3 Settings 1 values, 4 client frames, and 21 index rows in `test-vectors/uniden.yaml`, exact strings from the capture.
-- `OPEN-QUESTIONS.md`: 105 narrowed. Still open on the R8W: K Block2 Filter Operate Mode, Auto Mute Memory, Limit Speed, Backlight, GMT, DST, Low Battery Voltage Warning, Vehicle Battery Saver, Self Test, Laser Gun ID, and Laser Gun ID Voice. New lead on 133: index 0 was written `0` before the Basic rows and `1` before the Expert rows.
+- `OPEN-QUESTIONS.md`: 105 narrowed. Still open on the R8w: K Block2 Filter Operate Mode, Auto Mute Memory, Limit Speed, Backlight, GMT, DST, Low Battery Voltage Warning, Vehicle Battery Saver, Self Test, Laser Gun ID, and Laser Gun ID Voice. New lead on 133: index 0 was written `0` before the Basic rows and `1` before the Expert rows.
 
 ## 0.10.12 (2026-12-15)
 
-Our Redline 360c, R8, and R4W on 2026-12-15, outdoors, with the Bench Logger app on an Android phone (Bluetooth log of the official apps).
+Our Redline 360c, R8, and R4w on 2026-12-15, outdoors, with the Bench Logger app on an Android phone (Bluetooth log of the official apps).
 
 - Escort `80` lock out and `81` unlock are now Verified on the Redline 360c: four official-app frames, no reply frame, and the alert record's band byte loses or regains bit 5 in the same second. A lockout survives the signal going away. With two signals showing, a lock out changed one of them. Two test vectors added.
-- Uniden: new section, Lockouts on the R8 and R4W. The R8 refuses `BTreqMMEM` without a GPS fix (4 of 4) and accepts it with one. The R4W answers `BTdnSDEND`. Lockouts with the R4W's own button show only as alert field 8 changing `6` to `3` to `6`.
+- Uniden: new section, Lockouts on the R8 and R4w. The R8 refuses `BTreqMMEM` without a GPS fix (4 of 4) and accepts it with one. The R4w answers `BTdnSDEND`. Lockouts with the R4w's own button show only as alert field 8 changing `6` to `3` to `6`.
 - New questions 148 and 149: the Redline 360c's and the R8's own-button lockouts. The logs ended before those rounds.
 
 ## 0.10.11 (2026-12-15)
 
 Our R8 (UI firmware 145) on 2026-12-15, after the laser jammers were reseated. The official Android app with an HCI snoop log walked the Laser rows, then X and K Band Sensitivity. Every narrated change was matched to its write and the byte that changed in the Settings 1 notification.
 
-- New section, Laser jammer settings on the R8. With the jammers reseated the R8 read Laser TP On at connect and the app showed the Laser rows. Laser TP Mode (21), Laser TP1 to TP6 Setting (22 to 27, all five values on all six), Laser Gun ID Voice (138), Power Button Rx Mode (174, byte 190), and Any Button Rx Mode (175, byte 191) use the same indices, bytes, and codes as the R4 and R8W. 43 of 43 writes. No differences and no side effects. Verified.
+- New section, Laser jammer settings on the R8. With the jammers reseated the R8 read Laser TP On at connect and the app showed the Laser rows. Laser TP Mode (21), Laser TP1 to TP6 Setting (22 to 27, all five values on all six), Laser Gun ID Voice (138), Power Button Rx Mode (174, byte 190), and Any Button Rx Mode (175, byte 191) use the same indices, bytes, and codes as the R4 and R8w. 43 of 43 writes. No differences and no side effects. Verified.
 - X Band Sensitivity is index 2 and K Band Sensitivity index 3, with the Ka codes, `0` 30% to `7` 100%. X got every value. K got 30% to 90%, because its last two writes came after the snoop log ended. Verified on the R8.
 - 57 `BTreqSETC` writes and 59 timed notes. All 57 writes matched a note within 1 s, and all 57 got `RDrespACK` (+26 to +92 ms), Settings 1 (+148 to +218 ms), then `RDrptSETC:1` (+227 to +283 ms). The two notes left over are K Band Sensitivity 100% and 70%, after the log ended.
 - Restore check: the last Settings 1 notification matched the read at connect in every byte except byte 3 (K Band Sensitivity 90%, from the last captured write). Every Laser row went back, with Laser TP On and Constant Mode.
@@ -300,7 +305,7 @@ Our R8 (UI firmware 145), parked, on 2026-12-15: the official Android app with a
 - New section, Laser on the R8. 105 R8 laser records with no jammers: field 1 `01`, field 3 `8` (the R4 sends `5`), field 4 `0`, field 6 `0` (no direction for laser), eight fields. All 105 of 105. Verified.
 - Field 5 is a gun number: `1` while an LTI 20/20 fired and `2` while a Stalker fired. Verified that it changes with the gun. The two names are Seen once, from my notes. First gun names on the page.
 - New section, Mute on the R8. After both laser app mutes, the R8 sent `0&0&0&0` at the end of the 2 s pause and then the same gun still muted (`2`), 2 ms and 57 ms later. Seen twice. The page now tells clients to take mute from field 7 of every record and not to reset it on an all clear. The R4's separate carry-over into a new Ka 10 s later stays Seen once.
-- New section, Laser TP on the R8 with no jammers. Laser TP On and Off on the R8's own menu sent Settings 1 notifications and moved the same bytes as on the R4 and R8W. With Laser TP On the R8's screen said "laser interface disconnected" and no laser record came over Bluetooth. Nothing we captured carries the jammer link state. Seen once.
+- New section, Laser TP on the R8 with no jammers. Laser TP On and Off on the R8's own menu sent Settings 1 notifications and moved the same bytes as on the R4 and R8w. With Laser TP On the R8's screen said "laser interface disconnected" and no laser record came over Bluetooth. Nothing we captured carries the jammer link state. Seen once.
 - After the power cycle with the jammers unplugged, the module versions string read `R8/145/113/126/107/20261110/999/999/113` (field 7 `999`), byte 20 read `ff`, and byte 18 read `01`. Seen once.
 - The R8 notified Settings 1 for Volume changed on its own buttons, 2 of 2. Seen in one session.
 - Rear K frames stayed `1`, 12 of 12, after Rear K Mute Mode was turned Off. Lead on question 141.
@@ -314,7 +319,7 @@ Our R4 (UI firmware 143) with Uniden laser jammers, checked across three session
 
 - Uniden R4 laser alert field 1: `02` means the jammers are jamming right now, `01` means they aren't. It isn't a gun ID, and `01` doesn't mean receive only (193 records had `01` with field 8 `0`, armed). Verified. The one exception is `02` with field 8 `-1` for under 0.7 s right after a switch to receive only, 4 times. New section, Laser on the R4, with counts per session.
 - Field 1 is the R4's only report of Pulse mode's automatic disarm: `02` to `01` 5.04 to 5.07 s after each jam started with a 5 s on time, 3 of 3. A new shot inside the 30 s off time starts at `01`. Verified.
-- Laser strength is fixed: field 3 was `5` and field 4 `0` in all 942 R4 laser records. Our one R8W laser test sent `8`. The page now says not to draw a meter for Uniden laser.
+- Laser strength is fixed: field 3 was `5` and field 4 `0` in all 942 R4 laser records. Our one R8w laser test sent `8`. The page now says not to draw a meter for Uniden laser.
 - Field 5 was `1` in every R4 laser record and no string carried a gun name. The page says plainly that the phone gets a gun number, never a name.
 - Response `5987b4ef` (properties `0x12`, read and notify): every reply arrives only as a notification there. An iPhone app that didn't subscribe to it got no replies to `BTreqMUTE:1` and `:0`. After subscribing it got `RDrespACK` at +35 ms and `RDrptMUTE:1=1` at +66 ms. Verified on the R4. Now called out in the GATT section, the startup sequence, `CONCEPTS.md`, and the README.
 - New vs 0.10.6: R4 reply timing on iOS (`RDrespACK` +35 and +63 ms, `RDrptMUTE` +66 and +64 ms) and on Android (+27 to +63 ms and +52 to +76 ms). Front-panel mute during an armed laser alert sends `RDrptMUTE:4=1` and a Settings 1 notification 21 to 35 ms later, now 2 of 2 (was seen once). Putting the jammers back on the R4 sends `RDrptMUTE:3=1`, now 3 of 3. App `RDrptMUTE:1=1` and `:0=1`, now 11 of 11.
@@ -326,7 +331,7 @@ Our R4 (UI firmware 143) with Uniden laser jammers, checked across three session
 
 An official app settings sweep of our own Uniden R8 (UI firmware 145), from Android HCI snoop logs on 2026-12-15. Every narrated change was matched to its write and the byte that changed in the Settings 1 notification.
 
-- Uniden R8: 329 `BTreqSETC` writes, 328 matched to timed notes within 1 s. The other one was index 0. Every index, byte, and value code the R4 or R8W already had is the same on the R8. No differences.
+- Uniden R8: 329 `BTreqSETC` writes, 328 matched to timed notes within 1 s. The other one was index 0. Every index, byte, and value code the R4 or R8w already had is the same on the R8. No differences.
 - The R8 ends each setting change with `RDrptSETC:1`, like the R4: `RDrespACK`, then Settings 1, then `RDrptSETC:1`, 329 of 329. No `BTdnSDSTR`. Verified.
 - New on any Uniden: Ka Band Sensitivity is index 4, `0` 30% to `7` 100%. Rear K, Ka, and X Band Balance are indices 177, 178, and 179 (bytes 193 to 195) with the same codes. K Block1 to 3 Filter Direction are indices 142, 146, and 150 (bytes 142, 148, 154), `0` Front, `1` Rear, `2` Side. All Verified on the R8.
 - R8 side effects: City Mode City lowers six K filter modes further than on the R4 (K Block1 to Level 0.5, User K Block4 to 1.0), and leaving City puts them back. Speed Unit km/h and back turned Quiet Ride 40 into 35, as on the R4. GPS Off moves Left Display to Voltage.
@@ -356,7 +361,7 @@ A bench session on our R4 (UI firmware 143) with Uniden laser jammers and the of
 
 A short R4 session with the official app, from an Android HCI snoop log on 2026-12-15.
 
-- Uniden R4 Laser TP5 Setting: index 26, byte 26, values `0` Front Rx, `1` Front Tx, `2` Rear Rx, `3` Rear Tx, `4` Off, the same as the R8W. Each value was written and read back. The app does show a TP5 row with Laser TP On, so the 0.10.3 note that it has none was wrong.
+- Uniden R4 Laser TP5 Setting: index 26, byte 26, values `0` Front Rx, `1` Front Tx, `2` Rear Rx, `3` Rear Tx, `4` Off, the same as the R8w. Each value was written and read back. The app does show a TP5 row with Laser TP On, so the 0.10.3 note that it has none was wrong.
 - Laser TP Off on the R4 hid the same bytes as before: 21 to 27, 139, 140, and 190 to 192 to `ff`.
 - Uniden R4 Laser Gun ID: index 19, byte 19, `0` Off and `1` On. Laser TP Off doesn't hide it.
 - `OPEN-QUESTIONS.md`: 134 answered.
@@ -379,11 +384,11 @@ The first capture of our own MaxCam 360c with the official app, from an Android 
 
 An official app settings sweep of our own Uniden R4 and a short R8 session, from Android HCI snoop logs on 2026-12-14. Every narrated R4 change was matched to its write and the byte that changed in the Settings 1 notification.
 
-- Uniden R4 (UI firmware 143): 401 `BTreqSETC` writes, 397 matched to timed notes. Same indices, bytes, and values as the R8W wherever both have the setting. New with indices: City Mode values written, Auto City Mode Speed `5`, X, K, and Ka Band `15` to `17`, K POP, MRCD, Gatso, Ka POP `28` to `31`, K and Ka Band Filter and TSF `32` to `34`, Auto Mute Memory `50`, Speed Unit `68`, Auto Dim Mode `81`, Bright and Dim Brightness Set `83` and `85`, Backlight `86`, Limit Speed `90`, GMT `91`, DST, Low Battery Voltage Warning, Vehicle Battery Saver, and Self Test `92` to `95`, Laser Gun ID Voice `138`, and K Block1 to 3 mode (`141`, `145`, `149` at bytes 141, 147, 153).
+- Uniden R4 (UI firmware 143): 401 `BTreqSETC` writes, 397 matched to timed notes. Same indices, bytes, and values as the R8w wherever both have the setting. New with indices: City Mode values written, Auto City Mode Speed `5`, X, K, and Ka Band `15` to `17`, K POP, MRCD, Gatso, Ka POP `28` to `31`, K and Ka Band Filter and TSF `32` to `34`, Auto Mute Memory `50`, Speed Unit `68`, Auto Dim Mode `81`, Bright and Dim Brightness Set `83` and `85`, Backlight `86`, Limit Speed `90`, GMT `91`, DST, Low Battery Voltage Warning, Vehicle Battery Saver, and Self Test `92` to `95`, Laser Gun ID Voice `138`, and K Block1 to 3 mode (`141`, `145`, `149` at bytes 141, 147, 153).
 - Filter mode codes: K `2` is Max (was Inferred), K Levels up to 5.0 written. Ka codes differ: `2` Mute, then Level 0.5 to 3.5 as `2 + 2 × level`.
-- The R4 ends each setting change with `RDrptSETC:1` (401 of 401), where the R8W sends `BTdnSDSTR:1`. `RDrptSETC` is Verified now. The R8 sent neither after its one write.
+- The R4 ends each setting change with `RDrptSETC:1` (401 of 401), where the R8w sends `BTdnSDSTR:1`. `RDrptSETC` is Verified now. The R8 sent neither after its one write.
 - Detector side effects: City Mode City lowers six K filter modes and Advanced restores them. Speed Unit converts the stored speeds, and a mph, km/h, mph round trip turned Quiet Ride 40 into 35. GPS Off also changes Display Mode and Left Display.
-- R4 laser jammer settings: Laser TP hides and shows the same bytes as on the R8W. The app shows no Laser TP5 row, but byte 26 holds a value.
+- R4 laser jammer settings: Laser TP hides and shows the same bytes as on the R8w. The app shows no Laser TP5 row, but byte 26 holds a value.
 - R4 and R8 GATT: service discovery shows `0x2A26` reads `NA/...` and `0x2A28` holds the model and module versions (`R4/143/...`, `R8/145/...`). Neither answers `BTreqGURL:`, and both refuse `BTreqGWAP:` with `RDrespNAK`. Telemetry and POI (`00 00`) notified about once a second on both, so the R8 "never notifies" note is softened to "poll to be safe".
 - R8 (UI firmware 145): one Settings 1 read matched every value on the app's Basic tab. No setting was written, so R8 indices stay Inferred.
 - `clients/uniden/decoder.py`: `SETTINGS1_R4`, an `r4` view in `decode_settings1`, filter `mode_label` for K and Ka, and `RDrptSETC`. 11 new values, 5 client frames, and 10 index rows in `test-vectors/uniden.yaml`.
@@ -444,17 +449,17 @@ Escort Redline Ci 360c, from our own unit through a third-party iPhone client on
 
 ## 0.9.3 (2026-12-14)
 
-Uniden R8W settings and laser jammer controls, from our own Android HCI snoop log of the official app talking to our R8W with laser jammers connected (UI firmware 144). Every write was matched to a timed note of the menu change.
+Uniden R8w settings and laser jammer controls, from our own Android HCI snoop log of the official app talking to our R8w with laser jammers connected (UI firmware 144). Every write was matched to a timed note of the menu change.
 
 - `uniden/`: `BTreqSETC` now has captured examples. 389 writes covered 85 settings. Each got `RDrespACK`, then a Settings 1 notification with the whole new table when the value changed, then `BTdnSDSTR:1`. Settings 1 notifies, so its properties are read and notify now.
 - **Correction:** the reply to `BTreqSETC` on this firmware is `BTdnSDSTR:1`, not `RDrptSETC`. `RDrptSETC` was never sent and is Inferred now.
 - **Correction:** the `BTreqSETC` index equals the Settings 1 byte offset only up to 140. Filter blocks take four indices but six bytes, because their frequencies are 16-bit big-endian MHz. Index 174 is byte 190, and index 208 is byte 228. The page has the full rule.
-- `uniden/`: full R8W settings map (GPS, camera alerts, Quiet Ride, voice, scan ranges, Ka segments, priority, mute memory options, colors, display modes, tones, volumes, Dim, filter modes and directions), with every value written.
+- `uniden/`: full R8w settings map (GPS, camera alerts, Quiet Ride, voice, scan ranges, Ka segments, priority, mute memory options, colors, display modes, tones, volumes, Dim, filter modes and directions), with every value written.
 - `uniden/`: new Laser jammer settings section. Laser TP, Laser TP Mode (Constant, Pulse, Receive), pulse on and off times, TP1 to TP6 port settings (Front Rx, Front Tx, Rear Rx, Rear Tx, Off), Power Button Rx Mode, Any Button Rx Mode, and Laser Rx Mode Tone. Laser TP Off hides the other jammer bytes as `ff`.
 - `uniden/`: the jammer firmware version is field 7 (Laser I/F) of the Device Information string that starts with the model, `R8W/144/113/127/107/20261110/116/124/126/999/999/999`. All eight fields matched the official app's Firmware Updates screen.
 - `uniden/`: `BTdnSDSTR:1` means setting change done. Display color Green is `02`.
-- `clients/uniden/decoder.py`: decodes the mapped R8W settings and filter records, `BTdnSDSTR`, and the firmware string. New `settings1_offset()` maps a `BTreqSETC` index to its Settings 1 byte.
-- Test vectors: four Settings 1 notifications, five `BTreqSETC` commands, `BTdnSDSTR`, the R8W update URL, the firmware string, and 22 index to byte pairs. New `tests/test_uniden_settings.py`.
+- `clients/uniden/decoder.py`: decodes the mapped R8w settings and filter records, `BTdnSDSTR`, and the firmware string. New `settings1_offset()` maps a `BTreqSETC` index to its Settings 1 byte.
+- Test vectors: four Settings 1 notifications, five `BTreqSETC` commands, `BTdnSDSTR`, the R8w update URL, the firmware string, and 22 index to byte pairs. New `tests/test_uniden_settings.py`.
 - `OPEN-QUESTIONS.md`: questions 74, 77, and 102 answered. New questions 105 to 109. Lead on 103.
 
 ## 0.9.2 (2026-12-14)
@@ -462,7 +467,7 @@ Uniden R8W settings and laser jammer controls, from our own Android HCI snoop lo
 Naming, one Uniden answer, and wording. No new captures.
 
 - Escort model names: prose now uses Redline 360c, MaxCam 360c, Max 360c Mk II, and Redline Ci 360c. Plain Redline is a different, older detector, so it's never used for the 360c. Advertised names, model replies, and strings the code matches on keep the detector's own spelling, such as `REDLINE 360c`, `MAX 360c MKII`, and `ESCORT MAXcam 360c`.
-- `uniden/`: why the R9W reports duplicates. Per my hands-on use, it treats its front and rear antennas as separate detectors. A close signal reaches both and shows up as more than one alert record, and a distant one may reach only the antenna aimed at it and show up once. The captured four-slot copies and copies that disagree on mute state are tied to this. Question 81 now covers only the raw slot mapping.
+- `uniden/`: why the R9w reports duplicates. Per my hands-on use, it treats its front and rear antennas as separate detectors. A close signal reaches both and shows up as more than one alert record, and a distant one may reach only the antenna aimed at it and show up once. The captured four-slot copies and copies that disagree on mute state are tied to this. Question 81 now covers only the raw slot mapping.
 - Open questions are worded as things I don't know yet, not things nobody knows. The top of `OPEN-QUESTIONS.md` invites manufacturers, app developers, and anyone with captures to help through an issue or a pull request.
 
 ## 0.9.1 (2026-12-14)
@@ -473,7 +478,7 @@ Public-source notes from the Dukes app developer: two answers from Valentine's s
 - `valentine-one/`: `63` respBatteryVoltage is whole volts plus tenths, from ESP 3.016 page 39. After `reqMuteOff` on 4.1039, a Logic override lasts until tracking ends, and Auto Mute can resume on a new alert, from ESP 3.016 page 30. Both documented, both linked, no spec text copied. Questions 95 and 97 answered from the spec, with the hardware check kept.
 - `cobra/`: the "Unlock?" prompt. The RAD 700i, Redline Ci 360c, and MaxCam 360c manuals say the first mute press on a locked-out signal asks to unlock and the second removes it, next to our RAD 700i finding. Don't retry mute automatically on a locked-out alert. The RAD 490i uses the phone's GPS for Auto mode, per Cobra's support page. Voice Off notes point at question 57's remaining gap.
 - `escort/`: Ka Notch is the candidate name for K filter id `06`. The MaxCam 360c's arrows, front and rear meters, and TrueLock, from its manual. The unlock prompt. Correction: r4 `2D` on the Max 360c Mk II was called strength 45 past the 31 cap. It could also be 13 with a bit 5 flag, so that is open now.
-- `uniden/`: the R9W screen shows altitude in feet with mph and meters with km/h, from its manual.
+- `uniden/`: the R9w screen shows altitude in feet with mph and meters with km/h, from its manual.
 - `radenso-ds1/`: lockout limit and red-light auto mute choices from the DS1 manual, and how Radenso Nexus writes the auto mute speed (Inferred).
 - `OPEN-QUESTIONS.md`: leads on questions 1, 19, 22, 27, 28, 41, 44, 51, 57, 68, 71, 81, and 89. Capture wanted notes on questions 8, 71, and 81. Numbers unchanged.
 
@@ -484,7 +489,7 @@ The reference format now covers every brand: Escort and the M2 dash cam, Uniden,
 - **Correction, Escort login:** the login state frame is `F5 02 A5 00`, not `F5 01 A5`. The official app sent `F5 02 A5 00` to the Redline 360c, the Max 4, and the Max 360c Mk II seven times across the captures, and `F5 01 A5` never. Fixed in `escort/PROTOCOL.md` and `escort/opcodes.yaml`.
 - `escort/`: every message is a reference entry with direction, byte table, and a captured hex example with a decode. A Mermaid diagram shows a Redline 360c session from login to mute. New: the Redline 360c and Max 360c Mk II send `F5 02 A3 01` after `A5`, then a new `A1`, before `A3 00` ("not logged in yet" Inferred). The `8F` band mask is `2F 02 7F 7F 06 02` on all three models captured.
 - `escort/M2.md`: reference entries for every camera command with captured frames, and a main flow diagram. Correction: a type `1` allowed values reply carries four words, not three. The first was `1` both times, meaning open.
-- `uniden/`: reference entries and a main flow from an R4W mute. `MRCD` band text is Verified on an R8W. Correction: telemetry field 5 is `C` on the R4W, not `D`. Settings 1 reads confirm byte 53 as display color (`01` Amber, `00` Blue) on the R8W.
+- `uniden/`: reference entries and a main flow from an R4w mute. `MRCD` band text is Verified on an R8w. Correction: telemetry field 5 is `C` on the R4w, not `D`. Settings 1 reads confirm byte 53 as display color (`01` Amber, `00` Blue) on the R8w.
 - `radenso-ds1/`: reference entries for the DS1's differences, and a main flow from a polled session. An 81-byte Settings 1 read is on disk now. Most DS1 messages have no captured example yet.
 - `valentine-one/`: reference entries from real V1 Gen2 frames, checksums checked, replacing the synthetic alert example. The V1 echoing your own requests is Verified. Request bytes for mute and mode change were never captured, so they are no longer shown.
 - New clients and decoders: `clients/escort/` (MaxCam 360c and Max 4, login module supplied by you, plus `m2.py` for the M2), `clients/uniden/`, `clients/radenso-ds1/` (reuses the Uniden decoder), and `clients/valentine-one/`.
@@ -566,7 +571,7 @@ First public version, written for forum readers and developers.
 - `escort/`: status byte bit 2 is mute (`03` normal, `07` muted) on the Redline 360c and Cobra. Model differences table at the top of the page.
 - `escort/`: the Redline 360c pre-login step is noted. Details are withheld for now while we follow up with the manufacturer.
 - Corrections: Cobra Quiet Drive is setting `29` (hex), not `1D`. Cobra sensitivity is `00` Auto, `07` Low, `08` Medium, `09` High, `0A` Extreme. MaxCam 360c and Redline 360c sensitivity `06` is AutoLoK. `97` is the marker bits report.
-- `uniden/`: model differences table, commands table, and the R9W front and rear duplicate section, rewritten in the new style.
+- `uniden/`: model differences table, commands table, and the R9w front and rear duplicate section, rewritten in the new style.
 - `radenso-ds1/` and `valentine-one/`: rewritten in the new style. No new facts.
 - `CONTRIBUTING.md`, `CAPTURING.md`, and the templates follow the new labels and point to `OPEN-QUESTIONS.md`.
 
@@ -578,7 +583,7 @@ Applied two independent reviews. Corrections first.
 - `escort/`: the seven-bit pulse rate rule is now in `opcodes.yaml` and `COVERAGE.md` too. The `00 01` record (128, not 256) settles seven-bit over 16-bit. The `48 01` (200 pps) sample and the Dragon Eye attribution are dropped, since no capture on file backs them.
 - `escort/`: Cobra mute `9E 01` is Verified in every file. I don't know yet whether unmute works over BLE. Status `99` bit 2 is a hint, not proof: it didn't set after a mute from our display. Redline 360c mute now states only what was observed.
 - `escort/`: Cobra band byte bit 5 is Verified for one K lockout and unlock only. It was also clear on laser while Quiet Drive was on, so a wider "detector is suppressing this alert" meaning is Inferred. I don't know yet what it does on the Redline 360c and MaxCam 360c.
-- `uniden/`: the R9W duplicate merge rule was Verified at 3 MHz. It is now Inferred at 1 MHz and marked as our recommendation. Mute state `5` seen with Mute Memory on screen. Lockable bands other than K are from the manual.
+- `uniden/`: the R9w duplicate merge rule was Verified at 3 MHz. It is now Inferred at 1 MHz and marked as our recommendation. Mute state `5` seen with Mute Memory on screen. Lockable bands other than K are from the manual.
 - `radenso-ds1/`: settings notifications are 81 bytes, not 130. The byte 53 frame color claim is retracted. New safety section: `BTreqSETC:53=1` is Amber on a Uniden but deletes all user marks on a DS1, 54 deletes all GPS lockouts. Never test them on a unit you care about.
 - Privacy process: `CAPTURING.md` now says name suffixes become `@xx` (the placeholder was empty). The `CONTRIBUTING.md` grep now includes `email`.
 
@@ -586,7 +591,7 @@ Additions, each labeled:
 
 - `escort/`: one frequency formula using the band byte's low two bits (Inferred), a Ka cross-check within 1 MHz (Verified), Redline 360c extra Ka records about 40 MHz either side (images, Inferred), detector replies `80`, `84`, `86`, Cobra settings `01` and `1D`, the official app write `AD` (meaning I don't know yet), Cobra advertising stop after client power cuts (Verified), and Cobra hardware facts.
 - `radenso-ds1/`: the 81-byte settings layout, `BTreqSETC` format, mute rule, subscribe order, telemetry tokens, and Device Information meaning, all Inferred, published GPL code.
-- `uniden/`: band string candidates and telemetry field hints from the DS1 code (Inferred), R9W mixed mute states and single-slot case, `RDrptMUTE`, and a COVERAGE section for the R4.
+- `uniden/`: band string candidates and telemetry field hints from the DS1 code (Inferred), R9w mixed mute states and single-slot case, `RDrptMUTE`, and a COVERAGE section for the R4.
 
 ## 0.3.4 (2026-12-13)
 
@@ -634,7 +639,7 @@ First private draft.
 - Added README with scope, per-detector status, and the confidence legend.
 - Added CONTRIBUTING with capture and privacy rules.
 - Added MIT (code) and CC BY 4.0 (docs) licenses.
-- Added `uniden/`: R4, R4W, R8, R8W, R9W text protocol, GATT, alerts, telemetry, mute, jammer modes, lockout.
+- Added `uniden/`: R4, R4w, R8, R8w, R9w text protocol, GATT, alerts, telemetry, mute, jammer modes, lockout.
 - Added `valentine-one/`: V1 Gen2 BLE layout and the ESP packets we verified, with links to Valentine's spec.
 - Added `escort/`: shared `F5` framing, Redline 360c, MaxCam 360c, and Cobra RAD 700i as an Escort-family device.
 - Added `radenso-ds1/`: differences from Uniden, verified laser alerts and mute.

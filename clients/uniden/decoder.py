@@ -1,4 +1,4 @@
-"""Decoder for Uniden R4, R4W, R8, R8W, and R9W text messages.
+"""Decoder for Uniden R4, R4w, R8, R8w, and R9w text messages.
 
 Pure Python, no Bluetooth. The bleak client and the test vectors both use it.
 The Radenso DS1 sends the same formats, so clients/radenso-ds1 reuses this file.
@@ -99,7 +99,7 @@ def decode_response(text):
         return {"type": "update_url", "url": rest}
     if head == "BTdnSDSTR":
         return {"type": "done", "of": "setting", "arg": rest, "ok": rest == "1"}
-    if head == "RDrptSETC":  # the R4 sends this where the R8W sends BTdnSDSTR
+    if head == "RDrptSETC":  # the R4 sends this where the R8w sends BTdnSDSTR
         return {"type": "done", "of": "setting", "arg": rest, "ok": rest == "1", "via": "RDrptSETC"}
     return {"type": "other", "text": text}
 
@@ -111,7 +111,7 @@ TP_PORT = {0: "Front Rx", 1: "Front Tx", 2: "Rear Rx", 3: "Rear Tx", 4: "Off"}
 FILTER_DIRECTION = {0: "Front", 1: "Rear", 2: "Side"}
 BALANCE = {i: "%d%%" % (30 + 10 * i) for i in range(8)}  # 0 is 30%, 7 is 100%
 
-# Settings 1 byte offset -> (name, value labels). R8W, UI firmware 144. Every entry was
+# Settings 1 byte offset -> (name, value labels). R8w, UI firmware 144. Every entry was
 # written by the official app with BTreqSETC and seen to change this byte in the Settings 1
 # notification that followed. None as labels means the byte is the number itself
 # (mph, volume level). Tones are stored as the tone number minus one.
@@ -168,7 +168,7 @@ SETTINGS1_R8W = {
     192: ("laser_rx_mode_tone", "tone"),
     196: ("auto_mute_alert_level", None),  # 0 Off
     197: ("alert_temporary_volume", ON_OFF),
-    # Written on the R8W in the re-sweep (question 105).
+    # Written on the R8w in the re-sweep (question 105).
     5: ("auto_city_mode_speed", None),  # in the current speed unit
     15: ("x_band", ON_OFF), 16: ("k_band", ON_OFF), 17: ("ka_band", ON_OFF),
     28: ("k_pop", ON_OFF), 29: ("mrcd", ON_OFF), 30: ("gatso", ON_OFF), 31: ("ka_pop", ON_OFF),
@@ -181,7 +181,7 @@ SETTINGS1_R8W = {
 
 # Settings 1 byte offset -> (name, value labels) on the R4 (UI firmware 143). Every entry was
 # written by the official app with BTreqSETC and seen to change this byte in the Settings 1
-# notification that followed. Labels are the app's, so Priority differs from the R8W.
+# notification that followed. Labels are the app's, so Priority differs from the R8w.
 SETTINGS1_R4 = {
     off: SETTINGS1_R8W[off] for off in (
         1, 7, 8, 9, 11, 12, 13, 14, 20, 21, 22, 23, 24, 25, 26, 27, 37, 38, 39, 40, 41, 42, 43, 44,
@@ -225,7 +225,7 @@ def _label(labels, v):
 
 
 def settings1_offset(index):
-    """Settings 1 byte offset for a BTreqSETC index on the R8W, or None if not known.
+    """Settings 1 byte offset for a BTreqSETC index on the R8w, or None if not known.
 
     Indices up to 140 are the byte offset. Filter blocks take four indices (mode, direction,
     minimum, maximum) but six bytes (the two frequencies are 16-bit), so later offsets shift.
@@ -274,7 +274,7 @@ def decode_settings1(data):
     return out
 
 
-# Module names in the order the official app's Firmware Updates screen matched them on an R8W.
+# Module names in the order the official app's Firmware Updates screen matched them on an R8w.
 FIRMWARE_FIELDS = ("model", "ui", "dsp", "gps", "sound_db", "gps_db", "keypad", "laser_if", "bt_wifi")
 
 

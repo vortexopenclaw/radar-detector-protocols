@@ -41,7 +41,7 @@ The brand page wins if the two ever disagree. Things we believe but can't back y
 - **About 1 s of silence comes first.** **Verified**: notifications and write responses stopped 0.4 to 2.2 s before iOS ended the link.
 - **It isn't an idle timeout.** **Verified**: a 6.4 s stretch with no client writes didn't drop the link.
 - **The first reconnect after a drop can fail with CBError 15** ("Failed to encrypt the connection"). The next try worked without pairing again. **Verified**: 4 times in the earlier logs, none in the later ones. Don't delete the bond on a single CBError 15.
-- **Other models drop too.** **Verified**: an R4 and an R9W each dropped with CoreBluetooth error 6, the Redline 360c drops an idle link after 30 to 60 s, and the MaxCam 360c drops about every 3 minutes when its speed requests go unanswered.
+- **Other models drop too.** **Verified**: an R4 and an R9w each dropped with CoreBluetooth error 6, the Redline 360c drops an idle link after 30 to 60 s, and the MaxCam 360c drops about every 3 minutes when its speed requests go unanswered.
 - **Keep a link alive.** Poll status (`F5 01 94`) once a second on Escort and Cobra. **Verified**: see [CONCEPTS.md](CONCEPTS.md#connection).
 - **The Ci's silence before a drop can be under 1 s.** Its notifications normally came a median 613 ms apart, and the shortest silence before a drop was 738 ms. **Verified**: 24 drops on a 10 minute drive. Normal gaps reach the same range, so silence alone doesn't predict a drop. A short link supervision timeout set by the Ci is one possible cause. **Inferred**. The cause is open. An iOS app can't change it, so plan for drops rather than trying to stop them.
 - **A frame waiting to go out when the link drops is lost.** A lockout `80` queued behind an unanswered write never reached the Ci, and the client had already said it was saved. **Verified**: Ci. Don't resend a pending lockout or unlock on your own after the reconnect. If the first one did land, a second `80` locks the next live record. Show it as not confirmed, read bit 5 in the fresh alert list, and let the driver ask again. **Inferred**.
@@ -80,7 +80,7 @@ The brand page wins if the two ever disagree. Things we believe but can't back y
 | Cobra RAD 480i | Not tested | Not tested | |
 | Cobra DualPro 360 | Verified | No. `9E 00` is echoed but the alert stays muted | official app snoop |
 | Uniden R4, R8 | Verified | Verified | `RDrptMUTE`, 11 of 11 on the R8 |
-| Uniden R4W, R8W, R9W | Verified | Inferred | `BTdnGDEND` |
+| Uniden R4w, R8w, R9w | Verified | Inferred | `BTdnGDEND` |
 | Radenso DS1 | Verified | Verified | field 7. One client got `RDrespACK` and `RDrptMUTE`, another got no reply |
 | Valentine One Gen2 | Verified | Verified | see its page |
 | Valentine One Gen1 | Verified | Verified with `reqMuteOff`. V1connection sends `reqMuteOn` for unmute | see its page |
@@ -94,23 +94,23 @@ The brand page wins if the two ever disagree. Things we believe but can't back y
 
 Field 7 of each alert record. See the [Uniden page](uniden/PROTOCOL.md#mute-and-lockout) for the full table.
 
-- `1` not muted, `2` muted by a person, `3` mute memory (saved lockout), and `6` Quiet Ride. **Verified**: R9W, R4, R8, and R4W.
-- `4` learned lockout and `5` K Block. **Inferred**: seen on an R9W with the right features on, but nobody recorded the screen.
+- `1` not muted, `2` muted by a person, `3` mute memory (saved lockout), and `6` Quiet Ride. **Verified**: R9w, R4, R8, and R4w.
+- `4` learned lockout and `5` K Block. **Inferred**: seen on an R9w with the right features on, but nobody recorded the screen.
 - **Any value other than `1` means the detector is holding the alert quiet.** Don't sound an alert the detector has muted. **Inferred**: values 3 to 6 were all detector-made mutes in our logs.
-- **Muting a Quiet Ride alert is refused** with `BTdnGDEND:1=0`, and muting an already muted alert gets `RDrespNAK`. **Verified**: R9W. Treat both as "already quiet", not as an error.
-- **Quiet Ride can unmute a hand-muted alert when speed rises.** **Verified**: R9W.
+- **Muting a Quiet Ride alert is refused** with `BTdnGDEND:1=0`, and muting an already muted alert gets `RDrespNAK`. **Verified**: R9w. Treat both as "already quiet", not as an error.
+- **Quiet Ride can unmute a hand-muted alert when speed rises.** **Verified**: R9w.
 
 ### Several signals at once
 
-- **Treat each alert record on its own.** Band, frequency, direction, strength, and mute belong to that record. Never reuse the first or strongest record's band for the others. **Verified**: Uniden R9W slots and Escort and Cobra records each carry their own band.
+- **Treat each alert record on its own.** Band, frequency, direction, strength, and mute belong to that record. Never reuse the first or strongest record's band for the others. **Verified**: Uniden R9w slots and Escort and Cobra records each carry their own band.
 - **Each message is the full list of active signals.** Replace your list every time, and treat a signal that's missing as ended. **Verified**: Uniden, Escort, and Cobra.
-- **Order differs by model.** Escort, Cobra, and the Uniden R8W send laser, then Ka, then K. The Uniden R9W's slot order isn't band priority (it had K in slot 0 and Ka in slot 4). **Verified**. Sort yourself if your screen needs a fixed order.
-- **Count a signal once per alert, not once per packet or slot.** Packets repeat about every second, and the R9W repeats one signal in several slots (next section).
+- **Order differs by model.** Escort, Cobra, and the Uniden R8w send laser, then Ka, then K. The Uniden R9w's slot order isn't band priority (it had K in slot 0 and Ka in slot 4). **Verified**. Sort yourself if your screen needs a fixed order.
+- **Count a signal once per alert, not once per packet or slot.** Packets repeat about every second, and the R9w repeats one signal in several slots (next section).
 
-### R9W duplicate rows
+### R9w duplicate rows
 
 - **One signal can fill several slots, with different mute values at the same moment.** **Verified**: one Ka filled slots 0, 1, 4, and 5, and one K carried `5` in slot 0 and `1` in slots 1 and 4.
-- **Merge copies within 1 MHz in different slot groups, or at the exact same frequency in one group, and keep the strongest.** Show the merged alert as muted only if every copy is muted. **Inferred**: our recommendation, see [R9W front and rear duplicates](uniden/PROTOCOL.md#r9w-front-and-rear-duplicates). Merging wider can hide two real K sources close together.
+- **Merge copies within 1 MHz in different slot groups, or at the exact same frequency in one group, and keep the strongest.** Show the merged alert as muted only if every copy is muted. **Inferred**: our recommendation, see [R9w front and rear duplicates](uniden/PROTOCOL.md#r9w-front-and-rear-duplicates). Merging wider can hide two real K sources close together.
 
 ### Quiet modes the status byte doesn't show
 
@@ -124,7 +124,7 @@ Field 7 of each alert record. See the [Uniden page](uniden/PROTOCOL.md#mute-and-
 
 - **Escort and Cobra report a lockout as band byte bit 5 clear in the alert record.** Bit 5 set is live, clear is locked out. **Verified**: Redline 360c (`29` to `09`, 4 of 4) and Ci (`29` and `09` on many records). On the Cobra the same bit marks a suppressed alert.
 - **A locked-out record keeps coming.** Show it as locked out, or hide it, but keep reading it. **Verified**: the Ci sent up to three locked-out records in one `A9`, with strengths but no arrow bits.
-- **Uniden reports a lockout as mute value `3`.** A returning locked-out signal reads `1`, then `3` about 0.3 s later. **Verified**: R9W and R4W. Don't sound the alert in that 0.3 s. **Inferred**: it's the same signal.
+- **Uniden reports a lockout as mute value `3`.** A returning locked-out signal reads `1`, then `3` about 0.3 s later. **Verified**: R9w and R4w. Don't sound the alert in that 0.3 s. **Inferred**: it's the same signal.
 - **The DS1 uses `3` too, and `4` for a lockout it learned itself.** A returning locked-out K read `1`, then `3` within 0.2 s. An auto lockout showed `4` 0.2 to 0.6 s after the alert started. **Verified**: DS1.
 
 ### Escort `80` and `81`
@@ -148,7 +148,7 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    24.102 locked, +4.89 s. Redline Ci 36
 
 - **The Ci locks out signals by itself.** **Verified**: a K at 24.247 GHz went `29` to `09` 5.4 s after it first showed, with no press and no phone write. That it learned a repeat false alert is Inferred.
 - **A locked-out signal can come back live after the car moves.** **Verified**: a K at 24.089 GHz showed locked out, then 61 s later, after the car had moved, came back live with no unlock, for 28 records. That Ci lockouts are tied to a place is Inferred.
-- **Uniden own-button lockouts send no reply**, only the field 7 change. **Verified**: R4W, 3 of 3.
+- **Uniden own-button lockouts send no reply**, only the field 7 change. **Verified**: R4w, 3 of 3.
 - **The DS1's own double press locks out on the next pass, and only with a GPS fix.** The current alert stays `1`, and the next time the source comes on it goes to `3`. Without a fix a double press is mute on, then mute off. Radenso's app sends nothing for either. **Verified**: DS1.
 - **So a client can't learn about a lockout from a command reply alone.** Watch every alert record. **Inferred**: from all of the above.
 - **Offer unlock, not lock, on a signal the detector reports locked out**, even when your client has no lockout of its own for it: Escort and Cobra band byte bit 5 clear, Uniden and DS1 field 7 `3`. **Inferred**: two clients offered only "lock out" on such a signal, and one had no way to unlock it at all.
@@ -161,17 +161,17 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    24.102 locked, +4.89 s. Redline Ci 36
 
 ### Uniden `BTreqMMEM`
 
-- **The frequency form works.** `BTreqMMEM:1,<f>` locks out and `BTreqMMEM:0,<f>` unlocks. **Verified**: R9W, R4W (4 of 4), and R8 (after a GPS fix). Some client code still calls this form unverified. The captures settle it for K.
+- **The frequency form works.** `BTreqMMEM:1,<f>` locks out and `BTreqMMEM:0,<f>` unlocks. **Verified**: R9w, R4w (4 of 4), and R8 (after a GPS fix). Some client code still calls this form unverified. The captures settle it for K.
 - **No GPS fix means a refusal, not an error.** **Verified**: R8 refused 4 of 4 with `RDrptMMEM:1=0,24201` before its fix and accepted after. The R4 refused 3 of 3 with no fix. Show "needs GPS" and don't retry in a loop.
-- **The reply style follows the model, not the command.** The R4 and R8 answer `RDrptMMEM`, and the R4W and R9W answer `BTdnSDEND`. **Verified**. Accept both.
-- **Build `<f>` from field 5**: remove the dot and drop the last digit. **Verified**: R9W and DS1.
+- **The reply style follows the model, not the command.** The R4 and R8 answer `RDrptMMEM`, and the R4w and R9w answer `BTdnSDEND`. **Verified**. Accept both.
+- **Build `<f>` from field 5**: remove the dot and drop the last digit. **Verified**: R9w and DS1.
 - **The DS1 takes the same form and needs a GPS fix too, but never answers.** Without a fix it ignored the lockout with no reply. With one, field 7 changed 2 to 6 s after the write on a 1 s poll. **Verified**: DS1. Watch field 7 for at least 6 s before calling it failed. **Inferred**.
 - **DS1 lockouts outlive a power cycle but wait for a GPS fix.** After power up with no fix a locked K read `1`, and `3` once the fix was back. **Verified**: DS1. Don't treat a `1` right after power up as a lost lockout.
 
 ### Which bands lock
 
 - **K locks out on every family we tried.** **Verified**: Escort, Cobra, and Uniden.
-- **MRCD locks out on the R9W.** **Verified**: a rear MRCD went `6` to `3` when locked by hand.
+- **MRCD locks out on the R9w.** **Verified**: a rear MRCD went `6` to `3` when locked by hand.
 - **Ka locks out on the DS1** with lockout bands set to all (Settings 1 byte 69 = `1`). **Verified**: `BTreqMMEM` and the DS1's own button. With the default `0` it isn't known, question 153.
 - **X has no lockout capture on any model.** Laser and Gatso lockout rules come only from manuals. **Inferred**. A client that syncs its own lockouts to the detector should stick to K, and Ka only on a DS1 set to all bands, until captures say more.
 
@@ -197,7 +197,7 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    24.102 locked, +4.89 s. Redline Ci 36
 - **Uniden laser strength is fixed.** `5` on the R4 (942 of 942) and `8` on the R8 (105 of 105). Don't draw a meter. **Verified**.
 - **Escort-platform Cobra laser strength is fixed.** The RAD 490i and RAD 480i send `06` and the DualPro 360 sends a fixed strength and arrow in every laser record. Show laser as present or absent, with no meter. **Verified**.
 - **The RAD 490i and RAD 480i laser rate field is a constant.** It reads 128 (`00 01`) whatever the gun's rate, so never show it as a pulse rate. **Verified**: RAD 480i, guns at 125 and 200 pps. **Inferred**: RAD 490i, which has only shown `00 01`. The RAD 700i does send the gun's pulse rate.
-- **The R4 and R8 laser records carry no direction.** The R4 gave the same fields whichever jammer head was hit. **Verified**: R4, and R8, 105 of 105 with direction `0`. The R9W does carry one. **Verified**.
+- **The R4 and R8 laser records carry no direction.** The R4 gave the same fields whichever jammer head was hit. **Verified**: R4, and R8, 105 of 105 with direction `0`. The R9w does carry one. **Verified**.
 - **Escort short form `82` and Cobra RAD laser records have no arrow.** **Verified** as a format fact. The Ci's `A9` laser records do carry a front arrow. **Verified**: 76 records.
 - **The Max 360c, Max 360 Mk II, and Cobra DualPro 360 laser records carry a fixed arrow value.** Every record said arrow 2 while the unit lit all arrows. Draw no laser direction on those models. **Verified**: Max 360c, LTI 20/20 and ProLaser 3.
 - **The Valentine One Gen1 never puts laser in the alert table.** Laser showed only in display data, with front and rear arrows, while every `43` frame was the all clear. **Verified**: V3.8945. Take laser from display data.
@@ -222,7 +222,7 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    24.102 locked, +4.89 s. Redline Ci 36
 | Model | After a write | Evidence |
 |---|---|---|
 | Uniden R4, R8 | `RDrespACK`, a full Settings 1, then `RDrptSETC:1` | Verified: 401 of 401 (R4), 329 of 329 (R8) |
-| Uniden R8W | `RDrespACK`, a full Settings 1, then `BTdnSDSTR:1` | Verified: 92 of 92, and 390 of 390 in an earlier sweep |
+| Uniden R8w | `RDrespACK`, a full Settings 1, then `BTdnSDSTR:1` | Verified: 92 of 92, and 390 of 390 in an earlier sweep |
 | Escort and Cobra | `8A` with the new value, within about half a second | Verified: Max 4 109 of 109, Max 360c Mk II 141, Max 3 85 of 85, Max 360c 171 of 171, RAD 700i 104 |
 | Escort MaxCam 360c | `8A`, then a full settings dump, `8C`, and `97` | Verified |
 
@@ -234,15 +234,15 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    24.102 locked, +4.89 s. Redline Ci 36
 
 ### Side effects
 
-- **City Mode City moves six K filter modes**, and Advanced puts them back. **Verified**: R4, R8, and R8W. The levels differ by model.
-- **Speed Unit km/h converts stored speeds**, including byte 90 on the R8W, and mph converts them back with rounding. **Verified**: R4, R8, and R8W. On the R4 and R8 a round trip changed Quiet Ride 40 to 35 for good. Read the whole table after a unit change, and don't switch units just to test.
+- **City Mode City moves six K filter modes**, and Advanced puts them back. **Verified**: R4, R8, and R8w. The levels differ by model.
+- **Speed Unit km/h converts stored speeds**, including byte 90 on the R8w, and mph converts them back with rounding. **Verified**: R4, R8, and R8w. On the R4 and R8 a round trip changed Quiet Ride 40 to 35 for good. Read the whole table after a unit change, and don't switch units just to test.
 - **GPS Off moves Left Display to Voltage**, and on the R4 sets Display Mode to Scan. **Verified**: R4 and R8.
 - **Laser TP Off rewrites 12 bytes**, and Laser TP On puts all 12 back. **Verified**: R4.
 - **Re-read the whole table after any write.** **Inferred**: the side effects above changed bytes the client didn't write.
 
 ### Leave it as you found it
 
-- **Read the full table before you change anything, and diff the first read against the last.** **Verified**: our R8W re-sweep matched in all 240 bytes after 92 writes, and the Max 4 sweep matched its start dump.
+- **Read the full table before you change anything, and diff the first read against the last.** **Verified**: our R8w re-sweep matched in all 240 bytes after 92 writes, and the Max 4 sweep matched its start dump.
 - **Check the capture covers the last write.** An R8 log stopped about 25 s before the last two writes, so the restore looked wrong by one byte. **Verified**.
 - **Put back every user setting you changed, including mode and sensitivity.** **Inferred**: a test client that leaves a detector in another mode changes how it warns the driver.
 
@@ -250,7 +250,7 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    24.102 locked, +4.89 s. Redline Ci 36
 
 How we check a change before we write it up. Use your own detector, and run setting and mute tests parked.
 
-- **Log the official app and narrate.** Use the Android HCI snoop log (see [CAPTURING.md](CAPTURING.md)) and write down the time of each tap as you make it. Match each note to one write and one reply. **Verified** as a method: 88 of 88 R8W notes matched a write within -0.2 to +0.7 s, and 328 of 328 on the R8.
+- **Log the official app and narrate.** Use the Android HCI snoop log (see [CAPTURING.md](CAPTURING.md)) and write down the time of each tap as you make it. Match each note to one write and one reply. **Verified** as a method: 88 of 88 R8w notes matched a write within -0.2 to +0.7 s, and 328 of 328 on the R8.
 - **Snoop times are UTC.** Convert them before you compare with your notes. **Verified**: our snoop timestamps read 8 hours off our Pacific notes until we converted them.
 - **Log your own client with raw hex and marks.** Record every RX and TX frame with a timestamp, plus a "mark" line for each thing you do (press mute, fire laser, change a setting). **Verified** as a method: the Ci logs answered the mute, unlock, and lockout questions on this page.
 - **Check every claim against the raw hex, not your decoder.** A decoded log called a run of keypad pushes a settings read. The raw frames showed otherwise. **Verified**: Ci.

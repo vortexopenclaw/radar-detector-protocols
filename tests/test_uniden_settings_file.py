@@ -1,4 +1,4 @@
-"""R8W settings file map: the factory file must decode to what the official software shows."""
+"""R8w settings file map: the factory file must decode to what the official software shows."""
 import importlib.util
 from pathlib import Path
 

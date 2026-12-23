@@ -103,7 +103,7 @@ AA D4 EA 02 08 56 34 2E 31 30 33 39 F7 AB
 - Each characteristic value is one whole message: an alert snapshot, a telemetry line, or a reply. There's no length or end marker. Trim trailing NULs and spaces.
 - Fields are separated by `&` (slots or groups) and `,` (values). The brand pages number fields from 0 instead of giving byte offsets.
 - Commands are `BTreq` + a four-letter code + `:` + arguments, for example `BTreqMUTE:1`. No line ending.
-- Alert packets and every R9W packet are longer than 20 bytes, so ask for a bigger MTU.
+- Alert packets and every R9w packet are longer than 20 bytes, so ask for a bigger MTU.
 
 ### Escort M2 dash cam
 
