@@ -641,10 +641,25 @@ BTdnSDEND:1=1,24200
 Official-style `BTreqMMEM` from a phone, with and without a GPS fix, plus lockouts made with the detector's own mute button.
 
 - **R8 (UI firmware 145), `BTreqMMEM:1,24201`:** refused four times in a row before the detector had a GPS fix (`RDrptMMEM:1=0,24201`, each with `RDrespACK`). After the fix it was accepted (`RDrptMMEM:1=1,24201`), and so were an unlock (`BTreqMMEM:0,24201`, `RDrptMMEM:0=1,24201`) and a second lock and unlock pair. A refused lockout is a missing GPS fix here, not an error. Verified, 1 session.
+<<<<<<< HEAD
 - **R4w, `BTreqMMEM:1,24201`:** answered `RDrespACK` then `BTdnSDEND:1=1,24201` (like the R9w, not like the R4 and R8). Unlock `BTreqMMEM:0,24201` answered `BTdnSDEND:0=1,24201`. Two lock and unlock pairs, 4 of 4 accepted. Verified.
 - **Alert field 7 (mute) follows it.** On the R4w, the K alert read `1` before the lock out, `3` (mute memory) while locked, and `1` or `6` after the unlock. `6` is Quiet Ride, which was on for the second test. A copy of the signal 1 kHz away (24.202) carried the same value. Verified.
 - **Lockouts with the detector's own mute button (R4w, Quiet Ride on):** no `BTreq` was sent, and field 7 changed `6` to `3` to `6`, so the lock and the unlock show up only in the alert records. Verified, 3 of 3.
 - **`BTreqSETC:87=0` and `87=40`** were written by the R4w's own app between lockout rounds. Both got `RDrespACK` and `BTdnSDSTR:1`. I don't know what setting 87 is.
+=======
+- **R4W, `BTreqMMEM:1,24201`:** answered `RDrespACK` then `BTdnSDEND:1=1,24201` (like the R9W, not like the R4 and R8). Unlock `BTreqMMEM:0,24201` answered `BTdnSDEND:0=1,24201`. Two lock and unlock pairs, 4 of 4 accepted. Verified.
+- **Alert field 7 (mute) follows it.** On the R4W, the K alert read `1` before the lock out, `3` (mute memory) while locked, and `1` or `6` after the unlock. `6` is Quiet Ride, which was on for the second test. A copy of the signal 1 kHz away (24.202) carried the same value. Verified.
+- **Lockouts with the detector's own mute button (R4W, Quiet Ride on):** no `BTreq` was sent, and field 7 changed `6` to `3` to `6`, so the lock and the unlock show up only in the alert records. Verified, 3 of 3.
+- **`BTreqSETC:87=0` and `87=40`** were written by the R4W's own app between lockout rounds. Both got `RDrespACK` and `BTdnSDSTR:1`. I don't know what setting 87 is.
+- **Ka lockout and unlock on the R9W (firmware 126, Mute Memory Option `1`, X & K & Ka):** no `BTreq` was sent. A muted Ka at 34.7270 went from `2` to `3` in all three of its slots at once, stayed `3` for 8 s, then went back to `2` when the user unlocked it with the detector's mute button. One copy in the same antenna group read `1` before and after, while the other two read `2`. The unlock is Verified, 1 of 1. What triggered the lockout I don't know yet, the log shows only that no app command did it.
+
+```text
+1,00,KA,1,32,34.7270,R,2,&1,00,KA,1,32,34.7270,R,1&0&0&1,00,KA,3,88,34.7270,R,2,&0&0&0    muted
+1,00,KA,1,35,34.7270,R,3,&1,00,KA,1,35,34.7270,R,3&0&0&1,00,KA,3,94,34.7270,R,3,&0&0&0    locked out
+1,00,KA,1,49,34.7270,S,2,&1,00,KA,1,49,34.7270,S,1&1,00,K,1,49,24.1740,S,3&0&1,00,KA,2,52,34.7270,S,2,&0&0&0    Ka unlocked, still muted, with a locked-out K beside it
+```
+
+>>>>>>> ff0dd06 (0.11.13: Uniden Ka lockout and unlock in the alert records, R9W)
 - **Not yet captured:** the R8's own-button lockout and unlock. The log ended before it. Open question 149.
 
 #### `RDrptMUTE` and `RDrptMMEM` Mute and lockout done (Verified, R4, and `RDrptMUTE` on the R8)
