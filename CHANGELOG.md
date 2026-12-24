@@ -2,6 +2,7 @@
 
 All notable changes to this repository. Dates are UTC.
 
+<<<<<<< HEAD
 ## 0.16.0 (2026-12-23)
 
 - `uniden/SETTINGS-FILE.md`: the R3 settings map, 68 of 69 settings, Verified with UI firmware 166. It has its own 49-byte layout.
@@ -92,6 +93,11 @@ The Uniden R8w settings file. Not Bluetooth, but the same settings.
 - `clients/uniden/settings_file.py`: reads a file and builds a changed copy. It refuses other models, other firmware, and values that haven't been seen. A built file hasn't been loaded onto a detector yet.
 - `test-vectors/uniden-settings-file.yaml` and `tests/test_uniden_settings_file.py` added.
 - Questions 184 to 187 added.
+=======
+## 0.11.13 (2026-12-24)
+
+- `uniden/PROTOCOL.md`: first Ka lockout and unlock seen in the alert records, on an R9W (`2` to `3` to `2`), with the captured strings.
+>>>>>>> ff0dd06 (0.11.13: Uniden Ka lockout and unlock in the alert records, R9W)
 
 ## 0.11.12 (2026-12-22)
 
