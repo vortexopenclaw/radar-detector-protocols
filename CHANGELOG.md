@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.19.1 (2026-12-24)
+
+- `README.md` and `CONTRIBUTING.md`: the Uniden settings files and firmware files are now part of the stated scope, and the evidence policy says what we do and don't publish from firmware files. No protocol changes.
+
 ## 0.19.0 (2026-12-24)
 
 A cleanup pass. The pages now agree with each other, and they say what a client needs without the story of each capture. No new protocol facts, and no tag moved up.
