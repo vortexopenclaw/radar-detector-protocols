@@ -14,7 +14,7 @@ Each fact is tagged **Verified** (seen working on a real detector), **Inferred**
 | R8 | `48` | 278 | 144, 145 | [Verified on 145](#settings-map-r8w-and-r8), same map as the R8w with [these differences](#r8-differences-verified-r8-ui-firmware-145) |
 | R4w | `60` | 102, or 86 on firmware 122 | 122, 127, 129 | [Verified on 129](#settings-map-r4w-and-r4), 115 of 116 settings, its own layout |
 | R4 | `38` | 102 | 142, 143 | [Verified on 143](#settings-map-r4w-and-r4), the same map as the R4w |
-| R7 | `1C` | 278 | 153 | Not mapped. From two saved files, Inferred |
+| R7 | `1C` | 278 | 153 | [Verified on 153](#settings-map-r7), 119 of 120 settings, its own layout |
 | R3 | `0C` | 49 | 166 | [Verified on 166](#settings-map-r3), 68 of 69 settings, its own layout |
 
 Machine-readable map: [`settings-file.yaml`](settings-file.yaml). Reference code: [`settings_file.py`](../clients/uniden/settings_file.py), which reads a file and builds a changed one. Test vector: [`uniden-settings-file.yaml`](../test-vectors/uniden-settings-file.yaml). These three cover the R8w only for now, and the code refuses files from other models.
@@ -32,18 +32,18 @@ The R9 and R9w don't support these settings files.
 
 ## Before you write a file
 
-- Check the [model code](#model-code-verified-r8w-r8-r4w-r4-r3) and the firmware number first. Don't use one model's map or file on another model, even when the file size matches. The R8 and R8w files are the same size and still store some settings differently.
+- Check the [model code](#model-code-verified-r8w-r8-r7-r4w-r4-r3) and the firmware number first. Don't use one model's map or file on another model, even when the file size matches. The R8, R8w, and R7 files are the same size and still store some settings differently.
 - Start from a file saved by the same model and firmware. Change only the masked bits and leave every other byte as you found it.
 - Don't write a value that isn't listed. Some menus have more values than are listed here.
 - Settings change how the detector warns you. Save your own settings first, and read the detector back after every store.
-- Files built from these maps load through the official software and read back byte for byte. Verified on the R8w with UI firmware 144, the R8 with UI firmware 145, the R4w with UI firmware 129, the R4 with UI firmware 143, and the R3 with UI firmware 166.
+- Files built from these maps load through the official software and read back byte for byte. Verified on the R8w with UI firmware 144, the R8 with UI firmware 145, the R4w with UI firmware 129, the R4 with UI firmware 143, the R3 with UI firmware 166, and the R7 with UI firmware 153.
 
-## Connecting over USB (Verified, R8w, R8, R4w, R4, R3)
+## Connecting over USB (Verified, R8w, R8, R7, R4w, R4, R3)
 
 - The computer can only talk to the detector while it is powered off. Plug in USB with the detector off. The R8 failed to load with its power on.
 - While USB is connected, the detector won't turn on, so USB and Bluetooth can't be used at the same time. Unplug USB, then cycle the power. Verified on the R8w.
 
-## File layout (Verified, R8w, R8, R4w, R4, R3)
+## File layout (Verified, R8w, R8, R7, R4w, R4, R3)
 
 Numbers are little-endian. Offsets count from the start of the file, or from the end where that is noted, because the length depends on the model.
 
@@ -83,19 +83,19 @@ Example, R8w factory defaults, the first 32 bytes and the end:
       55 53 45 52 53 45 54                       USERSET
 ```
 
-### Model code (Verified, R8w, R8, R4w, R4, R3)
+### Model code (Verified, R8w, R8, R7, R4w, R4, R3)
 
-The byte before the end marker is different on each model and stays the same when the settings or the firmware change. No pattern in the numbers has turned up. What the software does with a file from another model hasn't been tested, so check this byte yourself before you load a file. The R7 code comes from saved files only, Inferred.
+The byte before the end marker is different on each model and stays the same when the settings or the firmware change. No pattern in the numbers has turned up. What the software does with a file from another model hasn't been tested, so check this byte yourself before you load a file.
 
 ## K and Ka blocks
 
 Every block is a packed little-endian record with a frequency range, a level, and a mode. The fields are the same on every mapped model except the R3, which has no records (see [its map](#settings-map-r3)). The offsets and the level numbers are not, and the two halves of a Ka record are in the opposite order on the R4w and R4.
 
-| Block | R8w and R8 (Verified) | R4w and R4 (Verified) |
+| Block | R8w, R8, and R7 (Verified) | R4w and R4 (Verified) |
 |---|---|---|
 | User K Block1 to 5 | `0x30`, `0x34`, `0x38`, `0x3C`, `0x40` | `0x2C`, `0x30`, `0x34`, `0x38`, `0x3C` |
 | K Block1 to 3 | `0x44`, `0x48`, `0x4C` | `0x40`, `0x44`, `0x48` |
-| Ka Block1 and 2, range and level | `0x58`, `0x60` | `0x50`, `0x58` |
+| Ka Block1 and 2, range and level | `0x58`, `0x60`. The R7 has no Ka blocks | `0x50`, `0x58` |
 | Ka Block1 and 2, mode | `0x5C`, `0x64` | `0x4C`, `0x54`, before the range |
 
 K record, one 32-bit number:
@@ -122,6 +122,8 @@ Ka record, two 32-bit numbers. On the R4w and R4 the second one comes first:
 The software has no direction setting on the R4w and R4.
 
 Levels on the R8w and R8: 0.5 = 50, 1.0 = 57, 1.5 = 64, 2.0 = 71, 2.5 = 77, 3.0 = 84, 3.5 = 91, 4.0 = 99, 4.5 = 105, 5.0 = 111, 5.5 = 117, 6.0 = 123, 6.5 = 129, 7.0 = 136, 7.5 = 142, 8.0 = 255. The R8's software offers 0.5 to 5.0. When the mode isn't 0, the software ignores the level byte and leaves an old value there. On the Ka blocks, only levels 2.0 to 3.5 have been seen.
+
+Levels on the R7: 0.5 = 76, 1.0 = 82, 1.5 = 88, 2.0 = 94, 2.5 = 99, 3.0 = 104, 3.5 = 109, 4.0 = 115, 4.5 = 121, 5.0 = 128, 5.5 = 133, 6.0 = 138, 6.5 = 145, 7.0 = 152, 7.5 = 159, 8.0 = 255.
 
 Levels on the R4w and R4: 0.5 = 46, 1.0 = 55, 1.5 = 64, 2.0 = 74, 2.5 = 84, 3.0 = 95, 3.5 = 106, 4.0 = 117, 4.5 = 128, 5.0 = 255. The Ka blocks use the same numbers and stop at 3.5. Verified.
 
@@ -546,9 +548,127 @@ The official software (v2.27, macOS) sets this value wrong when it opens an R3 f
 - Bit 7 of byte `0x1A` is part of K width. The software fills it from Speed Camera Alert Range, which sits next to it in the same byte.
 - Use 1000ft with Narrow or Wide, or check K width in the software after you open a file and set it again if it is wrong.
 
-## R7
+## Settings map: R7
 
-The two R7 files are the same length as the R8's. That doesn't mean the settings sit in the same places, so treat them as unmapped.
+The R7's file is the same length as the R8's, and its K blocks and User K blocks sit in the same places. Many of its other settings don't, so don't use the R8 map. It has no Ka blocks, and the software shows no laser jammer settings.
+
+119 of the 120 settings are mapped, counting the block fields. Only Speed Unit is left. Verified on an R7 with UI firmware 153: 14 files that cycled the settings through their values were stored to the detector and read back byte for byte. Apart from the packed block records, no two settings share a bit. A value is the byte with its mask applied, not shifted. Names are the ones the software shows, including its spelling "Gatsp".
+
+### R7: User Preference
+
+| Setting | Byte | Mask | Factory | Values |
+|---|---|---|---|---|
+| Menu Mode | `0x20` | `0x80` | Expert | Basic `00`, Expert `80` |
+| Detection Mode | `0x14`, `0x17` | `0x08`, `0x40` | Highway | City `00 40`, Highway `08 40`, Advanced `00 00` |
+| Auto Mute Memory On/Off | `0x22` | `0x40` | On | Off `00`, On `40` |
+| GMT | `0x10` | `0x1F` | -8 | -12 `00`, -11 `01`, -10 `02`, -9 `03`, -8 `04`, -7 `05`, -6 `06`, -5 `07`, -4 `08`, -3 `09`, -2 `0A`, -1 `0B`, 0 `0C`, 1 `0D`, 2 `0E`, 3 `0F`, 4 `10`, 5 `11`, 6 `12`, 7 `13`, 8 `14`, 9 `15`, 10 `16`, 11 `17`, 12 `18` |
+| DST | `0x12` | `0x20` | Off | Off `20`, On `00` |
+| Low Battery Warning | `0x15` | `0x02` | Off | Off `02`, On `00` |
+| Vehicle Battery Saver | `0x12` | `0x10` | Off | Off `10`, On `00` |
+| Self Test | `0x15` | `0x01` | On | Off `00`, On `01` |
+| Memory Quota | `0x10C` | `0x1F` | 1750/250 | 1750/250 `01`, 1700/300 `02`, 1650/350 `03`, 1600/400 `04`, 1550/450 `05`, 1500/500 `06`, 1450/550 `07`, 1400/600 `08`, 1350/650 `09`, 1300/700 `0A`, 1250/750 `0B`, 1200/800 `0C`, 1150/850 `0D`, 1100/900 `0E`, 1050/950 `0F`, 1000/1000 `10`, 950/1050 `11`, 900/1100 `12`, 850/1150 `13`, 800/1200 `14`, 750/1250 `15` |
+
+### R7: Band Setting
+
+| Setting | Byte | Mask | Factory | Values |
+|---|---|---|---|---|
+| X Sensitive | `0x1A` | `0x38` | 100% | 30% `00`, 40% `08`, 50% `10`, 60% `18`, 70% `20`, 80% `28`, 90% `30`, 100% `38` |
+| K Sensitive | `0x1A` | `0x07` | 100% | 30% `00`, 40% `01`, 50% `02`, 60% `03`, 70% `04`, 80% `05`, 90% `06`, 100% `07` |
+| Ka Sensitive | `0x19` | `0x07` | 100% | 30% `00`, 40% `01`, 50% `02`, 60% `03`, 70% `04`, 80% `05`, 90% `06`, 100% `07` |
+| Rear K Attenuation | `0x25` | `0x0F` | 100% | 30% `01`, 40% `02`, 50% `03`, 60% `04`, 70% `05`, 80% `06`, 90% `07`, 100% `08` |
+| Rear Ka Attenuation | `0x2C` | `0xF0` | 100% | 30% `10`, 40% `20`, 50% `30`, 60% `40`, 70% `50`, 80% `60`, 90% `70`, 100% `80` |
+| Rear X Attenuation | `0x2C` | `0x0F` | 100% | 30% `01`, 40% `02`, 50% `03`, 60% `04`, 70% `05`, 80% `06`, 90% `07`, 100% `08` |
+| X Band On/Off | `0x16` | `0x20` | Off | Off `20`, On `00` |
+| K Band On/Off | `0x16` | `0x10` | On | Off `00`, On `10` |
+| Ka Band On/Off | `0x16` | `0x08` | On | Off `00`, On `08` |
+| Laser On/Off | `0x16` | `0x04` | On | Off `00`, On `04` |
+| Laser Gun ID On/Off | `0x22` | `0x80` | Off | Off `80`, On `00` |
+| K POP On/Off | `0x13` | `0x20` | Off | Off `20`, On `00` |
+| MRCD On/Off | `0x1A` | `0x80` | Off | Off `00`, On `80` |
+| Gatso RT3/4 On/Off | `0x2F` | `0x80` | Off | Off `80`, On `00` |
+| Ka POP On/Off | `0x16` | `0x02` | Off | Off `02`, On `00` |
+| K Filter | `0x16` | `0x01` | On | Off `00`, On `01` |
+| Ka Filter | `0x16` | `0x80` | Off | Off `80`, On `00` |
+| TSF | `0x17` | `0x01` | Off | Off `01`, On `00` |
+| K Narrow/Wide/Extended | `0x14`, `0x22` | `0x80`, `0x20` | Wide | Narrow `00 20`, Wide `80 20`, Extended `80 00` |
+| Ka Narrow/Wide/Segmentation | `0x17`, `0x1B` | `0x02`, `0x10` | Narrow | Narrow `02 00`, Wide `00 00`, Segmentation `00 10` |
+| Ka Seg1 33.399 GHz to 33.705 GHz | `0x18` | `0x01` | On | Off `01`, On `00` |
+| Ka Seg2 33.705 GHz to 33.903 GHz | `0x18` | `0x02` | On | Off `02`, On `00` |
+| Ka Seg3 33.903 GHz to 34.191 GHz | `0x18` | `0x04` | On | Off `04`, On `00` |
+| Ka Seg4 34.191 GHz to 34.587 GHz | `0x18` | `0x08` | On | Off `08`, On `00` |
+| Ka Seg5 34.587 GHz to 34.803 GHz | `0x18` | `0x10` | On | Off `10`, On `00` |
+| Ka Seg6 34.803 GHz to 35.163 GHz | `0x18` | `0x20` | On | Off `20`, On `00` |
+| Ka Seg7 35.163 GHz to 35.379 GHz | `0x18` | `0x40` | On | Off `40`, On `00` |
+| Ka Seg8 35.379 GHz to 35.613 GHz | `0x18` | `0x80` | On | Off `80`, On `00` |
+| Ka Seg9 35.613 GHz to 35.701 GHz | `0x19` | `0x08` | On | Off `08`, On `00` |
+| Priority | `0x19`, `0x1B` | `0x80`, `0x08` | MRCD Ka | Signal `00 08`, MRCD Ka `00 00`, Ka MRCD `80 00` |
+| Mute Memory Band Option | `0x1B` | `0x40` | X K | X K `00`, X K Ka `40` |
+| Auto Mute Memory Band Option | `0x29` | `0x01` | X K | X K `00`, X K Ka `01` |
+| Rear K Band Mute | `0x24` | `0x01` | Off | Off `01`, On `00` |
+| Quiet Ride MRCD On/Off | `0x20` | `0x40` | Off | Off `40`, On `00` |
+
+### R7: GPS
+
+| Setting | Byte | Mask | Factory | Values |
+|---|---|---|---|---|
+| GPS On/Off | `0x15` | `0x80` | On | Off `00`, On `80` |
+| Speed Camera Off/On | `0x11` | `0x40` | On | Off `00`, On `40` |
+| Speed Camera Alert Range | `0x24` | `0xE0` | 1000ft | Auto `00`, 1000ft `20`, 2000ft `40`, 2500ft `60`, 3000ft `80` |
+| Red Light Camera On/Off | `0x11` | `0x20` | On | Off `00`, On `20` |
+| Red Light Camera Quiet Ride | `0x13` | `0x1F` | Off | Off `00`, 50mph `0A`, 55mph `0B`, 60mph `0C`, 65mph `0D`, 70mph `0E`, 75mph `0F`, 80mph `10`, 85mph `11` |
+| POI PassChime | `0x2B` | `0x08` | Off | Off `08`, On `00` |
+| Quiet Ride | `0x12`, `0x13` | `0x0F`, `0x40` | Off | Off `00 40`, 5mph `01 40`, 10mph `02 40`, 15mph `03 40`, 20mph `04 40`, 25mph `05 40`, 30mph `06 40`, 35mph `07 40`, 40mph `08 40`, 45mph `09 40`, 50mph `0A 40`, 55mph `00 00`, 60mph `01 00`, 65mph `02 00`, 70mph `03 00`, 75mph `04 00`, 80mph `05 00`, 85mph `06 00`, 90mph `07 00` |
+| Limit Speed | `0x11` | `0x1F` | Off | Off `00`, 50mph `0A`, 55mph `0B`, 60mph `0C`, 65mph `0D`, 70mph `0E`, 75mph `0F`, 80mph `10`, 85mph `11`, 90mph `12`, 95mph `13`, 100mph `14` |
+
+### R7: Sound
+
+| Setting | Byte | Mask | Factory | Values |
+|---|---|---|---|---|
+| Voice On/Off | `0x16` | `0x40` | On | Off `00`, On `40` |
+| Ka Frequency Voice | `0x1B` | `0x20` | Off | Off `00`, On `20` |
+| X Band Alert Tone | `0x1E` | `0xF0` | Tone 1 | Tone 1 `10`, Tone 2 `20`, Tone 3 `30`, Tone 4 `40`, Tone 5 `50`, Tone 6 `60`, Tone 7 `70`, Tone 8 `80`, Tone 9 `90`, Tone 10 `A0`, Tone 11 `B0`, Tone 12 `C0` |
+| K Band Alert Tone | `0x1E` | `0x0F` | Tone 2 | Tone 1 `01`, Tone 2 `02`, Tone 3 `03`, Tone 4 `04`, Tone 5 `05`, Tone 6 `06`, Tone 7 `07`, Tone 8 `08`, Tone 9 `09`, Tone 10 `0A`, Tone 11 `0B`, Tone 12 `0C` |
+| K Band Bogey Tone | `0x2B` | `0x70` | Tone 1 | Off `60`, Tone 1 `10`, Tone 2 `20`, Tone 3 `30`, Tone 4 `40`, Tone 5 `50` |
+| K Band Bogey Level | `0x2E` | `0xF0` | Level 4 | Level 1 `10`, Level 2 `20`, Level 3 `30`, Level 4 `40`, Level 5 `50`, Level 6 `60`, Level 7 `70`, Level 8 `80` |
+| MRCD Alert Tone | `0x23` | `0x0F` | Tone 6 | Tone 1 `01`, Tone 2 `02`, Tone 3 `03`, Tone 4 `04`, Tone 5 `05`, Tone 6 `06`, Tone 7 `07`, Tone 8 `08`, Tone 9 `09`, Tone 10 `0A`, Tone 11 `0B`, Tone 12 `0C` |
+| Gatso RT3/4 Alert Tone | `0x2E` | `0x0F` | Tone 9 | Tone 1 `01`, Tone 2 `02`, Tone 3 `03`, Tone 4 `04`, Tone 5 `05`, Tone 6 `06`, Tone 7 `07`, Tone 8 `08`, Tone 9 `09`, Tone 10 `0A`, Tone 11 `0B`, Tone 12 `0C` |
+| Ka Band Alert Tone | `0x1D` | `0x0F` | Tone 3 | Tone 1 `01`, Tone 2 `02`, Tone 3 `03`, Tone 4 `04`, Tone 5 `05`, Tone 6 `06`, Tone 7 `07`, Tone 8 `08`, Tone 9 `09`, Tone 10 `0A`, Tone 11 `0B`, Tone 12 `0C` |
+| Ka Band Bogey Tone | `0x23` | `0x70` | Tone 1 | Off `60`, Tone 1 `10`, Tone 2 `20`, Tone 3 `30`, Tone 4 `40`, Tone 5 `50` |
+| Laser Alert Tone | `0x1D` | `0xF0` | Tone 4 | Tone 1 `10`, Tone 2 `20`, Tone 3 `30`, Tone 4 `40`, Tone 5 `50`, Tone 6 `60`, Tone 7 `70`, Tone 8 `80`, Tone 9 `90`, Tone 10 `A0`, Tone 11 `B0`, Tone 12 `C0` |
+| Auto Mute Alert Level | `0x15`, `0x2D` | `0x08`, `0x1E` | Level 8 | Off `00 00`, Level 1 `08 02`, Level 2 `08 04`, Level 3 `08 06`, Level 4 `08 08`, Level 5 `08 0A`, Level 6 `08 0C`, Level 7 `08 0E`, Level 8 `08 10` |
+| Auto Mute Volume | `0x1B` | `0x07` | Volume 2 | Volume 0 `00`, Volume 1 `01`, Volume 2 `02`, Volume 3 `03`, Volume 4 `04`, Volume 5 `05`, Volume 6 `06`, Volume 7 `07` |
+| Alert Temporary Volume | `0x2D` | `0x01` | Off | Off `01`, On `00` |
+| Quiet Ride Volume | `0x24` | `0x1E` | Volume 1 | Volume 0 `00`, Volume 1 `02`, Volume 2 `04`, Volume 3 `06`, Volume 4 `08`, Volume 5 `0A`, Volume 6 `0C`, Volume 7 `0E`, Volume 8 `10` |
+| Main Volume | `0x14`, `0x21` | `0x07`, `0x80` | Volume 4 | Volume 0 `00 80`, Volume 1 `01 80`, Volume 2 `02 80`, Volume 3 `03 80`, Volume 4 `04 80`, Volume 5 `05 80`, Volume 6 `06 80`, Volume 7 `07 80`, Volume 8 `06 00` |
+
+### R7: Display
+
+| Setting | Byte | Mask | Factory | Values |
+|---|---|---|---|---|
+| All Threat Display | `0x17` | `0x20` | Off | Off `20`, On `00` |
+| Background Color | `0x17` | `0x1C` | Red | Blue `00`, Amber `04`, Green `08`, Pink `0C`, Gray `10`, Red `14`, White `18`, Violet `1C` |
+| X Band Arrow Color | `0x21` | `0x07` | Red | Violet `00`, White `01`, Yellow `02`, Orange `03`, Green `04`, Blue `05`, Red `06` |
+| K Band Arrow Color | `0x21` | `0x38` | Red | Violet `00`, White `08`, Yellow `10`, Orange `18`, Green `20`, Blue `28`, Red `30` |
+| MRCD Arrow Color | `0x20` | `0x07` | Red | Violet `00`, White `01`, Yellow `02`, Orange `03`, Green `04`, Blue `05`, Red `06` |
+| Gatsp RT3/4 Arrow Color | `0x2F` | `0x70` | Red | Violet `00`, White `10`, Yellow `20`, Orange `30`, Green `40`, Blue `50`, Red `60` |
+| Ka Band Arrow Color | `0x20` | `0x38` | Red | Violet `00`, White `08`, Yellow `10`, Orange `18`, Green `20`, Blue `28`, Red `30` |
+| X Band Color | `0x27` | `0x0F` | Signal | Violet `00`, White `01`, Yellow `02`, Orange `03`, Green `04`, Blue `05`, Red `06`, Arrow `07`, Signal `08` |
+| K Band Color | `0x27` | `0xF0` | Signal | Violet `00`, White `10`, Yellow `20`, Orange `30`, Green `40`, Blue `50`, Red `60`, Arrow `70`, Signal `80` |
+| MRCD Color | `0x26` | `0x0F` | Signal | Violet `00`, White `01`, Yellow `02`, Orange `03`, Green `04`, Blue `05`, Red `06`, Arrow `07`, Signal `08` |
+| Gatso RT3/4 Color | `0x2F` | `0x0F` | Signal | Violet `00`, White `01`, Yellow `02`, Orange `03`, Green `04`, Blue `05`, Red `06`, Arrow `07`, Signal `08` |
+| Ka Band Color | `0x26` | `0xF0` | Signal | Violet `00`, White `10`, Yellow `20`, Orange `30`, Green `40`, Blue `50`, Red `60`, Arrow `70`, Signal `80` |
+| Main Display | `0x12`, `0x1A` | `0x40`, `0x40` | Mode | Mode `40 40`, Scan `40 00`, Time `00 00` |
+| Scan Icon | `0x25` | `0x10` | Off | Off `10`, On `00` |
+| Left Display | `0x10` | `0xE0` | Speed | Elevation `20`, Voltage `40`, Compass `60`, Speed `80`, Speed + Compass `A0` |
+| Alert Display | `0x19` | `0x20` | Type 1 | Type 1 `20`, Type 2 `00` |
+| Dark mode Brightness | `0x22` | `0x07` | Dimmer | Bright `04`, Dim `03`, Dimmer `02` |
+| Auto Dim Set Bright Brightness | `0x1F` | `0x38` | Bright | Bright `20`, Dim `18`, Dimmer `10` |
+| Auto Dim Set Dim Brightness | `0x1F` | `0x07` | Dim | Bright `04`, Dim `03`, Dimmer `02`, Dark `01`, Off `00` |
+| Main Dim | `0x14` | `0x70` | Auto | Auto `50`, Bright `40`, Dim `30`, Dimmer `20`, Dark `10`, Off `00` |
+
+- In City mode the software shows lower K levels for the same bytes, as on the [R4w](#k-levels-in-city-mode-verified-r4w-and-r4). Seen so far: 1.0 shows as 0.5, 3.5 as 0.5, and 5.5 as 4.5.
+- Bytes `0x1C`, `0x51`, and `0x54` didn't change with any setting in the software. When it opens a file it keeps the detector's own values there. What they hold is open.
+- A factory reset leaves saved User K block ranges in place.
 
 ## Quirks
 
