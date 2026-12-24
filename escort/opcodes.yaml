@@ -98,10 +98,10 @@ pairing:
   Redline 360c: {stale_bond: "encryption request gets no answer, link drops after about 5 s. Delete the bond and pair again", status: verified}
   Redline Ci 360c:
     link_drops:
-      seen: "every session ended in iOS CBError 6. 27 drops in 21 min, 12 in 5.8 min, 30 in 22.6 min. Median sessions 34.4, 17.7, 19.7 s. Range 1.1 to 409.8 s"
+      seen: "every session ended in iOS CBError 6, at about 0.35 to 3 drops a minute. Sessions typically 15 to 60 s, range 1.1 to 674 s"
       before_drop: "no notification and no write response for 0.4 to 2.2 s, about 1 s in most cases"
-      parked: "12 drops parked, no alert, no speed limit, app in the background"
-      reconnect: "first reconnect sometimes fails with CBError 15, 4 times in all. The next try works without pairing again"
+      parked: "drops come parked too, with no alert, no speed limit, and the app in the background"
+      reconnect: "first reconnect sometimes fails with CBError 15. The next try works without pairing again"
       status: verified
       cause: open
       note: "an observation, not a conclusion. The official app with the Ci is not captured yet"
@@ -141,7 +141,7 @@ requests:
   - cmd: "9E"
     name: mute and unmute
     risk: reversible
-    risk_note: "only where 9E 00 works. The Redline 360c, Max 3, and Max 360c echo 9E 00 and stay muted until the alert ends. An echo is not an unmute. Don't retry a mute on a locked-out alert, see Lockout"
+    risk_note: "only where 9E 00 works. The Redline 360c, Max 360 Mk II, Max 3, and Max 360c echo 9E 00 and stay muted until the alert ends. An echo is not an unmute. Don't retry a mute on a locked-out alert, see Lockout"
     status: verified
     per_model:
       Redline 360c: {mute: "F5 02 9E 01 (verified)", unmute: "none. 9E 00 is echoed and ignored (verified)"}
@@ -355,6 +355,7 @@ band_block:
     no_switch_in_app: "b3 bits 3 to 6 (78). Write back as read"
     firmware: "1.032K3.000N3.008"
   max_3:
+    factory: "23 02 12 79 00 00"
     owner_state: "22 02 7A 39 00 00"
     status: verified
     verified: ["b0 0x01 X-Band", "b0 0x02 K-Band", "b0 0x04 Ka-Band SuperWide", "b0 0x08 POP", "b0 0x20 Laser", "b1 0x01 RDR", "b1 0x02 TSR", "b2 0x01 to 0x40 Ka-Band Narrow 1 to 7", "b3 0x01 to 0x02 Ka-Band Narrow 8 to 9", "b4 0x02 MultaRadar CD", "b4 0x04 MultaRadar CT", "b5 0x02 Mesta Fusion"]
@@ -431,7 +432,7 @@ settings:
       verified_names: {"00": Auto, "05": Highway}
       status: verified
     units_0E: "00 in every dump"
-    doubled_replies: {seen: "every query reply twice on one drive, once on two later runs. A9 replies never doubled", status: verified, cause: open}
+    doubled_replies: {seen: "every query reply twice in one session, once in later ones. A9 replies never doubled", status: verified, cause: open}
   max_360c_mkii:
     numbers: "same as the Redline 360c. Every 82 allowed list matches the Redline 360c byte for byte"
     status: verified
@@ -485,6 +486,7 @@ settings:
     in_dump: "18 pairs, F5 25 8A. No 1B, 1C, 23, or 2A. No K filter group"
     owner_state: {"0A": "00 Off", "0D": "00 Off", "02": "02 Medium", "06": "02 SpecDisplay / Tech Display", "04": "00 Full Word", "07": "03 Medium", "08": "00 Standard", "01": "00 Auto", "09": "03 Shift 4 Seconds"}
     owner_dump: "F5 25 8A 01 00 02 02 04 00 06 02 07 03 08 00 09 03 0A 00 0D 00 0E 00 0F 01 10 01 13 23 14 00 15 00 16 03 17 01 1A 01"
+    factory_dump: "F5 25 8A 01 00 02 04 04 0A 06 00 07 03 08 00 09 02 0A 01 0D 04 0E 00 0F 01 10 01 13 14 14 46 15 00 16 03 17 01 1A 01"
     list:
       - {n: "01", name: sensitivity, values: {"00": Auto, "01": AutoNoX, "05": Highway, "06": AutoLoK}}
       - {n: "02", name: brightness, values: {"00": Full dark, "01": Minimum, "02": Medium, "03": Maximum, "04": Auto}}
@@ -497,7 +499,7 @@ settings:
       - {n: "0D", name: auto power, values: {"00": Off, "02": 1 Hour, "03": 2 Hours, "04": 4 Hours, "05": 8 Hours}}
     hidden_in_dump: "0E, 0F, 10, 13, 14, 15, 16, 17, 1A have no app row. Whether the detector takes writes to them is open"
     sensitivity_echo: "echoed twice, like the Redline 360c, Max 4, and Max 360 Mk II"
-    marker_bits: {owner_state: "03 01", layout: "same as the Redline 360c", status: verified, note: "all six switches toggled under their labels"}
+    marker_bits: {factory: "1B 01", owner_state: "03 01", layout: "same as the Redline 360c", status: verified, note: "all six switches toggled under their labels"}
   max_4:
     status: verified
     names: "official app labels, each written and confirmed with the 8A echo"

@@ -1,8 +1,8 @@
 # Cobra RAD 700i, RAD 490i, RAD 480i, and Road Scout test vectors. The DualPro 360 uses the Escort `A9` form and its vectors are in escort.yaml.
 # Every frame below was captured from a real detector. None are made up.
-# source: where the bytes came from. Times are UTC.
+# source: where the bytes came from.
 #   snoop = Android HCI log of the official app talking to the detector
-#   bench = third-party client bench log, kept in the maintainers' notes
+#   bench = third-party client log
 # Login challenge and answer bytes (A1, A2, A3, A4 with 10 data bytes) are left out on purpose.
 # expect: fields the decoder in clients/cobra/decoder.py must return. Only the listed keys are checked.
 schema_version: 1
