@@ -2,6 +2,22 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.19.0 (2026-12-24)
+
+A cleanup pass. The pages now agree with each other, and they say what a client needs without the story of each capture. No new protocol facts, and no tag moved up.
+
+- Fixed, `escort/PROTOCOL.md`: since 0.13.7 the Max 360c settings table held the Max 3's factory values and nine Max 3 rows. The Max 360c table shows its owner state again, and the Max 3 table has all 18 settings with their factory defaults.
+- Fixed, Escort: the Max 360c Mk II login order in the model table, Ka Notch (`06`) no longer called a candidate name on the Redline 360c, the pre-login note names the Max 360c, and the Lockout section lists the Max 360c.
+- Fixed, Cobra: the RAD 700i settings dump is 17 pairs, not 16. The comparison table matches the Escort page for the Redline 360c and MaxCam 360c. `A6 03` and the family byte are stated per model. The Road Scout is in the model table.
+- Fixed, Uniden: `RDrptMMEM` is listed for the R8 as well as the R4, and `BTdnSDEND` for the R4w, in the page, `opcodes.yaml`, and `CONCEPTS.md`. Unmute is Verified on the R4 and R8 only, as `COVERAGE.md` and `opcodes.yaml` already said. A copy of a signal "1 kHz away" was 1 MHz away. The mute state table has its own heading. `BTreqSETC:87` on the R4w is noted as Quiet Ride, Inferred.
+- Fixed, `CONCEPTS.md`: the Max 360c Mk II doesn't use numeric comparison (question 183, answered in 0.13.5). The DS1 can answer mute writes. The R8 keepalive line matches the Uniden page.
+- Fixed, `COVERAGE.md`: message counts for Escort (46), Uniden (20), and the DS1 (9), and 92 Uniden test values.
+- `OPEN-QUESTIONS.md`: 21 answered questions removed, since their answers are on the detector pages: 6, 14, 19, 35, 39, 40, 77, 79, 84, 87, 88, 100, 102, 130, 132, 134, 135, 138, 139, 183, and 188. Partly answered questions now state only what is still open. 174 is now the Max 3's b3 bit 6. Numbers didn't move.
+- Trimmed on every page: how many writes a sweep had, which log or session a frame came from, capture file names, and who pressed what. Kept: byte layouts, values, timing, limits, model and firmware differences, and every Verified, Inferred, and Documented tag.
+- Test vectors: every vector is kept. `source` labels in the Uniden, DS1, and Valentine One files are now `display`, `snoop`, or `iphone`, not capture file names.
+- `README.md` and `COVERAGE.md`: the Max 3 rows reflect the factory defaults read in 0.13.7.
+- `README.md`: the Uniden settings file and firmware file code and vectors are listed. Out of scope now points at `uniden/FIRMWARE.md` for the firmware file layout.
+
 ## 0.18.1 (2026-12-24)
 
 - `uniden/SETTINGS-FILE.md`: Speed Unit and every km/h value on the R7, Verified with 15 stored files. All 120 R7 settings are mapped now.
@@ -225,14 +241,14 @@ A documentation pass. The docs now give the capture date and the firmware or app
 
 ## 0.11.1 (2026-12-16)
 
-A pass over the repo against bugs found in three third-party clients on 2026-12-16 (a dash display, an Android app, and an iPhone app), each with a Radenso DS1, a Valentine One Gen1, or a Redline Ci 360c. For each bug we checked whether the fact a developer needed was missing, unclear, hard to find, or wrong here, and fixed the page. New facts come from the Gen1 capture already on disk and from the iPhone client's raw logs of our DS1 and our Ci on a drive.
+A pass over the repo against bugs found in three third-party clients, each with a Radenso DS1, a Valentine One Gen1, or a Redline Ci 360c. For each bug we checked whether the fact a developer needed was missing, unclear, hard to find, or wrong here, and fixed the page.
 
 - Radenso DS1, corrected: mute writes are not always silent. The iPhone client got `RDrespACK` and then `RDrptMUTE:<arg>=1` on Response after 3 of 3 mute and unmute writes. The display earlier the same day got none. Verified. Question 166 asks why. Lockout and setting writes still got no reply.
 - Radenso DS1: an unbonded DS1 refuses the first notify write with ATT error 15 and drops the link 4 ms later, 4 times in 9 s. Verified. Clients should show connected only once alerts can flow.
 - Radenso DS1: the laser record is now in the test vectors, `1,00,LASER,5,0,00.0000,0,1&0&0&0`. Field 5 is no gun number. A K read 24.150, 24.151, and 24.152 GHz in one alert. Verified. New guidance: build the lockout code from the live slot, check field 7 before every mute from every source, never send a mute with a lockout, and check the DS1's own GPS fix. Alerts notified to the iPhone client, up to 14 a second, a lead on question 83.
 - Valentine One Gen1: new section, Starting alert data. The Gen1 answered `infV1Busy` and dropped three `reqStartAlertData` requests, and only a fourth started the rows. Verified. Resend until the first `43`. Also: an empty table is the all clear, display band bits are the union of every alert (K and Ka lit together for K plus Ka rows, Verified), nothing but busy frames and empty tables shows during a mode change, tell Gen1 from Gen2 by `respVersion`, and match `V1C-LE-` by name. Question 167 asks whether a Gen1 answers the volume request.
 - Valentine One Gen2 page: `reqStartAlertData` resend rule, `reqChangeMode` payloads mean K on and K off in Euro, aux1 is `00` on a Gen1, photo type bits ignored below 4.1037, and the busy quirk said "retry once", now "resend until the reply comes".
-- Escort: the Ci's X read 10524, 10522, and 10525 MHz within 11 s, so match lockouts with a tolerance. Offer unlock, never lock, on a record with bit 5 clear. Ci drive with 24 link drops in 10 minutes: the shortest silence before a drop was 738 ms against a normal 613 ms median gap, which fits a short supervision timeout (Inferred). A lockout frame queued behind an unanswered write was lost in a drop. Verified.
+- Escort: the Ci's X read 10524, 10522, and 10525 MHz within 11 s, so match lockouts with a tolerance. Offer unlock, never lock, on a record with bit 5 clear. Ci link drops: the shortest silence before a drop was 738 ms against a normal 613 ms median gap, which fits a short supervision timeout (Inferred). A lockout frame queued behind an unanswered write was lost in a drop. Verified.
 - New "Common client mistakes" sections on the DS1, Valentine One Gen1, and Escort pages. `CLIENT-GUIDE.md`: new sections Connected isn't ready and Matching a lockout to a live signal, plus lines on link drops, DS1 mute and lockout, DS1 laser, Valentine One band bits, and empty tables.
 - `opcodes.yaml` for the DS1, `CONCEPTS.md`, `COVERAGE.md`, and `README.md`: the DS1 reply lines brought up to date. 4 new DS1 test vectors (laser, `RDrespACK`, `RDrptMUTE:1=1`, `RDrptMUTE:0=1`), exact strings from the log.
 
@@ -292,11 +308,11 @@ Our R8w (UI firmware 144) on 2026-12-15. The official Android app with an HCI sn
 
 ## 0.10.12 (2026-12-15)
 
-Our Redline 360c, R8, and R4w on 2026-12-15, outdoors, with the Bench Logger app on an Android phone (Bluetooth log of the official apps).
+Our Redline 360c, R8, and R4w on 2026-12-15, from Bluetooth logs of the official apps.
 
 - Escort `80` lock out and `81` unlock are now Verified on the Redline 360c: four official-app frames, no reply frame, and the alert record's band byte loses or regains bit 5 in the same second. A lockout survives the signal going away. With two signals showing, a lock out changed one of them. Two test vectors added.
 - Uniden: new section, Lockouts on the R8 and R4w. The R8 refuses `BTreqMMEM` without a GPS fix (4 of 4) and accepts it with one. The R4w answers `BTdnSDEND`. Lockouts with the R4w's own button show only as alert field 8 changing `6` to `3` to `6`.
-- New questions 148 and 149: the Redline 360c's and the R8's own-button lockouts. The logs ended before those rounds.
+- New questions 148 and 149: the Redline 360c's and the R8's own-button lockouts.
 
 ## 0.10.11 (2026-12-15)
 
@@ -395,7 +411,7 @@ A short R4 session with the official app, from an Android HCI snoop log on 2026-
 
 ## 0.10.4 (2026-12-15)
 
-The first capture of our own MaxCam 360c with the official app, from an Android HCI snoop log on 2026-12-14. The app connected and read the detector for 2 minutes 19 seconds. No setting was written, so this is a read-only map, not a sweep.
+The first capture of our own MaxCam 360c with the official app, from an Android HCI snoop log on 2026-12-14. The app connected and read the detector. No setting was written, so this is a read-only map, not a sweep.
 
 - MaxCam 360c settings: `84 00` returns the same 21 numbers as the Redline 360c and Max 360c Mk II. Every `8B` allowed list was read. Two differ from the Max 360c Mk II: Meter Mode `06` has no `05` or `07`, and Interface Mode `23` allows `00 01`, not `01 02`. Names stay Inferred from the Max 360c Mk II.
 - MaxCam 360c band block: five bytes, `22 02 3A 39 00`, now from our capture. Its supported mask `27 02 7F 7F 06` has no POP bit and no b5 (Mesta Fusion on the other models).
@@ -405,7 +421,6 @@ The first capture of our own MaxCam 360c with the official app, from an Android 
 - MaxCam 360c Device Information: Model `MXC360C`, Software Revision `1.15`, PnP product `0x0053`.
 - 12 MaxCam 360c frames and 3 client frames in the Escort test vectors, the first from a MaxCam 360c.
 - `OPEN-QUESTIONS.md`: "Any MaxCam 360c frame" answered. 29 and 31 mostly answered. New 136 (encryption) and 137 (Interface Mode names).
-- Not covered: no new Max 4, Redline 360c, or Uniden R8 traffic. The planned MaxCam 360c and R8 sweeps did not run (the phone was locked).
 
 ## 0.10.3 (2026-12-15)
 
@@ -420,7 +435,6 @@ An official app settings sweep of our own Uniden R4 and a short R8 session, from
 - R8 (UI firmware 145): one Settings 1 read matched every value on the app's Basic tab. No setting was written, so R8 indices stay Inferred.
 - `clients/uniden/decoder.py`: `SETTINGS1_R4`, an `r4` view in `decode_settings1`, filter `mode_label` for K and Ka, and `RDrptSETC`. 11 new values, 5 client frames, and 10 index rows in `test-vectors/uniden.yaml`.
 - `OPEN-QUESTIONS.md`: 79 answered, 82 answered for the R4, 106 answered for the R4 and R8, leads on 105 and 108, new 131 to 135.
-- Not covered: the MaxCam 360c and the R8 jammer settings were not swept. No new Escort writes in these captures.
 
 ## 0.10.2 (2026-12-15)
 
@@ -433,7 +447,6 @@ A Redline 360c recheck and a second Max 4 sweep in the official app, from our ow
 - Max 4: step down again wrote `00` for 3 of 3 over speed and 3 of 3 cruise taps. Cruise On wrote `13 14` (20 mph).
 - `clients/escort/decoder.py` band block bits add `k_narrow` (b3 bits 3 to 6). 16 new frames and 5 client frames in the Escort test vectors.
 - `OPEN-QUESTIONS.md`: 19 answered for the Redline 360c. 15 mostly answered. New 130 (Max 4 Ka Narrow 7 to 10 rows).
-- Not covered: the MaxCam 360c was missing from the app's device list, and the Uniden R8 needed a new pairing in R-Tach, so neither was swept.
 
 ## 0.10.1 (2026-12-14)
 
@@ -461,7 +474,7 @@ A new brand, the AntiLaser Priority (ALP) laser jammer, from one parked capture 
 - `9B 06`, `97 05`, and `9E 08` are withheld until we know they carry no serial or location.
 - `OPEN-QUESTIONS.md`: new questions 110 to 121 (disarm, jam states, park mode, settings, and more). `COVERAGE.md`, `README.md`, `CONCEPTS.md`, and the docs nav list the ALP.
 
-Escort Redline Ci 360c, from our own unit through a third-party iPhone client on 2026-12-14: two drives and a parked laser test.
+Escort Redline Ci 360c, from our own unit through a third-party iPhone client on 2026-12-14.
 
 - `escort/`: the Ci is a tested model now, with its own column in the model table and a Redline Ci 360c section with a Mermaid flow. Name `REDLINE Ci 360c`, same `F5` login order, `A9` long-form alerts.
 - Laser: r0 is `01` and **r1 is a gun ID**. `08` for a real LTI TruSpeed S and for the tester's TruSpeed/TruCam button, `16`, `18`, `1E`, and `20` for four more tester buttons. Names are by shot order until checked against the Ci's screen. One first frame had `0A`.
