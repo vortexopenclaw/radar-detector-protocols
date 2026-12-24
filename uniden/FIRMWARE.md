@@ -83,7 +83,7 @@ The result is ARM Cortex-M Thumb code that starts at address 0, with the usual t
 
 | You want to change | Where it lives | Notes |
 |---|---|---|
-| A setting the menu has | Settings file | No firmware needed. [R3 map](SETTINGS-FILE.md#settings-map-r3) |
+| A setting the menu has | Settings file | No firmware needed. [R3 map](SETTINGS-FILE.md#settings-map-r3), [R7 map](SETTINGS-FILE.md#settings-map-r7) |
 | Cameras | `GDB` | Plain records, below. Editing one can't affect the radar code |
 | Menu and screen text | `MAI` | Plain text that ends in a zero byte. New text has to fit in the same space |
 | Logo, icons, fonts | `MAI` | Plain bitmaps. Offsets for the R7 are in the toolkit, Inferred |

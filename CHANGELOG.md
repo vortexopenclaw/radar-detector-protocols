@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.18.0 (2026-12-24)
+
+- `uniden/SETTINGS-FILE.md`: the R7 settings map, 119 of 120 settings, Verified with UI firmware 153. 14 built files were stored and read back byte for byte. Its K blocks sit where the R8's do, with different level numbers.
+
 ## 0.17.0 (2026-12-24)
 
 - New `uniden/FIRMWARE.md`: how the R3 and R7 firmware files are laid out, how to decode them, and where settings, text, cameras, and radar ranges live. Newer R3 hardware isn't readable.
