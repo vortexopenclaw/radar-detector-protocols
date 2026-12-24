@@ -219,6 +219,8 @@ Every M2 message on the page has a captured example. The `13` format request, dr
 191. **Laser jammer settings in the files of other models.** Mapped on the R4w. The R4 looks the same. The software keeps the detector's own values on the R8 and R8w too. Which bits hold which setting on the R8 and R8w? **How to answer:** connect jammers, change one setting in the detector's menu at a time, and compare saved files.
 188. **Gatso RT3/4 and Scan Icon on the R8.** Answered: the bits mean the same as on the R8w. With both bits set, the detector's own menu shows Off for both, while the official software shows On. The software's labels are reversed for these two on the R8 with UI firmware 145.
 189. **Does the software check the model code in a settings file?** Not tested. **How to answer:** open a file from one model with another model connected and see whether the software refuses it. Don't store it.
+192. **Does the R3 or R7 check a firmware block before running it?** No whole-file checksum was found, but the detector could check each block another way. **How to answer:** the detector's update replies while it takes a file with one changed camera record.
+193. **What are the category values in the camera records?** They are 1 or 2 in stock files. **How to answer:** compare the alerts for two known cameras with different values.
 
 ### Uniden messages with no captured example yet
 

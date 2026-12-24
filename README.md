@@ -40,7 +40,7 @@ This is a first version with known gaps. Everything I know so far is in the dete
 | TMG | [`tmg/`](tmg/PROTOCOL.md) | A laser jammer. Early and partial. Classic Bluetooth serial, not LE. Pairing, the firmware banner, the heartbeat, and the app's frames are confirmed. The unit ignored every command on our bench, so what the commands do is open. |
 | Escort M2 dash cam | [`escort/M2.md`](escort/M2.md) | Not a detector. Its own `AA 55` frames over BLE. Framing, 19 settings, the Wi-Fi access point switch, driver ID, and SD card commands confirmed. |
 
-Not Bluetooth, but useful with it: [`uniden/SETTINGS-FILE.md`](uniden/SETTINGS-FILE.md) covers the `.bin` settings files that Uniden's computer software saves for its R series detectors. The R8w, R8, R4w, R4, and R3 are mapped so far, so you can read one or build a changed copy.
+Not Bluetooth, but useful with it: [`uniden/SETTINGS-FILE.md`](uniden/SETTINGS-FILE.md) covers the `.bin` settings files that Uniden's computer software saves for its R series detectors. The R8w, R8, R4w, R4, and R3 are mapped so far, so you can read one or build a changed copy. [`uniden/FIRMWARE.md`](uniden/FIRMWARE.md) covers the firmware files for the original R3 and the R7: how to decode them, and where the features, cameras, and radar ranges live.
 
 The Escort M2 dash cam advertises the Cobra service id but isn't a detector and doesn't use the `F5` protocol. Detector clients should skip it. Its own control channel is on [`escort/M2.md`](escort/M2.md).
 
@@ -54,6 +54,7 @@ CLIENT-GUIDE.md            client behavior: connecting, mute, lockout, alerts, s
 <brand>/PROTOCOL.md        the detector page, for people
 valentine-one/GEN1.md      the Valentine One Gen1 through a V1connection LE
 uniden/SETTINGS-FILE.md    Uniden R series settings files (.bin), with the R8w map in settings-file.yaml
+uniden/FIRMWARE.md         Uniden R3 and R7 firmware files, read with clients/uniden/firmware_file.py
 <brand>/opcodes.yaml       the same facts, for code
 clients/<brand>/           reference client.py and decoder.py for each brand
 clients/escort/m2.py       decoder for the Escort M2 dash cam

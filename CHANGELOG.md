@@ -2,6 +2,11 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.17.0 (2026-12-24)
+
+- New `uniden/FIRMWARE.md`: how the R3 and R7 firmware files are laid out, how to decode them, and where settings, text, cameras, and radar ranges live. Newer R3 hardware isn't readable.
+- New `clients/uniden/firmware_file.py`: lists and decodes the blocks, and reads the camera database.
+
 ## 0.16.1 (2026-12-24)
 
 - `uniden/PROTOCOL.md`: first Ka lockout and unlock seen in the alert records, on an R9w (`2` to `3` to `2`), with the captured strings.
