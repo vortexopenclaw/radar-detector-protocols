@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.19.2 (2026-12-24)
+
+- `uniden/SETTINGS-FILE.md`: every Limit Speed value in km/h on the R8. All the R8's km/h values are now Verified with 15 stored files.
+
 ## 0.19.1 (2026-12-24)
 
 - `README.md` and `CONTRIBUTING.md`: the Uniden settings files and firmware files are now part of the stated scope, and the evidence policy says what we do and don't publish from firmware files. No protocol changes.
