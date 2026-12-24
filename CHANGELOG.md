@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.19.4 (2026-12-24)
+
+- `uniden/SETTINGS-FILE.md`: Speed Unit and every km/h value on the R4w, Verified with 15 stored files. The R4 shares the layout, so its values are Inferred. All 116 R4w settings are mapped now.
+
 ## 0.19.3 (2026-12-24)
 
 - `uniden/SETTINGS-FILE.md` and `uniden/settings-file.yaml`: Speed Unit and every km/h value on the R8w, Verified with stored files. They match the R8. All 135 R8w settings are mapped now.
