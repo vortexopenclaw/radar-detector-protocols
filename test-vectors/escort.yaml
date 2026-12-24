@@ -1,10 +1,8 @@
 # Escort Redline 360c, Redline Ci 360c, Max 360c, Max 360c Mk II, Max 360 Mk II, Max 4, and Max 3 test vectors, plus the Cobra DualPro 360, which uses the same long form.
 # Every frame below was captured from a real detector. None are made up.
-# source: where the bytes came from. Times are UTC unless marked.
+# source: where the bytes came from.
 #   snoop = Android HCI log of the official app talking to the detector
-#   ci-devtrace = a third-party iPhone client's diagnostic log of our own Redline Ci 360c.
-#   The same label also covers three more logs from that client.
-#   Its times are local (UTC-8) as written in the log.
+#   ci-devtrace = a third-party iPhone client's diagnostic log of a Redline Ci 360c.
 # Login challenge and answer bytes (A1, A2, A3, A4 with 10 data bytes) are left out on purpose.
 # Non-F5 notifications from the Max 4 are left out too. Their meaning is open.
 # MaxCam 360c frames: from the official app connecting and reading (no setting writes).
@@ -290,7 +288,7 @@ frames:
     source: ci-devtrace
     hex: "F5 06 A9 01 08 38 3F 00"
     expect: {type: alerts, form: long, alerts: [{band: Laser, laser_r0: 1, laser_r1: 8, arrow: 1, front: 31, rear: 0, bit5: true}]}
-  - name: laser, first frame of the morning real LTI TruSpeed S, r1 0A
+  - name: laser, first frame of one real LTI TruSpeed S shot, r1 0A
     model: Redline Ci 360c
     source: ci-devtrace
     hex: "F5 06 A9 01 0A 38 3F 00"
@@ -1065,7 +1063,7 @@ streams:
     source: ci-devtrace
     notifications: ["F5 02 99 0B F5 08 99 0B A9 01 08 38 3F 00"]
     expect_cmds: ["99", "99"]
-  - name: one query answered twice, morning drive
+  - name: one query answered twice
     model: Redline Ci 360c
     source: ci-devtrace and
     notifications: ["F5 06 8B 01 00 01 05 06", "F5 06 8B 01 00 01 05 06"]
