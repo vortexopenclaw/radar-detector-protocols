@@ -10,7 +10,7 @@ Each fact is tagged **Verified** (seen working on a real detector), **Inferred**
 
 | Model | Model code | File size | Firmware seen | Settings map |
 |---|---|---|---|---|
-| R8w | `70` | 278 | 142, 144 | [Verified on 144](#settings-map-r8w-and-r8), 134 of 135 settings |
+| R8w | `70` | 278 | 142, 144 | [Verified on 144](#settings-map-r8w-and-r8), all 135 settings |
 | R8 | `48` | 278 | 144, 145 | [Verified on 145](#settings-map-r8w-and-r8), same map as the R8w with [these differences](#r8-differences-verified-r8-ui-firmware-145) |
 | R4w | `60` | 102, or 86 on firmware 122 | 122, 127, 129 | [Verified on 129](#settings-map-r4w-and-r4), 115 of 116 settings, its own layout |
 | R4 | `38` | 102 | 142, 143 | [Verified on 143](#settings-map-r4w-and-r4), the same map as the R4w |
@@ -140,7 +140,7 @@ Example, K Block1 at `0x44` on the R8w:
 
 ## Settings map: R8w and R8
 
-134 settings are mapped, counting the block fields above. Names are the ones the official software shows. A value is the byte with its mask applied, not shifted. No two settings share a bit. Verified on the R8w with UI firmware 144. The R8 uses the same map except for the [differences below](#r8-differences-verified-r8-ui-firmware-145).
+135 settings are mapped, counting the block fields above. Names are the ones the official software shows. A value is the byte with its mask applied, not shifted. No two settings share a bit. Verified on the R8w with UI firmware 144. The R8 uses the same map except for the [differences below](#r8-differences-verified-r8-ui-firmware-145).
 
 ### User Preference
 
@@ -150,6 +150,7 @@ Example, K Block1 at `0x44` on the R8w:
 | Detection Mode | `0x2A` | `0x03` | City `00`, Highway `01`, Advanced `02`, Auto City `03` |
 | BT/WIFI | `0x25` | `0x80` | Off `00`, On `80` |
 | Auto Mute Memory On/Off | `0x22` | `0x20` | Off `00`, On `20` |
+| Speed Unit | `0x12` | `0x80` | mph `80`, km/h `00` |
 | Backlight Enable | `0x15` | `0x04` | Off `00`, On `04` |
 | GMT | `0x10` | `0x0F` | -12 `00`, -11 `01`, -10 `02`, -9 `03`, -8 `04`, -7 `05`, -6 `06`, -5 `07`, -4 `08`, -3 `09`, -2 `0A`, -1 `0B`. More values exist |
 | DST | `0x12` | `0x20` | Off `20`, On `00` |
@@ -261,7 +262,7 @@ Example, K Block1 at `0x44` on the R8w:
 | Auto Dim Set Dim Brightness | `0x1F` | `0x07` | Bright `04`, Dim `03`, Dimmer `02`, Dark `01`, Off `00` |
 | Main Dim | `0x14` | `0x70` | Auto `50`, Bright `40`, Dim `30`, Dimmer `20`, Dark `10`, Off `00` |
 
-Not mapped yet: Speed Unit. See [Speed Unit and km/h values](#speed-unit-and-kmh-values-verified-on-the-r8-inferred-on-the-r8w).
+For the speed settings in km/h, see [Speed Unit and km/h values](#speed-unit-and-kmh-values-verified-r8w-and-r8).
 
 ### R8 differences (Verified, R8, UI firmware 145)
 
@@ -279,9 +280,9 @@ The R8 file has the same length and the same 135 settings in the same order. In 
 
 - The factory default for Auto Mute Alert Level is 8, read from the detector's own menu. The software only offers Off and 1 to 5 on the R8, so after a factory reset it shows a blank and refuses to save a file until a level is picked. Levels 6 to 8 aren't mapped.
 
-### Speed Unit and km/h values (Verified on the R8. Inferred on the R8w)
+### Speed Unit and km/h values (Verified, R8w and R8)
 
-Speed Unit is byte `0x12`, mask `0x80`: mph `80`, km/h `00`. The speed settings keep their bytes and masks. In km/h they hold the speed divided by 10. On the R8 (UI firmware 145), 15 files covering every value below were stored to the detector and read back byte for byte.
+Speed Unit is byte `0x12`, mask `0x80`: mph `80`, km/h `00`. The speed settings keep their bytes and masks. In km/h the speeds are stored divided by 10. Every value below was stored to an R8w (UI firmware 144) and an R8 (UI firmware 145) and read back byte for byte. Both use the same values.
 
 | Setting | Byte | Mask | km/h values |
 |---|---|---|---|
