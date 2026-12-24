@@ -16,6 +16,7 @@ Reference code: [`../clients/cobra/`](../clients/cobra/client.py). Test vectors:
 | RAD 490i | Documented on this page. Lockout not tested |
 | RAD 480i | Documented on this page, see RAD 480i below |
 | DualPro 360 | Documented on this page, see DualPro 360 below |
+| Road Scout | Only its `82` alert frames with several signals are captured, see `82` Alert list |
 
 Other Cobra models will go here as captures come in.
 
@@ -24,17 +25,17 @@ Other Cobra models will go here as captures come in.
 | | Redline 360c | MaxCam 360c | Cobra RAD 700i | Cobra RAD 490i | Cobra RAD 480i | Cobra DualPro 360 |
 |---|---|---|---|---|---|---|
 | Alert frame | `A9`, 5-byte records | `82`, 4-byte records | `82`, 4-byte records | `82`, 4-byte records | `82`, 4-byte records | `A9`, 5-byte records |
-| Direction in alerts | location in record open | none in `82` | none (no arrows) | none | none | r3 bits 5 and 6. Laser has none |
+| Direction in alerts | r3 and r4, Inferred | none in `82` | none (no arrows) | none | none | r3 bits 5 and 6. Laser has none |
 | Mute `9E 01` | works | works | works | echoed, status `07` | not tested | works |
 | Unmute `9E 00` | **no unmute** (echoed, ignored) | not confirmed | works | echoed, effect open | not tested | **no unmute** (echoed, ignored) |
 | Lockout `80` / unlock `81` | works, no reply frame, bit 5 shows it | Inferred | works, needs GPS fix | no GPS, open | no GPS, open | not tested |
 | GPS `97` reply | `81 01` | `81 01` | `81 01` | `81 00` | `81 00` | `81 01` |
-| Settings map | full map | Redline 360c map assumed | full map below | map below | map below | map below, Escort numbers |
+| Settings map | full map | Redline 360c numbers, allowed lists read, not swept | full map below | map below | map below | map below, Escort numbers |
 | Display color setting | yes | yes | yes | no | no | yes |
 | Laser frequency field | `00 00` | `00 00` | gun pulse rate | fixed `00 01`, not a pulse rate (Inferred) | fixed `00 01`, not a pulse rate | `00 00`, no gun ID |
 | Family byte in `95` | `00` | `00` | `03` | `00` | `00` | `02` |
 | Band block | 6 bytes | 5 bytes seen | 5 bytes, one MultaRadar setting | 5 bytes | 5 bytes | 5 bytes |
-| Pairing | LE Secure Connections | open | bonded, encrypted | not needed by the official app | required, LE Legacy, Just Works | required, LE Legacy, Just Works |
+| Pairing | LE Secure Connections | LE Secure Connections. The official app also worked unencrypted | bonded, encrypted | not needed by the official app | required, LE Legacy, Just Works | required, LE Legacy, Just Works |
 | Advertised service | Escort `b5e22de9` | Escort | Cobra `2a668fa4` | Cobra | Cobra | Cobra |
 
 ## Main flow
@@ -516,7 +517,7 @@ Detector to phone, right after `A3 00`. Meaning open.
 | 0 | 1 | start | `F5` |
 | 1 | 1 | len | `02` for `A6`, `01` for `A7` |
 | 2 | 1 | cmd | `A6` or `A7` |
-| 3 | 1 | value | `A6` only. `03` on both Cobra models. Escort models send `01` |
+| 3 | 1 | value | `A6` only. `03` on the RAD models. The DualPro 360 and the Escort models send `01` |
 
 ```text
 F5 02 A6 03
@@ -556,9 +557,9 @@ Detector to phone, after `91`.
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
 | 0 | 1 | start | `F5` |
-| 1 | 1 | len | `0B` |
+| 1 | 1 | len | name length + 3. `0B` on the RAD models |
 | 2 | 1 | cmd | `95` |
-| 3 | 1 | family | RAD 700i `03`, RAD 490i `00` |
+| 3 | 1 | family | RAD 700i `03`, RAD 490i and RAD 480i `00`, DualPro 360 `02` |
 | 4 | len minus 2 | name | ASCII, ending in `00` |
 
 ```text
@@ -659,7 +660,7 @@ F5 1B 8A  01 08  02 03  07 01  0A 01  0E 00  13 19  14 00  15 00  24 01  25 00  
           01 08  Sensitivity Medium
 ```
 
-- RAD 700i full dump, 16 pairs: `F5 23 8A 01 0A 02 03 07 00 0A 00 0E 00 10 01 13 00 14 00 15 00 16 07 24 01 25 00 26 00 28 00 29 00 2B 00 2C 00`.
+- RAD 700i full dump, 17 pairs: `F5 23 8A 01 0A 02 03 07 00 0A 00 0E 00 10 01 13 00 14 00 15 00 16 07 24 01 25 00 26 00 28 00 29 00 2B 00 2C 00`.
 - Each button press sends `F5 02 80 01`, then a settings dump: `8A`, `8C`, and `97`. Verified.
 - A RAD 700i button press with no alert sent `F5 02 80 01`, then `F5 03 8A F7 F4`. `F7 F4` is open.
 
@@ -938,7 +939,7 @@ Which request each answers is open question 9. Not to be confused with your own 
 - `F5 02 9E 01` mutes during a live alert. The detector echoes the frame.
 - **`F5 02 9E 00` unmutes**, on radar and laser. Echoed in about 100 ms, status back to `03`.
 - A second `9E 01` does not unmute.
-- **The mute button.** Each press sends `F5 02 80 01`, then a settings dump (`8A`, `8C`, `97`). Verified. In the captures where it toggled (the `80 01` capture was during Ka), one press muted and the next unmuted. Verified. **During K it doesn't toggle:** press 1 mutes, press 2 opens the lockout prompt, press 3 locks out. Verified. See Lockout and unlock with GPS. So don't flip a mute state on each `80 01`. Log it as an event and read the state from `99` bit 2.
+- **The mute button.** Each press sends `F5 02 80 01`, then a settings dump (`8A`, `8C`, `97`). Verified. During Ka, one press muted and the next unmuted. Verified. **During K it doesn't toggle:** press 1 mutes, press 2 opens the lockout prompt, press 3 locks out. Verified. See Lockout and unlock with GPS. So don't flip a mute state on each `80 01`. Log it as an event and read the state from `99` bit 2.
 - The detector's own buttons override the client. Wait for the status before showing a change. An echo alone only shows your frame arrived.
 
 ## Lockout and unlock with GPS (RAD 700i)
@@ -980,11 +981,10 @@ Read, info, and write work as on the Escort page: `F5 02 84 00`, `F5 02 82 <n>`,
 | `2B` | K Low Band Enable | `00` Off, `01` On |
 | `2C` | Caution Area | `00` Off, `01` On |
 
-- Every number the official app reads at link-up now has a name.
 - The sensitivity button cycles Extreme, High, Medium, Low, Auto. Verified.
 - With Quiet Drive on, laser goes quiet by itself after a few seconds, with no mute frame and no status change. Verified.
 - Volume is a physical dial. No volume control over BLE. Verified.
-- **Over Speed Alert step down.** Stepping the speed down in the official app writes `14 00`, which turns the alert off, not the lower mph value. All 29 step-down taps from 160 to 20 wrote `00`, and the detector echoed `00` each time. Every step up wrote the right value. Verified. Same as Cruise alert on the RAD 490i and the Escort models. Write the mph value you want directly.
+- **Over Speed Alert step down.** Stepping the speed down in the official app writes `14 00`, which turns the alert off, not the lower mph value. Every step-down tap from 160 to 20 wrote `00`, and the detector echoed `00` each time. Every step up wrote the right value. Verified. Same as Cruise alert on the RAD 490i and the Escort models. Write the mph value you want directly.
 - **Taps that send nothing.** Three K Low Band Enable taps, made while the app's settings list showed a spinner, sent no write at all. The link stayed up and polling went on. A later tap wrote `2B 00`. Verified. Don't assume the official app's screen matches the detector. Read `8A` when it matters.
 
 ### RAD 490i (Verified unless marked)
@@ -1039,9 +1039,9 @@ Read with `F5 01 86`. Written whole with `85`, echoed back in `8C`. Always write
 | b4 | 1, 2 | `06` | MultaRadar | not tested | Verified |
 
 - At login the RAD 490i sends `F5 06 8F 27 00 00 00 00`. That is the supported band mask: X, K, Ka Super Wide, and laser, matching the four switches in the app. Inferred.
-- The 700i's earlier `Ka` label for b0 bit 1 was wrong. K-Band off on the RAD 700i writes `24`. Verified.
-- RAD 700i default `26 00 00 00 06`. RAD 490i default `26 00 00 00 00`. Verified. Our RAD 700i read `26 00 00 00 00` after MultaRadar was turned off in its menu.
-- **Correction:** b0 bit 1 is K band, not Ka. The official app labels it K band on the RAD 490i and on the Escort Max 4. Verified.
+- K-Band off on the RAD 700i writes `24`. Verified.
+- RAD 700i default `26 00 00 00 06`. RAD 490i default `26 00 00 00 00`. Verified. The RAD 700i reads `26 00 00 00 00` after MultaRadar is turned off in its menu.
+- b0 bit 1 is K band, not Ka. The official app labels it K band on the RAD 490i and on the Escort Max 4. Verified.
 - Both models accept the X band bit (`27`) and echo it. Verified.
 - The official app writes the band block with `F5 06 85` and gets `F5 06 8C` with the block as stored. It matched the write except for RAD 700i b4, below. Verified.
 
