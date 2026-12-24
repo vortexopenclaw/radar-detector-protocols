@@ -47,10 +47,9 @@ sequenceDiagram
 
 - The module advertised as `V1C-LE-` followed by four hex digits, the last two bytes of its address. Treat them like an address and don't publish yours.
 - **Match the name prefix `V1C-LE-` as well as `V1G2`.** A client that only looks for `V1G2`, or only the service UUID, may miss it. Whether the module advertises the ESP service UUID isn't in our capture, question 165. A third-party display found it by the name. Verified.
-- **The name doesn't say which V1 is behind it.** The same module ran a Gen2 (`V4.1039`) and the Gen1 (`V3.8945`) the same morning. Send `reqVersion` and label the detector from the reply: `V3` Gen1, `V4` Gen2. Until the reply comes, call it just "V1". Verified for these two units. That every Gen1 starts `V3` is Inferred.
+- **The name doesn't say which V1 is behind it.** The same module ran a Gen2 (`V4.1039`) and the Gen1 (`V3.8945`). Send `reqVersion` and label the detector from the reply: `V3` Gen1, `V4` Gen2. Until the reply comes, call it just "V1". Verified for these two units. That every Gen1 starts `V3` is Inferred.
 - **Pick the detector, not the first module seen.** If a client supports both a `V1G2` and a `V1C-LE-`, connect the one the user chose. A setting that turns the module on or off with no hint leaves a Gen1 owner with nothing connected. Inferred.
-- The same module worked on a V1 Gen2 earlier the same morning.
-- At first the module never advertised while plugged into the Gen1, with no scan hits for 10 minutes. After it was moved to a Gen2 and back, it advertised and worked on the Gen1. The cause is question 156.
+- The module can fail to advertise while plugged into a Gen1. Ours gave no scan hits for 10 minutes, then advertised and worked after it was moved to a Gen2 and back. The cause is question 156.
 
 ## Starting alert data (Verified)
 
@@ -251,7 +250,7 @@ AA DA E6 13 07 BE BF F5 FF FF FF F3 AB      write: byte 0 bit 3 set
 AA D6 EA 12 07 BE BF F5 FF FF FF F2 AB      read back, matches
 ```
 
-- The tester changed the laser setting in the app for that write, and byte 0 bit 3 was the only change. Which value means on is Inferred.
+- That write was the app's laser setting, and byte 0 bit 3 was the only change. Which value means on is Inferred.
 - **Byte 2 bit 1 selects the region**: clear (`F5`) is Euro, set (`F7`) is USA. Verified both ways: `F5` to `F7` switched the idle aux0 from `3C` to `0C`, and `F7` to `F5` brought the Euro letters back.
 - Custom sweeps (`C`, `c`) showed only after V1connection wrote its sweep definitions. A profile write without them left the V1 on `U`. Verified.
 - The Gen1 bit layout is in Valentine's spec. Inferred. We only checked the bits above.
@@ -268,7 +267,7 @@ AA D6 EA 12 07 BF FF F7 FF FF FF 35 AB         respUserBytes, 0.566 s later
 ```
 
 - **Risky.** It resets every user setting before the new bytes go in. A client that wants to change one setting should read the six bytes, change the bits, and write them back, with no factory reset. Inferred.
-- The bytes went from `BE BF F5` to `BF FF F7`. The tester turned off K rear mute and Euro. That byte 1 bit 6 is K rear mute is Inferred from that narration. Byte 0 bit 0 also changed.
+- The bytes went from `BE BF F5` to `BF FF F7` when K rear mute and Euro were turned off in the app. That byte 1 bit 6 is K rear mute is Inferred. Byte 0 bit 0 also changed.
 
 ### `32` and `33` main display off and on
 
@@ -291,7 +290,7 @@ The V1 echoed both, 4 s apart, and aux0 bit 3 was clear in between. Verified. Wh
 
 ## Common client mistakes
 
-Each of these was found in a real third-party client. The fix is on this page.
+Each of these has been seen in a third-party client. The fix is on this page.
 
 - **Sending `reqStartAlertData` once.** The Gen1 drops it while busy, and no radar alert ever shows. Resend until the first `43`. See Starting alert data.
 - **Building alerts only from `43` rows.** No laser row ever comes. Take laser from display data.

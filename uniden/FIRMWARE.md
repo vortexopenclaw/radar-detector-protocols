@@ -71,7 +71,7 @@ def decode(data, shift): return bytes((b - shift) & 255 for b in swap(data))
 def encode(data, shift): return swap(bytes((b + shift) & 255 for b in data))
 ```
 
-[`clients/uniden/firmware_file.py`](https://github.com/vortexopenclaw/radar-detector-protocols/blob/main/clients/uniden/firmware_file.py) lists the blocks in a file, writes out the decoded ones, and reads the camera database:
+[`clients/uniden/firmware_file.py`](../clients/uniden/firmware_file.py) lists the blocks in a file, writes out the decoded ones, and reads the camera database:
 
 ```sh
 python clients/uniden/firmware_file.py R3_firmware.bin decoded/
