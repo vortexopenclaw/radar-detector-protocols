@@ -12,7 +12,7 @@ Each fact is tagged **Verified** (seen working on a real detector), **Inferred**
 |---|---|---|---|---|
 | R8w | `70` | 278 | 142, 144 | [Verified on 144](#settings-map-r8w-and-r8), all 135 settings |
 | R8 | `48` | 278 | 144, 145 | [Verified on 145](#settings-map-r8w-and-r8), same map as the R8w with [these differences](#r8-differences-verified-r8-ui-firmware-145) |
-| R4w | `60` | 102, or 86 on firmware 122 | 122, 127, 129 | [Verified on 129](#settings-map-r4w-and-r4), 115 of 116 settings, its own layout |
+| R4w | `60` | 102, or 86 on firmware 122 | 122, 127, 129 | [Verified on 129](#settings-map-r4w-and-r4), all 116 settings, its own layout |
 | R4 | `38` | 102 | 142, 143 | [Verified on 143](#settings-map-r4w-and-r4), the same map as the R4w |
 | R7 | `1C` | 278 | 153 | [Verified on 153](#settings-map-r7), all 120 settings, its own layout |
 | R3 | `0C` | 49 | 166 | [Verified on 166](#settings-map-r3), 68 of 69 settings, its own layout |
@@ -296,7 +296,7 @@ Speed Unit is byte `0x12`, mask `0x80`: mph `80`, km/h `00`. The speed settings 
 
 The R4w and R4 share a layout of their own, so the map above doesn't work on them. The software shows 116 settings, 19 fewer than on the R8w and R8. There are no rear attenuation, arrow color, block direction, or Rear K Band Mute settings.
 
-115 of them are mapped, counting the [block fields](#k-and-ka-blocks). Only Speed Unit is left. Verified on an R4w with UI firmware 129: 14 files that cycled the settings through their values were stored to the detector, and each one read back byte for byte. The same 14 files, built from the R4's own defaults, gave the same result on an R4 with UI firmware 143. The two have the same factory defaults. No two settings share a bit. A value is the byte with its mask applied, not shifted.
+All 116 are mapped, counting the [block fields](#k-and-ka-blocks). Verified on an R4w with UI firmware 129: 14 files that cycled the settings through their values were stored to the detector, and each one read back byte for byte. The same 14 files, built from the R4's own defaults, gave the same result on an R4 with UI firmware 143. The two have the same factory defaults. No two settings share a bit. A value is the byte with its mask applied, not shifted.
 
 ### R4w and R4: User Preference
 
@@ -407,6 +407,18 @@ The R4w and R4 share a layout of their own, so the map above doesn't work on the
 | Auto Dim Set Dim Time | `0x18` | `0xF0` | 6:00pm | 5:00pm `00`, 5:15pm `10`, 5:30pm `20`, 5:45pm `30`, 6:00pm `40`, 6:15pm `50`, 6:30pm `60`, 6:45pm `70`, 7:00pm `80`, 7:15pm `90`, 7:30pm `A0`, 7:45pm `B0`, 8:00pm `C0` |
 | Auto Dim Set Dim Brightness | `0x1B` | `0x07` | Dim | Bright `04`, Dim `03`, Dimmer `02`, Dark `01`, Off `00` |
 | Main Dim | `0x0C` | `0x70` | Auto | Auto `50`, Bright `40`, Dim `30`, Dimmer `20`, Dark `10`, Off `00` |
+
+### R4w and R4: Speed Unit and km/h values (Verified on the R4w. Inferred on the R4)
+
+Speed Unit is byte `0x12`, mask `0x80`: mph `80`, km/h `00`. The speed settings use the same bytes and masks in both units. In km/h the speeds are stored divided by 10. Every value below was stored to an R4w (UI firmware 129) and read back byte for byte.
+
+| Setting | Byte | Mask | km/h values |
+|---|---|---|---|
+| Auto City Speed | `0x1D` | `0x0F` | 10 to 100 km/h, `01` to `0A` |
+| Speed Camera Alert Range | `0x1D` | `0x70` | Auto `00`, 300 m `10`, 600 m `20`, 760 m `30`, 900 m `40` |
+| Red Light Camera Quiet Ride | `0x13` | `0x1F` | Off `00`, 80 to 140 km/h, `08` to `0E` |
+| Quiet Ride | `0x12` | `0x1F` | Off `00`, 10 to 140 km/h, `01` to `0E` |
+| Limit Speed | `0x11` | `0x1F` | Off `00`, 80 to 160 km/h, `08` to `10` |
 
 ### Laser jammer settings (Verified, R4w, UI firmware 129)
 
