@@ -20,7 +20,7 @@ This is a first version with known gaps. Everything I know so far is in the dete
 
 | Detector | Folder | Where it stands |
 |---|---|---|
-| Uniden R4, R4w, R8, R8w, R9w | [`uniden/`](uniden/PROTOCOL.md) | Most complete. Text protocol. Alerts (including MRCD on the R8w), telemetry, mute, unmute, laser jammer modes, and lockout work. Settings mapped from official app sweeps of the R8w and R4. |
+| Uniden R4, R4w, R8, R8w, R9w | [`uniden/`](uniden/PROTOCOL.md) | Most complete. Text protocol. Alerts (including MRCD on the R8w), telemetry, mute, unmute, laser jammer modes, and lockout work. Settings mapped from official app writes on the R8w, R4, and R8. |
 | Valentine One Gen2 | [`valentine-one/`](valentine-one/PROTOCOL.md) | Valentine publishes the ESP protocol. We cover how it fits together and what we confirmed, and link to the official spec. |
 | Valentine One Gen1 | [`valentine-one/GEN1.md`](valentine-one/GEN1.md) | Through a V1connection LE module, firmware V3.8945. Same ESP packets. Laser shows only in display data, never in the alert table. Mode letters, region bits, and mute confirmed. |
 | Escort Redline 360c | [`escort/`](escort/PROTOCOL.md) | Binary `F5` frames behind a login, plus a pre-login step whose details are withheld. Alerts, mute, the physical mute button, and the full settings, band, marker, and K filter maps are confirmed, with band labels from the official app. No unmute. Lockout and unlock (`80`, `81`) confirmed. Direction is Inferred. Laser `r0` is open. |
@@ -54,12 +54,14 @@ CLIENT-GUIDE.md            client behavior: connecting, mute, lockout, alerts, s
 <brand>/PROTOCOL.md        the detector page, for people
 valentine-one/GEN1.md      the Valentine One Gen1 through a V1connection LE
 uniden/SETTINGS-FILE.md    Uniden R series settings files (.bin), with the R8w map in settings-file.yaml
+clients/uniden/settings_file.py  reads an R8w settings file and builds a changed copy
 uniden/FIRMWARE.md         Uniden R3 and R7 firmware files, read with clients/uniden/firmware_file.py
 <brand>/opcodes.yaml       the same facts, for code
 clients/<brand>/           reference client.py and decoder.py for each brand
 clients/escort/m2.py       decoder for the Escort M2 dash cam
 test-vectors/<brand>.yaml  real captured frames and their expected decodes
 test-vectors/escort-m2.yaml  the same for the M2
+test-vectors/uniden-settings-file.yaml  an R8w settings file and its expected values
 tests/                     pytest runner for the test vectors
 mkdocs.yml                 docs site over these files
 COVERAGE.md                feature status per model
@@ -102,7 +104,7 @@ Each client connects, does any login its detector needs, subscribes, and prints 
 |---|---|---|---|
 | Escort | [`clients/escort/client.py`](clients/escort/client.py) | [`decoder.py`](clients/escort/decoder.py), [`m2.py`](clients/escort/m2.py) | [`escort.yaml`](test-vectors/escort.yaml), [`escort-m2.yaml`](test-vectors/escort-m2.yaml) |
 | Cobra | [`clients/cobra/client.py`](clients/cobra/client.py) | [`decoder.py`](clients/cobra/decoder.py) | [`cobra.yaml`](test-vectors/cobra.yaml) |
-| Uniden | [`clients/uniden/client.py`](clients/uniden/client.py) | [`decoder.py`](clients/uniden/decoder.py) | [`uniden.yaml`](test-vectors/uniden.yaml) |
+| Uniden | [`clients/uniden/client.py`](clients/uniden/client.py) | [`decoder.py`](clients/uniden/decoder.py), [`settings_file.py`](clients/uniden/settings_file.py), [`firmware_file.py`](clients/uniden/firmware_file.py) | [`uniden.yaml`](test-vectors/uniden.yaml), [`uniden-settings-file.yaml`](test-vectors/uniden-settings-file.yaml) |
 | Radenso DS1 | [`clients/radenso-ds1/client.py`](clients/radenso-ds1/client.py) | [`decoder.py`](clients/radenso-ds1/decoder.py), reuses Uniden's | [`radenso-ds1.yaml`](test-vectors/radenso-ds1.yaml) |
 | Valentine One | [`clients/valentine-one/client.py`](clients/valentine-one/client.py) | [`decoder.py`](clients/valentine-one/decoder.py) | [`valentine-one.yaml`](test-vectors/valentine-one.yaml) |
 | ALP | [`clients/alp/client.py`](clients/alp/client.py) | [`decoder.py`](clients/alp/decoder.py) | [`alp.yaml`](test-vectors/alp.yaml) |
@@ -118,7 +120,7 @@ mkdocs build --strict
 
 Each folder has a `PROTOCOL.md` for people and an `opcodes.yaml` for code. The YAML gives every command a risk class: `read-only`, `reversible` (such as mute), `persistent` (stored in the detector, such as a lockout), or `risky` (can do harm with the wrong model or value).
 
-Out of scope: firmware images and update flows, Wi-Fi setup, camera database contents, and video transfer.
+Out of scope: firmware update flows, Wi-Fi setup, camera database contents, and video transfer. No firmware image is stored here. The layout of the Uniden R3 and R7 firmware files is on [`uniden/FIRMWARE.md`](uniden/FIRMWARE.md).
 
 ## How facts are labeled
 
