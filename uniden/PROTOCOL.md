@@ -131,7 +131,7 @@ Other GATT notes:
 ## Startup sequence
 
 1. Connect and bond.
-2. Read `0x2A26`. The first field is the model.
+2. Read the two Device Information revision strings, `0x2A26` and `0x2A28`. The one that starts with the model names the detector. On the R4 and R8 that is `0x2A28`. See GATT.
 3. Read Settings 1 if you want to match the detector's colors and modes. Subscribe to it to see changes you make with `BTreqSETC`.
 4. Subscribe to Response `5987b4ef` before sending commands. Replies only arrive as notifications there. See GATT.
 5. Subscribe to alerts and telemetry. On an R8, poll telemetry about once a second if no notification arrives.
