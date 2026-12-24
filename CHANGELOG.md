@@ -2,6 +2,11 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.16.0 (2026-12-23)
+
+- `uniden/SETTINGS-FILE.md`: the R3 settings map, 68 of 69 settings, Verified with UI firmware 166. It has its own 49-byte layout.
+- New: the official software can change K Narrow/Wide/Extended when it opens an R3 file, depending on Speed Camera Alert Range.
+
 ## 0.15.0 (2026-12-23)
 
 - `uniden/SETTINGS-FILE.md`: the R4 uses the same settings map as the R4w, 115 of 116 settings, Verified with UI firmware 143. 14 built files were stored and read back byte for byte.
