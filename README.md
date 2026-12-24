@@ -1,6 +1,8 @@
 # Radar detector protocols
 
-How Bluetooth LE radar detectors, and two laser jammers, talk to apps and displays. One jammer, the TMG, uses classic Bluetooth instead of LE. Written for developers who want to build their own app, display, or integration for a detector they own. For each detector it covers:
+How Bluetooth LE radar detectors, and two laser jammers, talk to apps and displays. One jammer, the TMG, uses classic Bluetooth instead of LE. It also covers two kinds of Uniden files: the `.bin` settings files and, for the original R3 and the R7, the firmware files. Written for developers who want to build their own app, display, or tool for a detector they own.
+
+For each detector it covers:
 
 - **Connecting:** how to find it, which services to use, pairing, and any login it needs.
 - **Reading alerts:** band, frequency, signal strength, direction, laser details, and mute or lockout state.
@@ -9,6 +11,11 @@ How Bluetooth LE radar detectors, and two laser jammers, talk to apps and displa
 - **Status:** model, firmware version, GPS, and other info replies.
 - **Model differences:** what works on one model and not another, and the quirks to watch for.
 - **Safety:** every command in `opcodes.yaml` is marked by risk, so you know which ones change stored data.
+
+For Uniden R series files it covers:
+
+- **Settings files:** how to read a `.bin` settings file, change it, or build one. See [`uniden/SETTINGS-FILE.md`](uniden/SETTINGS-FILE.md).
+- **Firmware files:** how the R3 and R7 files are laid out, how to decode them, and what each part controls. See [`uniden/FIRMWARE.md`](uniden/FIRMWARE.md).
 
 New here? Read **[CONCEPTS.md](CONCEPTS.md)** first. It explains connection, pairing, framing, checksums, and the login once, with each brand's differences called out.
 
@@ -40,7 +47,9 @@ This is a first version with known gaps. Everything I know so far is in the dete
 | TMG | [`tmg/`](tmg/PROTOCOL.md) | A laser jammer. Early and partial. Classic Bluetooth serial, not LE. Pairing, the firmware banner, the heartbeat, and the app's frames are confirmed. The unit ignored every command on our bench, so what the commands do is open. |
 | Escort M2 dash cam | [`escort/M2.md`](escort/M2.md) | Not a detector. Its own `AA 55` frames over BLE. Framing, 19 settings, the Wi-Fi access point switch, driver ID, and SD card commands confirmed. |
 
-Not Bluetooth, but useful with it: [`uniden/SETTINGS-FILE.md`](uniden/SETTINGS-FILE.md) covers the `.bin` settings files that Uniden's computer software saves for its R series detectors. The R8w, R8, R7, R4w, R4, and R3 are mapped so far, so you can read one or build a changed copy. [`uniden/FIRMWARE.md`](uniden/FIRMWARE.md) covers the firmware files for the original R3 and the R7: how to decode them, and where the features, cameras, and radar ranges live.
+### Uniden files
+
+[`uniden/SETTINGS-FILE.md`](uniden/SETTINGS-FILE.md) covers the `.bin` settings files that Uniden's computer software saves for its R series detectors. The R8w, R8, R7, R4w, R4, and R3 are mapped so far, so you can read one or build a changed copy. [`uniden/FIRMWARE.md`](uniden/FIRMWARE.md) covers the firmware files for the original R3 and the R7: how to decode them, and where the features, cameras, and radar ranges live.
 
 The Escort M2 dash cam advertises the Cobra service id but isn't a detector and doesn't use the `F5` protocol. Detector clients should skip it. Its own control channel is on [`escort/M2.md`](escort/M2.md).
 
@@ -135,7 +144,8 @@ A section heading tagged Verified covers everything under it.
 
 - We use our own detectors, Bluetooth logs between official apps and our own detectors, owner's manuals, manufacturers' published specs, and credited public notes.
 - Code a manufacturer publishes under an open source license counts too. So far that is Radenso's Nexus app (GPL-3.0). Facts from it stay Inferred until confirmed on a detector.
-- We never use decompiled closed-source app code or firmware dumps.
+- We don't use decompiled code from closed-source apps.
+- We do study the firmware files Uniden offers for download, for the R3 and R7 only. We publish the layout, how to decode it, and what the parts control, in our own words. We don't publish firmware files, decoded firmware, or decompiled firmware code.
 - We don't publish login keys or how login answers are computed.
 
 ## How to contribute a capture

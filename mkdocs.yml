@@ -1,7 +1,7 @@
 # Docs site over the existing files. Nothing moves: the same-dir plugin lets the repo root be the docs dir.
 # Build: pip install mkdocs-material mkdocs-same-dir && mkdocs build --strict
 site_name: Radar detector protocols
-site_description: How Bluetooth LE radar detectors talk to apps and displays
+site_description: How Bluetooth LE radar detectors talk to apps and displays, plus Uniden settings and firmware files
 docs_dir: .
 site_dir: site
 
