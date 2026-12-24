@@ -24,6 +24,7 @@ fields:
   - {tab: User Preference, name: "Detection Mode", bytes: [0x2A], masks: [0x03], complete: true, factory: "Highway", values: {"City": 0x00, "Highway": 0x01, "Advanced": 0x02, "Auto City": 0x03}}
   - {tab: User Preference, name: "BT/WIFI", bytes: [0x25], masks: [0x80], complete: true, factory: "On", values: {"Off": 0x00, "On": 0x80}}
   - {tab: User Preference, name: "Auto Mute Memory On/Off", bytes: [0x22], masks: [0x20], complete: true, factory: "On", values: {"Off": 0x00, "On": 0x20}}
+  - {tab: User Preference, name: "Speed Unit", bytes: [0x12], masks: [0x80], complete: true, factory: "mph", values: {"mph": 0x80, "km/h": 0x00}}
   - {tab: User Preference, name: "Backlight Enable", bytes: [0x15], masks: [0x04], complete: true, factory: "On", values: {"Off": 0x00, "On": 0x04}}
   - {tab: User Preference, name: "GMT", bytes: [0x10], masks: [0x0F], complete: false, factory: "-8", values: {"-12": 0x00, "-11": 0x01, "-10": 0x02, "-9": 0x03, "-8": 0x04, "-7": 0x05, "-6": 0x06, "-5": 0x07, "-4": 0x08, "-3": 0x09, "-2": 0x0A, "-1": 0x0B}}
   - {tab: User Preference, name: "DST", bytes: [0x12], masks: [0x20], complete: true, factory: "Off", values: {"Off": 0x20, "On": 0x00}}
@@ -114,6 +115,3 @@ fields:
   - {tab: Display, name: "Auto Dim Set Dim Time", bytes: [0x2B], masks: [0xF0], complete: false, factory: "6:00pm", values: {"5:00pm": 0x00, "5:15pm": 0x10, "5:30pm": 0x20, "5:45pm": 0x30, "6:00pm": 0x40, "6:15pm": 0x50, "6:30pm": 0x60, "6:45pm": 0x70, "7:00pm": 0x80, "7:15pm": 0x90, "7:30pm": 0xA0, "7:45pm": 0xB0}}
   - {tab: Display, name: "Auto Dim Set Dim Brightness", bytes: [0x1F], masks: [0x07], complete: true, factory: "Dim", values: {"Bright": 0x04, "Dim": 0x03, "Dimmer": 0x02, "Dark": 0x01, "Off": 0x00}}
   - {tab: Display, name: "Main Dim", bytes: [0x14], masks: [0x70], complete: true, factory: "Auto", values: {"Auto": 0x50, "Bright": 0x40, "Dim": 0x30, "Dimmer": 0x20, "Dark": 0x10, "Off": 0x00}}
-
-not_mapped:
-  - "Speed Unit"

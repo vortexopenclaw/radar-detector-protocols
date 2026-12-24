@@ -193,7 +193,7 @@ Every M2 message on the page has a captured example. The `13` format request, dr
 
 ### Uniden settings file
 
-184. **Speed Unit on the R8w and unlisted values.** Speed Unit and the km/h values were mapped on the R8. They should be the same on the R8w, Inferred. Values not listed on the [settings file page](uniden/SETTINGS-FILE.md) are open too. **How to answer:** on an R8w, switch to km/h, set every speed setting, save, and compare the two files.
+184. **Unlisted values in the R8w and R8 settings files.** Values not listed on the [settings file page](uniden/SETTINGS-FILE.md) are open. **How to answer:** pick the value in Uniden's software, save, and compare the two files.
 185. **Six bytes in the R8w settings file** (`0x1C`, `0x2D`, `0x50`, `0x52`, `0x56`, `0x57`). They can change after a factory reset, and opening a file leaves them alone. **How to answer:** change settings on the detector that the software doesn't show, then save again and compare.
 186. **Does a built file load on other firmware versions?** It does on the versions listed on the [settings file page](uniden/SETTINGS-FILE.md). **How to answer:** store a built file, read the detector back, and compare byte for byte.
 187. **Speed Unit on the R4w, R4, and R3.** The rest of each settings file is mapped. Speed Unit and the km/h values are open. **How to answer:** switch to km/h, set every speed setting, save, and compare the two files.
