@@ -27,7 +27,7 @@ All of these detectors use Bluetooth LE and hold one phone or client at a time. 
 | | Escort, Cobra | Uniden, Radenso DS1 | Valentine One |
 |---|---|---|---|
 | Alerts arrive | notified | notified. DS1: poll them too | notified |
-| Keepalive | poll status `F5 01 94` once a second | R8: poll telemetry once a second | see its page |
+| Keepalive | poll status `F5 01 94` once a second | R8: poll telemetry once a second if no notification arrives | see its page |
 
 The Escort Redline 360c drops an idle link after 30 to 60 seconds. Verified.
 
@@ -37,7 +37,7 @@ Pairing makes the keys. Bonding stores them, so the next connect can encrypt wit
 
 | | Needs a bond | How |
 |---|---|---|
-| Escort Redline 360c, Max 360c Mk II, MaxCam 360c, Max 4 | yes | "Just Works" with Secure Connections. Max 360c Mk II uses numeric comparison |
+| Escort Redline 360c, Max 360c Mk II, MaxCam 360c, Max 4 | yes | "Just Works" with Secure Connections |
 | Escort Max 360 Mk II, Max 3 | yes | "Just Works" with LE Legacy pairing, no Secure Connections |
 | Escort Max 360c | yes | "Just Works". LE Legacy when the phone didn't ask for Secure Connections, and the detector's own response had the SC bit. Whether it does SC when asked is open |
 | Cobra RAD 700i | yes | as Escort |
@@ -175,7 +175,7 @@ Brand differences:
 Don't trust a write until the detector answers.
 
 - **Echo.** Escort and Cobra echo mute frames (`9E`) and answer setting writes with the new value (`8A`). The Valentine One echoes your own requests back with your origin, so ignore frames from your own ID.
-- **Done reply.** Uniden answers `RDrespACK` or `RDrespNAK`, then `BTdnGDEND` or `BTdnSDEND` with `1` done or `0` refused. The DS1 sends nothing back for mute, lockout, or a setting write, so read the alert slot or Settings 1. Verified. The Uniden R4 sends `RDrptMUTE` and `RDrptMMEM` instead, the R8 sends `RDrptMUTE`, and the R4 and R8 end a setting change with `RDrptSETC:1`. **All of these arrive only as notifications on the Response characteristic `5987b4ef`, so turn on notify for it before the first command.** Without it the commands still work and you never see a reply. Verified on the R4.
+- **Done reply.** Uniden answers `RDrespACK` or `RDrespNAK`, then a report with `1` done or `0` refused. The R4w, R8w, and R9w send `BTdnGDEND` for mute, and the R4w and R9w send `BTdnSDEND` for lockout. The R4 and R8 send `RDrptMUTE` and `RDrptMMEM` instead. A setting change ends with `BTdnSDSTR:1` on the R8w and `RDrptSETC:1` on the R4 and R8. Accept both forms on every model. **All of these arrive only as notifications on the Response characteristic `5987b4ef`, so turn on notify for it before the first command.** Without it the commands still work and you never see a reply. Verified on the R4. The DS1 sends no reply text to a lockout or a setting write, and answered mute writes for one client and not another, so read the alert slot or Settings 1. Verified.
 - **State.** The status byte or alert record shows the result, for example the Cobra band byte showing a lockout, Uniden alert field 7, or the Valentine One's soft mute and MUTE LED bits.
 - **No reply at all.** The M2 dash cam doesn't confirm a setting write beyond the ATT Write Response. Read the value back.
 - **The detector's own buttons win.** Wait for the echo or the status before you show a change.
@@ -192,5 +192,6 @@ Don't trust a write until the detector answers.
 - [Escort](escort/PROTOCOL.md), [Cobra](cobra/PROTOCOL.md), [Uniden](uniden/PROTOCOL.md), [Radenso DS1](radenso-ds1/PROTOCOL.md), [Valentine One](valentine-one/PROTOCOL.md).
 - Valentine One Gen1 through a module: [Valentine One Gen1](valentine-one/GEN1.md).
 - Laser jammers: [AntiLaser Priority (ALP)](alp/PROTOCOL.md), [TMG (partial)](tmg/PROTOCOL.md).
+- Not Bluetooth: [Escort M2 dash cam](escort/M2.md), [Uniden settings files](uniden/SETTINGS-FILE.md), [Uniden R3 and R7 firmware files](uniden/FIRMWARE.md).
 - Reference code and test vectors: see the [README](README.md#quick-start).
 - What I don't know yet, including messages with no captured example yet: [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).
