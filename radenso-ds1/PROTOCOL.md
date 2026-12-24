@@ -368,6 +368,7 @@ byte 69: 00        lockout bands K and X only. Set to 01 later with BTreqSETC:69
 | `4` | auto lockout | learned by the DS1. Showed 0.2 to 0.6 s after the alert started |
 
 - Treat every value but `1` as not audible. Radenso's app does the same. Inferred.
+- No `5` or `6` has been seen from a DS1. Verified as not seen.
 - A double press of the DS1's own button on an auto-locked signal unlocked it: `4` to `1` during the alert. Verified.
 - **A lockout made with the button takes effect on the next pass, not the current one.** The alert after "Lockout stored" stayed `1`. The next time the source came on it went `1` to `3` within 0.2 s. Verified. A remote `BTreqMMEM:1` changed the current alert in 2 to 4 s.
 - **Without a GPS fix a double press is two single presses**: mute on, then mute off. No lockout and no error. Verified by ear, and the 1 s poll read `1` throughout.
