@@ -26,7 +26,7 @@ Reference code: [`../clients/valentine-one/`](../clients/valentine-one/client.py
 
 ## Main flow
 
-Connect, subscribe, start alert data, receive an alert, and mute. Frames from a third-party display's logs: the connect from `display-v1d.txt` lines 9 to 30, the alert and mute from `display-v1c.txt` lines 176 to 259. The mute request's bytes weren't logged.
+Connect, subscribe, start alert data, receive an alert, and mute. Frames from a third-party display's logs. The mute request's bytes weren't logged.
 
 ```mermaid
 sequenceDiagram
@@ -97,7 +97,7 @@ AA  dest  origin  id  len  payload...  checksum  AB
 
 See the spec for the full packet set. Full list with risk classes in `opcodes.yaml`. The entries below cover what has been seen on a real V1 Gen2, described in our own words. Offsets count from the `AA`. Every packet is `AA`, `dest`, `origin`, `id`, `len`, payload, checksum, `AB`. See Framing.
 
-Every hex example below comes from a third-party display's logs of a real V1 Gen2 on firmware V4.1039, with checksums checked. Source lines are in [`../test-vectors/valentine-one.yaml`](../test-vectors/valentine-one.yaml). Reference code: [`../clients/valentine-one/`](../clients/valentine-one/client.py).
+Every hex example below comes from a third-party display's logs of a real V1 Gen2 on firmware V4.1039, with checksums checked. Reference code: [`../clients/valentine-one/`](../clients/valentine-one/client.py).
 
 | Id | Name | Direction | Captured example |
 |---|---|---|---|
@@ -158,7 +158,7 @@ AA DA E4 41 01 AA AB
 
 Phone to V1. No payload. Same layout as `01`, with id `34` or `35`. The result shows in display data, see Mute.
 
-No captured example yet. The display that made these logs sent both many times but didn't log the bytes, and the V1 didn't echo them in the logs.
+No captured example yet on the Gen2. The display that made these logs sent both but didn't log the bytes, and the V1 didn't echo them. The [Gen1 page](GEN1.md#message-reference) has a captured `reqMuteOn`.
 
 #### `36` reqChangeMode (Verified)
 
@@ -172,7 +172,7 @@ Phone to V1. Payload one byte: `1` All Bogeys, `2` Logic, `3` Advanced Logic, **
 | 4 | 1 | len | `02` |
 | 5 | 1 | mode | `01`, `02`, or `03` |
 
-No captured example yet.
+No captured example yet on the Gen2. The [Gen1 page](GEN1.md#36-reqchangemode-verified) has captured frames.
 
 #### Other requests (Inferred, from the spec)
 
@@ -305,7 +305,7 @@ AA D8 EA 43 08 14 87 74 A1 95 42 00 3E AB      row 1 of 4, Ka 34676 MHz, side
 AA D8 EA 43 08 12 5E 57 01 01 44 00 C4 AB      row 1 of 2, weak K 24151 MHz, side
 ```
 
-A four-row table as the display logged the payloads (`display-v1c.txt` lines 118 to 121). Only the payloads were logged, not whole packets:
+A four-row table. Only the payloads were logged, not whole packets:
 
 ```text
 14 87 74 A7 9A 42 00      row 1 of 4, Ka 34676
@@ -327,7 +327,7 @@ Photo radar types per the spec: MRCT, DriveSafe 3D, DriveSafe 3DHD, Redflex Halo
 
 #### Other replies (Inferred, from the spec)
 
-`12` respUserBytes, `63` respBatteryVoltage, `04` serial number reply. No captured example yet. The display sent `62` thousands of times and logged no `63`. Never publish a serial number.
+`12` respUserBytes, `63` respBatteryVoltage, `04` serial number reply. No captured example yet. A display that sent `62` many times logged no `63`. Never publish a serial number.
 
 **`63` respBatteryVoltage scale.** Two payload bytes: whole volts, then tenths. Volts = first byte + second byte / 10. The worked example on [page 39 of ESP 3.016](https://github.com/ValentineResearch/AndroidESPLibrary2/blob/50fe7ba105b10adc69f29ac74053a17e3066c6e4/Specification/ESP%20Specification%203_016.pdf#page=39) only fits tenths. Documented by the manufacturer. Whether a V1 Gen2 reading matches a meter is still open, question 97.
 

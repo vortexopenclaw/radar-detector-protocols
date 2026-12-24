@@ -131,7 +131,7 @@ AA A4 5B 0D 0A      tapped as VOL+
 AA A5 5A 0D 0A      tapped as VOL-
 ```
 
-- The button names come from the order the tester tapped them. Inferred. `A3` wasn't seen.
+- The button names come from the order they were tapped. Inferred. `A3` wasn't seen.
 
 #### Firmware update (Verified)
 
@@ -195,7 +195,7 @@ No captured example yet.
 
 ## Status (Verified)
 
-- **The CPU ignored every command.** Every button frame, both sliders, and `JMTR#` got no reply and changed nothing the tester could see on the CPU. Each button frame was sent once or twice, in two sessions and again after a power cycle.
+- **The CPU ignored every command.** Every button frame, both sliders, and `JMTR#` got no reply and changed nothing visible on the CPU, in two sessions and again after a power cycle.
 - No heads were connected, and the update light blinked red throughout. Either could be why. So could this firmware. Question 159.
 - Until a CPU with heads is seen acting on a command, treat every phone-to-TMG frame on this page as **risky**: the bytes are real, what they do isn't known.
 
