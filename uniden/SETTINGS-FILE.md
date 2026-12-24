@@ -14,7 +14,7 @@ Each fact is tagged **Verified** (seen working on a real detector), **Inferred**
 | R8 | `48` | 278 | 144, 145 | [Verified on 145](#settings-map-r8w-and-r8), same map as the R8w with [these differences](#r8-differences-verified-r8-ui-firmware-145) |
 | R4w | `60` | 102, or 86 on firmware 122 | 122, 127, 129 | [Verified on 129](#settings-map-r4w-and-r4), 115 of 116 settings, its own layout |
 | R4 | `38` | 102 | 142, 143 | [Verified on 143](#settings-map-r4w-and-r4), the same map as the R4w |
-| R7 | `1C` | 278 | 153 | [Verified on 153](#settings-map-r7), 119 of 120 settings, its own layout |
+| R7 | `1C` | 278 | 153 | [Verified on 153](#settings-map-r7), all 120 settings, its own layout |
 | R3 | `0C` | 49 | 166 | [Verified on 166](#settings-map-r3), 68 of 69 settings, its own layout |
 
 Machine-readable map: [`settings-file.yaml`](settings-file.yaml). Reference code: [`settings_file.py`](../clients/uniden/settings_file.py), which reads a file and builds a changed one. Test vector: [`uniden-settings-file.yaml`](../test-vectors/uniden-settings-file.yaml). These three cover the R8w only for now, and the code refuses files from other models.
@@ -552,7 +552,7 @@ The official software (v2.27, macOS) sets this value wrong when it opens an R3 f
 
 The R7's file is the same length as the R8's, and its K blocks and User K blocks sit in the same places. Many of its other settings don't, so don't use the R8 map. It has no Ka blocks, and the software shows no laser jammer settings.
 
-119 of the 120 settings are mapped, counting the block fields. Only Speed Unit is left. Verified on an R7 with UI firmware 153: 14 files that cycled the settings through their values were stored to the detector and read back byte for byte. Apart from the packed block records, no two settings share a bit. A value is the byte with its mask applied, not shifted. Names are the ones the software shows, including its spelling "Gatsp".
+All 120 settings are mapped, counting the block fields. Verified on an R7 with UI firmware 153: 14 files that cycled the settings through their values, and 15 more with every km/h value, were stored to the detector and read back byte for byte. Apart from the packed block records, no two settings share a bit. A value is the byte with its mask applied, not shifted. Names are the ones the software shows, including its spelling "Gatsp".
 
 ### R7: User Preference
 
@@ -665,6 +665,17 @@ The R7's file is the same length as the R8's, and its K blocks and User K blocks
 | Auto Dim Set Bright Brightness | `0x1F` | `0x38` | Bright | Bright `20`, Dim `18`, Dimmer `10` |
 | Auto Dim Set Dim Brightness | `0x1F` | `0x07` | Dim | Bright `04`, Dim `03`, Dimmer `02`, Dark `01`, Off `00` |
 | Main Dim | `0x14` | `0x70` | Auto | Auto `50`, Bright `40`, Dim `30`, Dimmer `20`, Dark `10`, Off `00` |
+
+### R7: Speed Unit and km/h values
+
+Speed Unit is byte `0x12`, mask `0x80`: mph `80`, km/h `00`. The speed settings use the same bytes and masks in both units. In km/h they hold these values:
+
+| Setting | Byte | Mask | km/h values |
+|---|---|---|---|
+| Speed Camera Alert Range | `0x24` | `0xE0` | Auto `00`, 300 m `20`, 600 m `40`, 760 m `60`, 900 m `80` |
+| Red Light Camera Quiet Ride | `0x13` | `0x1F` | Off `00`, 80 to 140 km/h, the speed divided by 10, `08` to `0E` |
+| Quiet Ride | `0x12`, `0x13` | `0x0F`, `0x40` | Off `00 40`, 10 to 80 km/h `01 40` to `08 40`, 90 to 140 km/h `00 00` to `05 00` |
+| Limit Speed | `0x11` | `0x1F` | Off `00`, 80 to 160 km/h, the speed divided by 10, `08` to `10` |
 
 - In City mode the software shows lower K levels for the same bytes, as on the [R4w](#k-levels-in-city-mode-verified-r4w-and-r4). Seen so far: 1.0 shows as 0.5, 3.5 as 0.5, and 5.5 as 4.5.
 - Bytes `0x1C`, `0x51`, and `0x54` didn't change with any setting in the software. When it opens a file it keeps the detector's own values there. What they hold is open.

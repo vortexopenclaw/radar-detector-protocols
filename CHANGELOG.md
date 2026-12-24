@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.18.1 (2026-12-24)
+
+- `uniden/SETTINGS-FILE.md`: Speed Unit and every km/h value on the R7, Verified with 15 stored files. All 120 R7 settings are mapped now.
+
 ## 0.18.0 (2026-12-24)
 
 - `uniden/SETTINGS-FILE.md`: the R7 settings map, 119 of 120 settings, Verified with UI firmware 153. 14 built files were stored and read back byte for byte. Its K blocks sit where the R8's do, with different level numbers.
