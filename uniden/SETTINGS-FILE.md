@@ -281,14 +281,14 @@ The R8 file has the same length and the same 135 settings in the same order. In 
 
 ### Speed Unit and km/h values (Verified on the R8. Inferred on the R8w)
 
-Speed Unit is byte `0x12`, mask `0x80`: mph `80`, km/h `00`. The speed settings keep their bytes and masks. In km/h they hold the speed divided by 10:
+Speed Unit is byte `0x12`, mask `0x80`: mph `80`, km/h `00`. The speed settings keep their bytes and masks. In km/h they hold the speed divided by 10. On the R8 (UI firmware 145), 15 files covering every value below were stored to the detector and read back byte for byte.
 
 | Setting | Byte | Mask | km/h values |
 |---|---|---|---|
 | Auto City Speed | `0x2A` | `0xF0` | 10 to 100 km/h, `10` to `A0` |
 | Red Light Camera Quiet Ride | `0x13` | `0x1F` | Off `00`, 80 to 140 km/h, `08` to `0E` |
 | Quiet Ride | `0x12` | `0x0F` | Off `00`, 10 to 140 km/h, `01` to `0E` |
-| Limit Speed | `0x11` | `0x1F` | Off `00`, 130 km/h `0D`, 160 km/h `10`. More values exist |
+| Limit Speed | `0x11` | `0x1F` | Off `00`, 80 to 160 km/h, `08` to `10` |
 | Speed Camera Alert Range | `0x24` | `0xE0` | Auto `00`, 300 m `20`, 600 m `40`, 760 m `60`, 900 m `80` |
 
 ## Settings map: R4w and R4
