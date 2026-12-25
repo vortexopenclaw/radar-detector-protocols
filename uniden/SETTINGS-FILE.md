@@ -408,9 +408,9 @@ All 116 are mapped, counting the [block fields](#k-and-ka-blocks). Verified on a
 | Auto Dim Set Dim Brightness | `0x1B` | `0x07` | Dim | Bright `04`, Dim `03`, Dimmer `02`, Dark `01`, Off `00` |
 | Main Dim | `0x0C` | `0x70` | Auto | Auto `50`, Bright `40`, Dim `30`, Dimmer `20`, Dark `10`, Off `00` |
 
-### R4w and R4: Speed Unit and km/h values (Verified on the R4w. Inferred on the R4)
+### R4w and R4: Speed Unit and km/h values (Verified, R4w and R4)
 
-Speed Unit is byte `0x12`, mask `0x80`: mph `80`, km/h `00`. The speed settings use the same bytes and masks in both units. In km/h the speeds are stored divided by 10. Every value below was stored to an R4w (UI firmware 129) and read back byte for byte.
+Speed Unit is byte `0x12`, mask `0x80`: mph `80`, km/h `00`. The speed settings use the same bytes and masks in both units. In km/h the speeds are stored divided by 10. Every value below was stored to an R4w (UI firmware 129) and an R4 (UI firmware 143) and read back byte for byte. Both use the same values.
 
 | Setting | Byte | Mask | km/h values |
 |---|---|---|---|
@@ -708,7 +708,7 @@ Speed Unit is byte `0x12`, mask `0x80`: mph `80`, km/h `00`. The speed settings 
 
 ## Quirks
 
-- Changing Speed Unit to km/h in the software empties every speed setting (Verified on every mapped model but the R4). The R8w and R8 wouldn't save until they were filled in. Change the speed settings together with the unit. The stored number is a step, 5 mph or 10 km/h each, so changing only the unit bit turns 35 mph into 70 km/h.
+- Changing Speed Unit to km/h in the software empties every speed setting (Verified on every mapped model). The R8w and R8 wouldn't save until they were filled in. Change the speed settings together with the unit. The stored number is a step, 5 mph or 10 km/h each, so changing only the unit bit turns 35 mph into 70 km/h.
 - A load or a store sometimes fails with a message. After a failed store, open the file again before you retry. A retry without that reported success but left the detector's old settings in place. Verified on the R8w.
 - On the R8w, bytes `0x1C`, `0x2D`, `0x50`, `0x52`, `0x56`, and `0x57` can change after a factory reset, but opening a file doesn't change them. The software keeps the detector's own values. On the R8, `0x52` holds Auto Mute Alert Level and Alert Temporary Volume. `0x2D` and `0x50` are laser jammer settings. What the rest hold is open.
 - A factory reset doesn't change Memory Quota, so the Factory column shows what the test detector had. The factory value is 1000/1000, read from the detector's own menu.
