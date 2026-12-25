@@ -15,7 +15,7 @@ Each fact is tagged **Verified** (seen working on a real detector), **Inferred**
 | R4w | `60` | 102, or 86 on firmware 122 | 122, 127, 129 | [Verified on 129](#settings-map-r4w-and-r4), all 116 settings, its own layout |
 | R4 | `38` | 102 | 142, 143 | [Verified on 143](#settings-map-r4w-and-r4), the same map as the R4w |
 | R7 | `1C` | 278 | 153 | [Verified on 153](#settings-map-r7), all 120 settings, its own layout |
-| R3 | `0C` | 49 | 166 | [Verified on 166](#settings-map-r3), 68 of 69 settings, its own layout |
+| R3 | `0C` | 49 | 166 | [Verified on 166](#settings-map-r3), all 69 settings, its own layout |
 
 Machine-readable map: [`settings-file.yaml`](settings-file.yaml). Reference code: [`settings_file.py`](../clients/uniden/settings_file.py), which reads a file and builds a changed one. Test vector: [`uniden-settings-file.yaml`](../test-vectors/uniden-settings-file.yaml). These three cover the R8w only for now, and the code refuses files from other models.
 
@@ -455,7 +455,7 @@ The R8 also showed lower levels in the City test files. Whether the detector its
 
 The R3's file is the smallest, 49 bytes, with a layout of its own. The software shows 69 settings. K Block1 to 3 are plain on, weak, mute, and off settings with fixed frequencies, and there are no user K blocks, Ka blocks, or laser jammer settings.
 
-68 settings are mapped. Only Speed Unit is left. Verified on an R3 with UI firmware 166: 14 files that cycled the settings through their values were stored to the detector and read back byte for byte, except for the K width problem below. No two settings share a bit. A value is the byte with its mask applied, not shifted.
+All 69 are mapped. Verified on an R3 with UI firmware 166: 14 files that cycled the settings through their values were stored to the detector and read back byte for byte, except for the K width problem below. No two settings share a bit. A value is the byte with its mask applied, not shifted.
 
 ### R3: User Preference
 
@@ -547,6 +547,17 @@ The R3's file is the smallest, 49 bytes, with a layout of its own. The software 
 | Auto Dim Set Dim Brightness | `0x23` | `0x07` | Dim | Bright `04`, Dim `03`, Dimmer `02`, Dark `01`, Off `00` |
 | Main Dim | `0x0C` | `0x70` | Auto | Auto `50`, Bright `40`, Dim `30`, Dimmer `20`, Dark `10`, Off `00` |
 
+### R3: Speed Unit and km/h values (Verified, R3, UI firmware 166)
+
+Speed Unit is byte `0x16`, mask `0x80`: mph `80`, km/h `00`. The speed settings use the same bytes and masks in both units. Every value below was stored to the detector and read back. With a range other than 300 m the software also changed K width, as described below.
+
+| Setting | Byte | Mask | km/h values |
+|---|---|---|---|
+| Speed Camera Alert Range | `0x1A` | `0x70` | Auto `00`, 300 m `10`, 600 m `20`, 760 m `30`, 900 m `40` |
+| Red Light Camera Quiet Ride | `0x17` | `0x1F` | Off `00`, 80 to 140 km/h, the speed divided by 10, `08` to `0E` |
+| Quiet Ride | `0x16`, `0x17` | `0x0F`, `0x40` | Off `00 40`, 10 to 80 km/h `01 40` to `08 40`, 90 to 140 km/h `00 00` to `05 00` |
+| Limit Speed | `0x15` | `0x1F` | Off `00`, 80 to 160 km/h, the speed divided by 10, `08` to `10` |
+
 ### Opening a file can change K Narrow/Wide/Extended (Verified, R3, UI firmware 166)
 
 The official software (v2.27, macOS) sets this value wrong when it opens an R3 file, depending on Speed Camera Alert Range. A store then sends the wrong value.
@@ -559,7 +570,8 @@ The official software (v2.27, macOS) sets this value wrong when it opens an R3 f
 
 - It happens when the file is opened, before anything is stored. The other settings come through correctly.
 - Bit 7 of byte `0x1A` is part of K width. The software fills it from Speed Camera Alert Range, which sits next to it in the same byte.
-- Use 1000ft with Narrow or Wide, or check K width in the software after you open a file and set it again if it is wrong.
+- The same happens in km/h: 300 m acts like 1000ft, and Auto, 600 m, 760 m, and 900 m open K as Extended.
+- Use 1000ft (300 m) with Narrow or Wide, or check K width in the software after you open a file and set it again if it is wrong.
 
 ## Settings map: R7
 
@@ -696,7 +708,7 @@ Speed Unit is byte `0x12`, mask `0x80`: mph `80`, km/h `00`. The speed settings 
 
 ## Quirks
 
-- Changing Speed Unit to km/h in the software empties every speed setting, and it won't save until they are filled in. Change the speed settings together with the unit. Verified on the R8w and R8.
+- Changing Speed Unit to km/h in the software empties every speed setting (Verified on every mapped model but the R4). The R8w and R8 wouldn't save until they were filled in. Change the speed settings together with the unit. The stored number is a step, 5 mph or 10 km/h each, so changing only the unit bit turns 35 mph into 70 km/h.
 - A load or a store sometimes fails with a message. After a failed store, open the file again before you retry. A retry without that reported success but left the detector's old settings in place. Verified on the R8w.
 - On the R8w, bytes `0x1C`, `0x2D`, `0x50`, `0x52`, `0x56`, and `0x57` can change after a factory reset, but opening a file doesn't change them. The software keeps the detector's own values. On the R8, `0x52` holds Auto Mute Alert Level and Alert Temporary Volume. `0x2D` and `0x50` are laser jammer settings. What the rest hold is open.
 - A factory reset doesn't change Memory Quota, so the Factory column shows what the test detector had. The factory value is 1000/1000, read from the detector's own menu.
