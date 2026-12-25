@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.19.6 (2026-12-24)
+
+- `uniden/SETTINGS-FILE.md`: Speed Unit and every km/h value on the R4, now Verified on the R4 itself with 15 stored files. They match the R4w. Question 187 is answered and removed.
+
 ## 0.19.5 (2026-12-24)
 
 - `uniden/SETTINGS-FILE.md`: Speed Unit and every km/h value on the R3, Verified. All 69 R3 settings are mapped now. The K width problem also happens in km/h. A note that the stored speed is a step number, so the unit can't be changed by itself.
