@@ -252,7 +252,7 @@ The Escort Max 3 (no arrows, firmware `2.038V1.024`, shown as `V 2.038` in the o
 
 The Escort Max 360 Mk II (non-Wi-Fi, model `EM362`, firmware `2.066X4.1965`) from our own unit and the official Android app, 2026-12-16. It was listed as untested.
 
-- Identity and GATT: name `MAX 360 MKII`, Device Information `EM362` and `ESCORT Inc.`, three characteristics in the detector service, so no pre-login step. ATT MTU 23, so long frames arrive in pieces. LE Legacy pairing, where the 360c models use Secure Connections. Verified.
+- Identity and GATT: name `MAX 360 MKII`, Device Information `EM362` and `ESCORT Inc.`, three characteristics in the detector service. ATT MTU 23, so long frames arrive in pieces. LE Legacy pairing, where the 360c models use Secure Connections. Verified.
 - Settings: same numbers and allowed lists as the Max 360c Mk II. All 233 writes echoed. Factory defaults for every setting, the K filter group, markers, and the band block, with the factory `8A` dump. Verified.
 - Band block: full six-byte map with the app's labels, Ka Narrow 1 to 7 in b2 and 8 to 10 in b3. No K-Band Narrow rows on its page. Verified.
 - Alerts: Ka, K, and laser. Arrow codes in r3 fit 1 front, 2 rear, 3 side (Inferred). Laser records are `00 00 38 5F 20` with no gun ID and no direction. Verified.
