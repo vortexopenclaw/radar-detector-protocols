@@ -119,7 +119,8 @@ F5  len  cmd  data...
 - **MaxCam 360c works unencrypted.** The MaxCam 360c sent an SMP Security Request (bond, Secure Connections, no MITM) 33 ms after the link came up. The phone answered 8 s later with Pairing Failed, reason `09`, and never sent a Pairing Request or Start Encryption. The official app still logged in, read every setting, the band block, markers, and K filters, and used the dash cam channel on that link. Verified. So the MaxCam 360c doesn't require encryption for `F5` traffic. Whether a bonded link behaves any differently I don't know yet.
 - **Stale bond on the Redline 360c.** If the detector no longer has your bond, the link comes up, your encryption request gets no answer, and the link drops after about 5 seconds. Verified. Delete your bond and pair again. Another central pairing with the detector may replace your bond. Inferred.
 - **Always finish the login.** After a session that paired and sent a status request with no login, a Redline 360c refused the same client for over ten minutes while other centrals could still connect. Verified. That only a power cycle clears it is Inferred.
-- **Send `A3` first on the Redline 360c.** It doesn't answer `94` or other requests before the login. Verified.
+- **Turn notifications on with a write request, not a write command.** The Redline 360c ignores a write command (ATT opcode `52`) to the CCCD. The link pairs and looks subscribed, but nothing ever arrives. Use a write with response (ATT opcode `12`). Verified. iOS and Android always do this. On an ESP32, NimBLE-Arduino 1.4 sends a write command unless you ask for a response: `subscribe(true, callback, true)`.
+- **Nothing works before the login on the Redline 360c.** Mute, settings writes, and every request get a challenge back, `F5 0B A1` and `F5 02 A3 01`, and are otherwise ignored. Verified with `9E 01`, `83`, `84`, `91`, and `94`.
 - **Max 360c needs an encrypted, bonded link.** A write before pairing is refused with ATT error `05`. Verified.
 - **Max 360c Mk II needs an encrypted, bonded link.** A write before pairing is refused with ATT error `05`. Verified. It pairs with Just Works and LE Secure Connections. The detector reports NoInputNoOutput, so numeric comparison isn't possible.
 - **Max 360 Mk II uses LE Legacy pairing.** Just Works, with the detector reporting NoInputNoOutput, bonding, and no Secure Connections. The Redline 360c and Max 360c Mk II use LE Secure Connections. The first write before pairing is refused with ATT error `05`, which starts pairing. Verified, firmware `2.066X4.1965`. Legacy Just Works has no protection against a sniffer present during pairing, so treat a bond on this model as convenience, not secrecy. Inferred.
@@ -133,11 +134,11 @@ F5  len  cmd  data...
 You don't need a Drive Smarter sign-in or an Escort account to connect, read alerts, mute, or change settings. The login is the challenge and response below, and nothing else.
 
 - A client only needs `b5e22dea` (write) and `b5e22deb` (notify). Leave the other characteristics in the detector service alone.
-- **Redline 360c, Redline Ci 360c, MaxCam 360c, and Max 4:** a third-party client logged in and read data without it. Verified. The Redline 360c login took about 1 second, and one session stayed up for over 21 minutes with Ka, K, and laser alerts.
+- **Redline 360c, Redline Ci 360c, MaxCam 360c, and Max 4:** third-party clients logged in and read data without it. Verified. On the Redline 360c that holds for an iPhone app, an Android app, and an ESP32 display. The login takes under a second. Settings written by the display showed up in the official app afterward.
 - **Max 360c and Max 360c Mk II:** same layout and login, so the same should hold. Inferred. No third-party login has been confirmed on them yet, see question 20 in [`../OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md).
-- **If a Redline 360c or Max 360c Mk II pairs but never answers `A3`:** one of our own clients gets this, and the cause is open. It isn't a missing account on the Redline 360c, since another client logs in without one. Back off and show a clear status instead of re-pairing in a loop.
+- **If a detector pairs but never answers:** check how you turn on notifications first, see [Pairing and connecting](#pairing-and-connecting).
 
-The shortest path to a mute button: connect, pair, turn on notifications on `b5e22deb`, run the [login](#login-order-verified), then write `F5 02 9E 01` to `b5e22dea` during an alert. Verified from a third-party client on the MaxCam 360c. On the Redline 360c the same frame is Verified from the official app.
+The shortest path to a mute button: connect, pair, turn on notifications on `b5e22deb`, run the [short login](#short-login-redline-360c), then write `F5 02 9E 01` to `b5e22dea` during an alert. Verified from a third-party client on the MaxCam 360c. On the Redline 360c the same frame is Verified from the official app, and a third-party client got the echo with no alert active.
 
 ## GATT
 
@@ -218,7 +219,7 @@ Device Information on the MaxCam 360c:
 
 ## Startup sequence
 
-What works from a third-party client on the MaxCam 360c, the Max 4, and the Cobra. Verified. On the Redline 360c, skip step 2 and start with the login, since it doesn't answer `94` before that. Starting with the login works on the others too. A third-party client hasn't been tried on the Max 360 Mk II and Max 3.
+What works from a third-party client on the MaxCam 360c, the Max 4, and the Cobra. Verified. The Redline 360c works the same way. Verified. A third-party client hasn't been tried on the Max 360 Mk II and Max 3.
 
 1. MaxCam 360c: delete any old bond. Connect, pair, turn on notifications on `...deb`.
 2. Send status `F5 01 94`. Reply `F5 02 99 <s>`.
@@ -237,6 +238,22 @@ Your challenge `A3`, the detector's answer `A2`, then `F5 02 A5 00`, the detecto
 - **`F5 02 A3 01` means the login isn't finished.** A new `A1` comes in the same notification, right before it, or up to about 2 seconds after it. Answer the `A1`, and `F5 02 A3 00` follows. Seen on the Redline 360c, Redline Ci 360c, Max 360c, Max 360c Mk II, Max 4, and Max 3, usually after `A5`. It can differ between sessions: the Max 3 sent it in one login and went straight to `A3 00` in another. Handle both on every model. Verified.
 - **Max 4 re-challenges a third-party client.** For the whole session it sends a new `A1` about every 7.5 seconds. Answer each with `A4`. Login state replies follow, and the link stays up. Don't log every round. With the official app it sends three `A1` during the login and then no more. Verified. What the official app does differently is open.
 - **Max 3 login.** Two forms seen with the official app. In one, `A3`, then `A1` and `A2` together, one `A4`, and `A3 00` before any `A5`. In the other, a second `A1` came 2.7 seconds after the first, before the app had answered, then `A4`, `A3 01`, another `A1`, `A4`, and `A3 00`. After `A3 00` it doesn't repeat its challenge. Verified.
+
+### Short login, Redline 360c
+
+Your own challenge is optional. The detector only needs you to answer its challenge. Verified.
+
+```text
+F5 01 94            you: any request, here status
+F5 0B A1 + 10       detector: its challenge
+F5 02 A3 01         detector: login not finished
+F5 0B A4 + 10       you: the answer to that A1
+F5 02 A3 00         detector: accepted. Mute and settings now work
+```
+
+- See [Computing the login answers](../CONCEPTS.md#computing-the-login-answers) for `A4`.
+- Keep answering any later `A1`. The Redline 360c sends a new one now and then. Verified.
+- The full login also proves the detector is real. Use it if you want that check.
 
 ## Message reference
 

@@ -2,6 +2,13 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.21.0 (2026-12-30)
+
+- `escort/PROTOCOL.md`: turn notifications on with a write request. A Redline 360c ignores a write command and then looks silent. This was the reason one of our own clients never got an answer.
+- `escort/PROTOCOL.md`: new Short login section for the Redline 360c. Answering the detector's challenge is enough.
+- **Correction:** the Redline 360c does answer `94` before the login, with a challenge. Every command before the login is refused that way, including mute.
+- Third-party settings writes on the Redline 360c are Verified, and the official app showed the new values.
+
 ## 0.20.0 (2026-12-29)
 
 - **Correction, Escort:** the Redline 360c, Max 360c, and Max 360c Mk II don't need a withheld "pre-login step". A third-party client logs in to the Redline 360c without it. The notes that said it was needed are gone from every page.
