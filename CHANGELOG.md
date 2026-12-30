@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.21.7 (2026-12-30)
+
+- Arrow code `2` is rear on the Redline 360c, checked against its screen. The R4 and R4w having no arrows is now Verified.
+
 ## 0.21.6 (2026-12-30)
 
 - The Max 4, RAD 480i, RAD 490i, RAD 700i, and Road Scout having no arrows is now Verified.

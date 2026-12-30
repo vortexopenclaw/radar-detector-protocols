@@ -31,7 +31,7 @@ The gaps are listed under "Messages with no captured example yet" in `OPEN-QUEST
 |---|---|---|---|---|---|
 | Connect | Verified | Verified | Verified | Verified | Verified |
 | Alerts | Verified | Verified | Verified | Verified | Verified |
-| Direction | n/a (Inferred) | n/a | Verified | Verified | Verified |
+| Direction | n/a (Verified). No arrows | n/a (Verified). No arrows | Verified | Verified | Verified |
 | Telemetry | Verified, notifies | Verified | Verified, notifies on UI 145. Poll if nothing arrives | Verified | Verified |
 | Photo radar | Open | Open | Open | Verified (`MRCD` band text) | Open |
 | Mute | Verified | Verified | Verified | Verified | Verified |
