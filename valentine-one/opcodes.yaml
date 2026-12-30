@@ -22,9 +22,9 @@ gatt:
     uuid: 92a0aff4-9e05-11e2-aa59-f23c91aec05e
     characteristics:
       - {name: v1out_short, uuid: 92a0b2ce-9e05-11e2-aa59-f23c91aec05e, properties: [notify], status: verified, note: "write 01 00 to the CCCD explicitly"}
-      - {name: v1out_long, uuid: 92a0b4e0-9e05-11e2-aa59-f23c91aec05e, properties: [notify], status: inferred}
+      - {name: v1out_long, uuid: 92a0b4e0-9e05-11e2-aa59-f23c91aec05e, properties: [notify], status: verified, note: "present. No packet seen on it"}
       - {name: clientout_short, uuid: 92a0b6d4-9e05-11e2-aa59-f23c91aec05e, properties: [write-without-response], status: verified}
-      - {name: clientout_long, uuid: 92a0b8d2-9e05-11e2-aa59-f23c91aec05e, properties: [write], status: inferred}
+      - {name: clientout_long, uuid: 92a0b8d2-9e05-11e2-aa59-f23c91aec05e, properties: [write-without-response], status: verified, note: "present. Never written"}
 
 framing:
   start: "AA"
@@ -34,30 +34,32 @@ framing:
   origin: "0xE0 + device id"
   len: "payload bytes + 1 (checksum)"
   checksum: "sum of bytes from AA through last payload byte, mod 256"
-  device_ids: {v1: "0x0A", broadcast: "0x08", third_party: [3, 4, 5]}
+  device_ids: {v1: "0x0A", broadcast: "0x08", third_party: [3, 4, 5], v1connection: 6}
   status: verified
 
 packets:
   - {id: "0x01", name: reqVersion, direction: client_to_detector, example: "AA DA E4 01 01 6A AB", risk: read-only, status: verified}
   - {id: "0x02", name: respVersion, direction: detector_to_client, payload: ASCII, status: verified}
-  - {id: "0x03", name: reqSerialNumber, direction: client_to_detector, risk: read-only, status: inferred, note: "never publish the reply"}
-  - {id: "0x04", name: respSerialNumber, direction: detector_to_client, status: inferred}
-  - {id: "0x11", name: reqUserBytes, direction: client_to_detector, risk: read-only, status: inferred}
-  - {id: "0x12", name: respUserBytes, direction: detector_to_client, status: inferred}
+  - {id: "0x03", name: reqSerialNumber, direction: client_to_detector, risk: read-only, status: verified, note: "never publish the reply"}
+  - {id: "0x04", name: respSerialNumber, direction: detector_to_client, status: verified}
+  - {id: "0x11", name: reqUserBytes, direction: client_to_detector, example: "AA DA E6 11 01 7C AB", risk: read-only, status: verified}
+  - {id: "0x12", name: respUserBytes, direction: detector_to_client, example: "AA D6 EA 12 07 9E E7 EA 7F FF FF 6F AB", status: verified}
   - {id: "0x14", name: reqFactoryDefault, direction: client_to_detector, example: "AA DA E6 14 01 7F AB", risk: risky, status: verified, note: "V1connection sends it first in a profile write on a Gen1. Resets every user setting"}
-  - {id: "0x13", name: reqWriteUserBytes, direction: client_to_detector, risk: persistent, status: inferred, note: "writes passed through from a phone app worked (verified). Writes from your own code are open"}
+  - {id: "0x13", name: reqWriteUserBytes, direction: client_to_detector, risk: persistent, status: verified, note: "writes passed through from a phone app worked. Writes from your own code are open"}
   - {id: "0x31", name: infDisplayData, direction: detector_to_client, payload_len: 8, status: verified}
-  - {id: "0x32", name: reqTurnOffMainDisplay, direction: client_to_detector, risk: reversible, status: inferred}
-  - {id: "0x33", name: reqTurnOnMainDisplay, direction: client_to_detector, risk: reversible, status: inferred}
+  - {id: "0x32", name: reqTurnOffMainDisplay, direction: client_to_detector, example: "AA DA E6 32 02 01 9F AB", risk: reversible, status: verified, note: "aux0 bit 3 clears"}
+  - {id: "0x33", name: reqTurnOnMainDisplay, direction: client_to_detector, example: "AA DA E6 33 01 9E AB", risk: reversible, status: verified, note: "aux0 bit 3 sets"}
   - {id: "0x34", name: reqMuteOn, direction: client_to_detector, example: "AA DA E4 34 01 9D AB", risk: reversible, status: verified}
   - {id: "0x35", name: reqMuteOff, direction: client_to_detector, example: "AA DA E4 35 01 9E AB", risk: reversible, status: verified}
   - {id: "0x36", name: reqChangeMode, direction: client_to_detector, payload: {"1": All Bogeys, "2": Logic, "3": Advanced Logic}, example: "AA DA E4 36 02 02 A2 AB", risk: persistent, status: verified}
-  - {id: "0x37-0x3D", name: volume requests and replies, risk: persistent, status: inferred}
+  - {id: "0x39", name: reqWriteVolume, direction: client_to_detector, payload: "main volume 0-9, muted volume 0-9, flags", example: "AA DA E6 39 04 03 00 F2 9C AB", risk: persistent, status: verified, note: "the main volume shows in the high four bits of aux2"}
+  - {id: "0x37, 0x38, 0x3A-0x3D", name: other volume requests and replies, risk: persistent, status: inferred}
   - {id: "0x41", name: reqStartAlertData, direction: client_to_detector, example: "AA DA E4 41 01 AA AB", risk: read-only, status: verified}
-  - {id: "0x42", name: reqStopAlertData, direction: client_to_detector, risk: read-only, status: inferred}
+  - {id: "0x42", name: reqStopAlertData, direction: client_to_detector, example: "AA DA E6 42 01 AD AB", risk: read-only, status: verified}
   - {id: "0x43", name: respAlertData, direction: detector_to_client, payload_len: 7, status: verified}
-  - {id: "0x62", name: reqBatteryVoltage, direction: client_to_detector, risk: read-only, status: inferred}
-  - {id: "0x63", name: respBatteryVoltage, direction: detector_to_client, status: documented, scale: "byte 0 whole volts, byte 1 tenths", note: "ESP 3.016 page 39. Not yet captured, a meter check is open (question 97)"}
+  - {id: "0x62", name: reqBatteryVoltage, direction: client_to_detector, example: "AA DA E6 62 01 CD AB", risk: read-only, status: verified}
+  - {id: "0x63", name: respBatteryVoltage, direction: detector_to_client, example: "AA D6 EA 63 03 0D 3C 19 AB", status: verified, scale: "byte 0 whole volts, byte 1 hundredths", note: "13.60 V in the example. ESP 3.016 page 39 reads as tenths, which doesn't fit"}
+  - {id: "0x66", name: infV1Busy, direction: detector_to_client, payload: "ids of the requests still pending", example: "AA D8 EA 66 02 01 D5 AB", status: verified}
 
 display_data:
   status: verified
@@ -67,9 +69,9 @@ display_data:
     - {index: 2, name: signal bars, bits: "one per LED"}
     - {index: 3, name: band arrow image 1, bits: {"0x01": laser, "0x02": Ka, "0x04": K, "0x08": X, "0x10": MUTE LED, "0x20": front, "0x40": side, "0x80": rear}}
     - {index: 4, name: band arrow image 2}
-    - {index: 5, name: aux0, bits: {"0x01": soft mute}}
+    - {index: 5, name: aux0, bits: {"0x01": soft mute, "0x08": main display on}}
     - {index: 6, name: aux1, bits: {"bits 2-3": "sweep mode 1 All Bogeys, 2 Logic, 3 Advanced Logic"}}
-    - {index: 7, name: aux2, status: inferred}
+    - {index: 7, name: aux2, bits: {"0xF0": main volume, "0x0F": muted volume (inferred)}}
 
 alert_record:
   status: verified
@@ -95,7 +97,7 @@ gen1:
     - {packet: "0x43", note: "addressed to the requesting app (D6, once D4), not broadcast D8. Accept any destination", status: verified}
     - {packet: "0x43", note: "last byte 81 on the priority row, 01 on others. Bit 0 is not a photo radar type on V3", status: verified}
     - {packet: "0x31", note: "aux1 and aux2 always 00. The mode shows as the idle bogey letter", status: verified}
-    - {packet: "0x31", note: "aux0 bit 0 soft mute, bit 3 clear while the main display is off (meaning inferred), bit 4 Euro, bit 5 custom sweeps", status: verified}
+    - {packet: "0x31", note: "aux0 bit 0 soft mute, bit 3 main display on, bit 4 Euro, bit 5 custom sweeps", status: verified}
     - {packet: "0x34", note: "not echoed, 0 of 6. Other requests were echoed", status: verified}
     - {packet: "0x36", note: "USA 01 All Bogeys, 02 Logic, 03 Advanced Logic. Euro 01 K on, 02 K off", status: verified}
   mode_digits: {"77": "A All Bogeys", "18": "l Logic", "38": "L Advanced Logic", "3E": "U Euro K on", "1C": "u Euro K off", "39": "C Euro custom sweeps K on", "58": "c Euro custom sweeps K off"}

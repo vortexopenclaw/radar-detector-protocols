@@ -4,7 +4,7 @@ Works in connection with Valentine's ESP Serial Protocol. Valentine One, V1conne
 
 The first-generation Valentine One has no Bluetooth of its own. A V1connection LE module (V1C LE) plugs into it and carries the same ESP packets over Bluetooth LE. Read [the Valentine One Gen2 page](PROTOCOL.md) first. It covers framing, checksums, GATT, and every packet this page shares. This page covers only what is different on a Gen1.
 
-Each fact is tagged **Verified** (seen working on a real detector) or **Inferred** (from the published spec or a pattern, not yet confirmed). A heading tagged Verified covers everything under it. Things I don't know yet are in [`../OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md#valentine-one-gen1-through-a-v1connection-le).
+Each fact is tagged **Verified** (seen working on a real detector), **Inferred** (from the published spec or a pattern, not yet confirmed), **Documented by the manufacturer** (stated in the spec, linked), or **Recommendation** (our advice, built on the facts around it). A heading tagged Verified covers everything under it. Things I don't know yet are in [`../OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md#valentine-one-gen1-through-a-v1connection-le).
 
 Every hex example on this page was captured from our own Gen1, parked, with an Android HCI snoop log of Valentine's V1connection app. Every checksum was checked. The V1's serial number is never shown.
 
@@ -47,8 +47,8 @@ sequenceDiagram
 
 - The module advertised as `V1C-LE-` followed by four hex digits, the last two bytes of its address. Treat them like an address and don't publish yours.
 - **Match the name prefix `V1C-LE-` as well as `V1G2`.** A client that only looks for `V1G2`, or only the service UUID, may miss it. Whether the module advertises the ESP service UUID isn't in our capture, question 165. A third-party display found it by the name. Verified.
-- **The name doesn't say which V1 is behind it.** The same module ran a Gen2 (`V4.1039`) and the Gen1 (`V3.8945`). Send `reqVersion` and label the detector from the reply: `V3` Gen1, `V4` Gen2. Until the reply comes, call it just "V1". Verified for these two units. That every Gen1 starts `V3` is Inferred.
-- **Pick the detector, not the first module seen.** If a client supports both a `V1G2` and a `V1C-LE-`, connect the one the user chose. A setting that turns the module on or off with no hint leaves a Gen1 owner with nothing connected. Inferred.
+- **The name doesn't say which V1 is behind it.** The same module ran a Gen2 (`V4.1039`) and the Gen1 (`V3.8945`). Send `reqVersion` and label the detector from the reply: `V3` Gen1, `V4` Gen2. Until the reply comes, call it just "V1". Verified for these two units. A first-generation V1 has a version below `V4.0000`, per [page 17 of ESP 3.016](https://github.com/ValentineResearch/AndroidESPLibrary2/blob/50fe7ba105b10adc69f29ac74053a17e3066c6e4/Specification/ESP%20Specification%203_016.pdf#page=17). Documented by the manufacturer.
+- **Pick the detector, not the first module seen.** If a client supports both a `V1G2` and a `V1C-LE-`, connect the one the user chose. A setting that turns the module on or off with no hint leaves a Gen1 owner with nothing connected. Recommendation.
 - The module can fail to advertise while plugged into a Gen1. Ours gave no scan hits for 10 minutes, then advertised and worked after it was moved to a Gen2 and back. The cause is question 156.
 
 ## Starting alert data (Verified)
@@ -70,17 +70,17 @@ The Gen1 doesn't queue requests while it's busy. During the start-up burst it an
 +2.186   RX  respAlertData, count 0
 ```
 
-- The `infV1Busy` payload grew by one ID for each request it held: `41`, then `41 01`, then `41 01 41`. That it lists the requests the V1 is still working on is Inferred.
+- The `infV1Busy` payload grew by one ID for each request it held: `41`, then `41 01`, then `41 01 41`. It lists the requests the V1 is still working on. Verified.
 - **Only the fourth `reqStartAlertData` started the rows**, 0.9 s after the busy frames stopped. V1connection happened to send it again. Verified, V3.8945.
 - The Gen2 through the same module sent its first empty table 0.56 s after the first request, with no busy reply for `41`. Verified.
-- **A client must resend `reqStartAlertData` every 1 to 2 s until the first `43` frame arrives.** An empty table counts. The V1 echoes your own request back with your origin, and the echo doesn't count. Inferred, from the drop above. A third-party display that sent it once showed no K or Ka on the Gen1, while laser, which comes from display data, still showed. Verified on the bench. That the dropped request was the cause is Inferred.
-- The same applies to other requests in the burst. That display needed 3 tries for `respVersion`. Inferred for the rest: resend any request whose reply you need until it comes.
-- **Don't hold up start-up for an optional reply.** V1connection sent no volume request (`37`) to the Gen1, and whether the Gen1 answers one isn't known, question 167. A third-party display held its start-up until a volume reply came, asking every 2 s. On a Gen1 that never answers, it would wait for good. Inferred. Wait only for display data and `respVersion`.
+- **A client must resend `reqStartAlertData` every 1 to 2 s until the first `43` frame arrives.** An empty table counts. The V1 echoes your own request back with your origin, and the echo doesn't count. Recommendation. A third-party display that sent it once showed no K or Ka on the Gen1, while laser, which comes from display data, still showed. Verified on the bench. That the dropped request was the cause is Inferred.
+- The same applies to other requests in the burst. That display needed 3 tries for `respVersion`. Resend any request whose reply you need until it comes. Recommendation.
+- **Don't hold up start-up for an optional reply.** V1connection sent no volume request (`37`) to the Gen1, and whether the Gen1 answers one isn't known, question 167. A third-party display held its start-up until a volume reply came, asking every 2 s. On a Gen1 that never answers, it would wait for good. Wait only for display data and `respVersion`. Recommendation.
 
 ## Who the frames are addressed to
 
 - Display data goes to broadcast (`D8`), as on the Gen2. Verified.
-- **Alert table rows went to the requesting app, not to broadcast.** `43` rows were addressed `D6` (ID 6, V1connection) in the first two sessions, and `D4` (ID 4) in the third, though the app still sent as ID 6. The Gen2 sent them to `D8`. Verified as sent. Why the third session used `D4` is question 157. **Accept `43` rows whatever the destination.** Inferred.
+- **Alert table rows went to the requesting app, not to broadcast.** `43` rows were addressed `D6` (ID 6, V1connection) in the first two sessions, and `D4` (ID 4) in the third, though the app still sent as ID 6. The Gen2 sent them to `D8`. Verified as sent. Why the third session used `D4` is question 157. **Accept `43` rows whatever the destination.** Recommendation.
 - `respVersion` and `respUserBytes` went to `D6`. Verified.
 - The V1 echoed the app's own requests back with origin `E6`, as on the Gen2: `reqVersion`, `reqStartAlertData`, `reqChangeMode`, `reqWriteUserBytes`, `reqFactoryDefault`, and the main display requests. Verified. **`reqMuteOn` was never echoed**, 0 of 6. Verified as not seen.
 
@@ -113,7 +113,7 @@ AA D6 EA 02 08 56 33 2E 38 39 34 35 05 AB
                                     05      checksum
 ```
 
-The first letter is `V` for the V1, as on the Gen2. A version starting `V3` is a Gen1, `V4` a Gen2. Inferred from our two units.
+The first letter is `V` for the V1, as on the Gen2. A version starting `V3` is a Gen1, `V4` a Gen2. See Finding the module.
 
 ### `31` infDisplayData (Verified)
 
@@ -122,7 +122,7 @@ Same 8 payload bytes as the Gen2. What differs:
 | Offset | Size | Field | On the Gen1 |
 |---|---|---|---|
 | 5 | 1 | bogey image 1 | at idle, the mode letter. See Mode digits. On laser, `49`, three bars |
-| 10 | 1 | aux0 | bit 0 soft mute, bit 3 clear while the main display was off, bit 4 Euro, bit 5 custom sweeps |
+| 10 | 1 | aux0 | bit 0 soft mute, bit 3 main display on, bit 4 Euro, bit 5 custom sweeps |
 | 11 | 1 | aux1 | `00` always. The Gen2's mode bits aren't here |
 | 12 | 1 | aux2 | `00` always |
 
@@ -180,7 +180,7 @@ AA D8 EA 31 09 58 58 00 00 00 3C 00 00 92 AB      c
 
 Add 1 for soft mute: `3D` is Euro with custom sweeps, soft muted. Bit 4 is Euro and bit 5 is custom sweeps.
 
-- **Bit 3 was clear while the main display was off.** aux0 read `35` in all 51 packets between `reqTurnOffMainDisplay` and `reqTurnOnMainDisplay`, about 3.8 s apart, and `3D` before and after. Verified as bytes. That bit 3 means main display on is Inferred.
+- **Bit 3 was clear while the main display was off.** aux0 read `35` in all 51 packets between `reqTurnOffMainDisplay` and `reqTurnOnMainDisplay`, about 3.8 s apart, and `3D` before and after. Verified. Bit 3 means the main display is on.
 - Bit 2 was set in every packet except 42 right after the V1 powered up, which read `3B`. What bits 1 and 2 mean is open, question 158.
 
 ### `43` respAlertData (Verified)
@@ -213,7 +213,7 @@ AA D6 EA 43 08 00 00 00 00 00 00 00 B5 AB      count 0
 
 - **Count 0 is not an alert.** Empty tables came at idle from about one a second to several a second, during mode changes, and during laser. Verified. Clear your radar list on one. Never show it as an alert with a bogey count of 0.
 
-- **The last byte was `81` on the priority row and `01` on every other row.** Bit 0 was set on every row we saw, with no photo radar source. On the Gen2 bits 0 to 3 are the photo radar type (4.1037 and newer). Ignore them on V3 firmware. Inferred. The reference decoder reads bit 0 here as photo type 1, so don't trust its `photo` field on a Gen1.
+- **The last byte was `81` on the priority row and `01` on every other row.** Bit 0 was set on every row we saw, with no photo radar source. On the Gen2 bits 0 to 3 are the photo radar type (4.1037 and newer). Ignore them on V3 firmware. The reference decoder reads bit 0 here as photo type 1, so don't trust its `photo` field on a Gen1.
 - Up to three rows seen: K 24.157 with Ka 34.669 and 34.674.
 - Band and arrow bits matched the display data: K front `24`, side `44`, rear `84`, Ka rear `82`.
 - **The display data band bits are the union of every alert.** With a K row and two Ka rows, all rear, the display read band images `86 84`: K and Ka lit together, Ka blinking. With laser front and rear on top, it read `A7 06`. Verified, Gen1 V3.8945. So a client that takes the band or the arrows from display data can show a K as Ka, or give a radar alert the laser's arrows. Take band, frequency, and arrows for each radar alert from its `43` row, and only laser from display data.
@@ -238,7 +238,7 @@ AA DA E6 36 02 03 A5 AB      Advanced Logic
 - The idle digit changed within the same second each time. The V1 echoed each request.
 - **Nothing else shows in between.** After `reqChangeMode 02` the Gen1 sent `infV1Busy 36` four times and empty tables, and the digit went straight from `39` (`C`) to `58` (`c`) 0.6 s after the write. Verified, 2 of 2 in Euro. Keep showing the last mode letter until a new one comes. Only the seven letters in Mode digits are modes. Ignore any other digit, and every digit while a band is lit.
 - **In Euro, `02` turns K off.** A client with USA mode buttons (All Bogeys, Logic, Advanced Logic) must read the region first, from aux0 bit 4, and offer K on and K off instead. Verified, see the table.
-- Check the result in the next idle digit. Don't show the new mode before the V1 does. Inferred.
+- Check the result in the next idle digit. Don't show the new mode before the V1 does. Recommendation.
 
 ### `13` reqWriteUserBytes and `12` respUserBytes (Verified)
 
@@ -266,7 +266,7 @@ AA DA E6 13 07 BF FF F7 FF FF FF 36 AB         reqWriteUserBytes, 0.163 s later
 AA D6 EA 12 07 BF FF F7 FF FF FF 35 AB         respUserBytes, 0.566 s later
 ```
 
-- **Risky.** It resets every user setting before the new bytes go in. A client that wants to change one setting should read the six bytes, change the bits, and write them back, with no factory reset. Inferred.
+- **Risky.** It resets every user setting before the new bytes go in. A client that wants to change one setting should read the six bytes, change the bits, and write them back, with no factory reset. Recommendation.
 - The bytes went from `BE BF F5` to `BF FF F7` when K rear mute and Euro were turned off in the app. That byte 1 bit 6 is K rear mute is Inferred. Byte 0 bit 0 also changed.
 
 ### `32` and `33` main display off and on

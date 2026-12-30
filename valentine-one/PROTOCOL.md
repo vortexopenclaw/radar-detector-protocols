@@ -71,13 +71,13 @@ A healthy idle V1 sends display packets many times a second. Silence means a set
 Service `92a0aff4-9e05-11e2-aa59-f23c91aec05e`:
 
 - **V1out short** `92a0b2ce-9e05-11e2-aa59-f23c91aec05e`. Notify. Packets up to 20 bytes. Verified.
-- **V1out long** `92a0b4e0-9e05-11e2-aa59-f23c91aec05e`. Notify. Longer packets in chunks. Inferred.
+- **V1out long** `92a0b4e0-9e05-11e2-aa59-f23c91aec05e`. Notify. For longer packets. Verified present, no packet seen on it.
 - **ClientOut short** `92a0b6d4-9e05-11e2-aa59-f23c91aec05e`. Write without response. Verified.
-- **ClientOut long** `92a0b8d2-9e05-11e2-aa59-f23c91aec05e`. Write, in chunks. Inferred.
+- **ClientOut long** `92a0b8d2-9e05-11e2-aa59-f23c91aec05e`. Write without response. For longer packets. Verified present, never written.
 
 Some older notes give the short notify UUID as `92a0b2d4...`. That's a typo. Use `92a0b2ce`.
 
-Long packets go in chunks of up to 20 bytes with a chunk number and count in the first byte. See the Bluetooth Addendum. Everything a display needs fits in short packets. Inferred.
+Everything a display needs fits in short packets. For the long ones, see the Bluetooth Addendum.
 
 ## Framing (Verified)
 
@@ -90,29 +90,32 @@ AA  dest  origin  id  len  payload...  checksum  AB
 - `len` counts the payload plus the checksum byte.
 - Checksum: low 8 bits of the sum of every byte from `AA` through the last payload byte.
 - Payload bytes can be `AA`. Accept a frame only when length, checksum, and `AB` all agree, otherwise drop one byte and resync.
-- Device IDs: the V1 is `0x0A`, `0x08` is broadcast, 3, 4, and 5 are for third-party devices. Inferred. A client sending as ID 4 starts its frames `AA DA E4`. Verified.
-- Ignore frames whose origin is your own ID. The V1 echoed `reqVersion` and `reqStartAlertData` back on V1out short. Verified.
+- Device IDs: the V1 is `0x0A` and broadcast is `0x08`. Verified. IDs 3, 4, and 5 are for third-party devices, per [page 11 of ESP 3.016](https://github.com/ValentineResearch/AndroidESPLibrary2/blob/50fe7ba105b10adc69f29ac74053a17e3066c6e4/Specification/ESP%20Specification%203_016.pdf#page=11). Documented by the manufacturer. Valentine's V1connection app sends as ID 6, so its frames start `AA DA E6`. A client sending as ID 4 starts its frames `AA DA E4`. Verified.
+- Ignore frames whose origin is your own ID. The V1 echoes requests back on V1out short. Verified.
 
 ## Message reference
 
 See the spec for the full packet set. Full list with risk classes in `opcodes.yaml`. The entries below cover what has been seen on a real V1 Gen2, described in our own words. Offsets count from the `AA`. Every packet is `AA`, `dest`, `origin`, `id`, `len`, payload, checksum, `AB`. See Framing.
 
-Every hex example below comes from a third-party display's logs of a real V1 Gen2 on firmware V4.1039, with checksums checked. Reference code: [`../clients/valentine-one/`](../clients/valentine-one/client.py).
+Every hex example below comes from a real V1 Gen2 on firmware V4.1039, with checksums checked. Frames with `E4` or `D4` come from a third-party display's logs, and frames with `E6` or `D6` from V1connection. Reference code: [`../clients/valentine-one/`](../clients/valentine-one/client.py).
 
 | Id | Name | Direction | Captured example |
 |---|---|---|---|
 | `01` | reqVersion | phone to V1 | `AA DA E4 01 01 6A AB` |
 | `41` | reqStartAlertData | phone to V1 | `AA DA E4 41 01 AA AB` |
-| `42` | reqStopAlertData | phone to V1 | No captured example yet |
-| `34`, `35` | reqMuteOn, reqMuteOff | phone to V1 | No captured example yet |
-| `36` | reqChangeMode | phone to V1 | No captured example yet |
-| `11`, `13` | reqUserBytes, reqWriteUserBytes | phone to V1 | No captured example yet |
-| `62` | reqBatteryVoltage | phone to V1 | No captured example yet |
+| `42` | reqStopAlertData | phone to V1 | `AA DA E6 42 01 AD AB` |
+| `34`, `35` | reqMuteOn, reqMuteOff | phone to V1 | `AA DA E6 34 01 9F AB` |
+| `36` | reqChangeMode | phone to V1 | `AA DA E6 36 02 01 A3 AB` |
+| `32`, `33` | reqTurnOffMainDisplay, reqTurnOnMainDisplay | phone to V1 | `AA DA E6 32 02 01 9F AB` |
+| `39` | reqWriteVolume | phone to V1 | `AA DA E6 39 04 03 00 F2 9C AB` |
+| `11`, `13` | reqUserBytes, reqWriteUserBytes | phone to V1 | `AA DA E6 11 01 7C AB` |
+| `62` | reqBatteryVoltage | phone to V1 | `AA DA E6 62 01 CD AB` |
 | `02` | respVersion | V1 to phone | `AA D4 EA 02 08 56 34 2E 31 30 33 39 F7 AB` |
 | `31` | infDisplayData | V1 to phone | `AA D8 EA 31 09 98 98 00 00 00 2C C8 33 FD AB` |
 | `43` | respAlertData | V1 to phone | `AA D8 EA 43 08 11 87 75 A5 B1 42 80 DC AB` |
-| `12` | respUserBytes | V1 to phone | No captured example yet |
-| `63` | respBatteryVoltage | V1 to phone | No captured example yet |
+| `12` | respUserBytes | V1 to phone | `AA D6 EA 12 07 9E E7 EA 7F FF FF 6F AB` |
+| `63` | respBatteryVoltage | V1 to phone | `AA D6 EA 63 03 0D 3C 19 AB` |
+| `66` | infV1Busy | V1 to phone | `AA D8 EA 66 02 01 D5 AB` |
 | `04` | respSerialNumber | V1 to phone | never published |
 
 ### Phone to V1
@@ -158,7 +161,12 @@ AA DA E4 41 01 AA AB
 
 Phone to V1. No payload. Same layout as `01`, with id `34` or `35`. The result shows in display data, see Mute.
 
-No captured example yet on the Gen2. The display that made these logs sent both but didn't log the bytes, and the V1 didn't echo them. The [Gen1 page](GEN1.md#message-reference) has a captured `reqMuteOn`.
+The V1 echoes both. Verified.
+
+```text
+AA DA E6 34 01 9F AB      reqMuteOn. V1connection
+AA DA E6 35 01 A0 AB      reqMuteOff. V1connection
+```
 
 #### `36` reqChangeMode (Verified)
 
@@ -172,11 +180,61 @@ Phone to V1. Payload one byte: `1` All Bogeys, `2` Logic, `3` Advanced Logic, **
 | 4 | 1 | len | `02` |
 | 5 | 1 | mode | `01`, `02`, or `03` |
 
-No captured example yet on the Gen2. The [Gen1 page](GEN1.md#36-reqchangemode-verified) has captured frames.
+```text
+AA DA E6 36 02 01 A3 AB      All Bogeys. V1connection
+```
 
-#### Other requests (Inferred, from the spec)
+#### `42` reqStopAlertData (Verified)
 
-`42` reqStopAlertData, `11` reqUserBytes, `13` reqWriteUserBytes, `62` reqBatteryVoltage, `03` serial number request, `32` and `33` main display off and on, `37` to `3D` volume. No captured example yet. User byte writes passed through from a phone app worked. Verified.
+Phone to V1. No payload. The `43` rows stop. Send `41` to start them again.
+
+```text
+AA DA E6 42 01 AD AB      V1connection
+```
+
+#### `32` and `33` main display off and on (Verified)
+
+Phone to V1. Bit 3 of aux0 in the display data follows: clear while the main display is off, set while it's on.
+
+```text
+AA DA E6 32 02 01 9F AB                       main display off. V1connection
+AA D8 EA 31 09 98 98 00 00 00 24 C8 30 F2 AB
+                              24              aux0 bit 3 clear
+AA DA E6 33 01 9E AB                          main display on
+```
+
+- The `01` byte after `32` keeps the Bluetooth light on, per [page 29 of ESP 3.016](https://github.com/ValentineResearch/AndroidESPLibrary2/blob/50fe7ba105b10adc69f29ac74053a17e3066c6e4/Specification/ESP%20Specification%203_016.pdf#page=29). Documented by the manufacturer.
+
+#### `39` reqWriteVolume (Verified)
+
+Phone to V1. Payload three bytes: main volume 0 to 9, muted volume 0 to 9, and a flags byte.
+
+```text
+AA DA E6 39 04 03 00 F2 9C AB      main volume 3. aux2 then reads 30
+AA DA E6 39 04 00 00 F2 99 AB      main volume 0. aux2 then reads 00
+```
+
+- The new main volume shows in the high four bits of aux2 in the display data.
+- The flags are on [page 32 of ESP 3.016](https://github.com/ValentineResearch/AndroidESPLibrary2/blob/50fe7ba105b10adc69f29ac74053a17e3066c6e4/Specification/ESP%20Specification%203_016.pdf#page=32). One of them saves the volume across a power cycle. Documented by the manufacturer.
+
+#### `11` reqUserBytes (Verified)
+
+Phone to V1. No payload. Reply: `12` with the six user bytes.
+
+```text
+AA DA E6 11 01 7C AB                      V1connection
+AA D6 EA 12 07 9E E7 EA 7F FF FF 6F AB    the six bytes: 9E E7 EA 7F FF FF
+```
+
+#### `62` reqBatteryVoltage (Verified)
+
+Phone to V1. No payload. Reply: `63`.
+
+#### Other requests
+
+- `13` reqWriteUserBytes. Writes passed through from a phone app worked. Verified.
+- `03` serial number request. The V1 answers with `04`. Verified. Never publish a serial number.
+- `37`, `38`, and `3A` to `3D` are the other volume packets in the spec. Inferred.
 
 ### V1 to phone
 
@@ -184,7 +242,7 @@ All on V1out short `92a0b2ce`, notify.
 
 #### Request echo (Verified)
 
-The V1 sends your own request back on V1out short, with your origin. Seen for `01` and `41`. Ignore frames whose origin is your own ID.
+The V1 sends your own request back on V1out short, with your origin. Seen for `01`, `34`, `35`, `39`, and `41`. Ignore frames whose origin is your own ID.
 
 ```text
 AA DA E4 01 01 6A AB      your reqVersion, 0 ms before the respVersion
@@ -227,9 +285,9 @@ V1 to phone, about 15 a second whether or not anyone asked, to broadcast (`D8`).
 | 7 | 1 | bar graph | one bit per LED |
 | 8 | 1 | band image 1 | laser `01`, Ka `02`, K `04`, X `08`, **MUTE LED `10`**, front `20`, side `40`, rear `80` |
 | 9 | 1 | band image 2 | blinking parts differ from image 1 |
-| 10 | 1 | aux0 | bit 0 soft mute (button or ESP request) |
+| 10 | 1 | aux0 | bit 0 soft mute (button or ESP request), bit 3 main display on |
 | 11 | 1 | aux1 | bits 2 and 3: `1` All Bogeys, `2` Logic, `3` Advanced Logic. `00` on a Gen1, which shows the mode in the idle bogey digit, see [the Gen1 page](GEN1.md#mode-digits-verified) |
-| 12 | 1 | aux2 | volumes on newer firmware. Inferred |
+| 12 | 1 | aux2 | high four bits main volume. Low four bits muted volume, Inferred |
 | 13 | 1 | checksum | |
 
 ```text
@@ -239,7 +297,7 @@ AA D8 EA 31 09 98 98 00 00 00 2C C8 33 FD AB
                         00 00                  no band, no arrow, MUTE LED off
                               2C               aux0 bit 0 clear: not soft muted
                                  C8            aux1 bits 2 and 3 = 2: Logic
-                                    33         aux2
+                                    33         aux2: main volume 3
                                        FD      checksum. Idle
 ```
 
@@ -275,7 +333,7 @@ V1 to phone, after `41`, one alert table row per packet.
 | 8 | 1 | front | front signal, 0 to 255 |
 | 9 | 1 | rear | rear signal, 0 to 255 |
 | 10 | 1 | band and direction | as the display image, but `10` is Ku here |
-| 11 | 1 | flags | bit 7 priority, bit 6 junk (4.1032 and newer). Bits 0 to 3 photo radar type (4.1037 and newer), Inferred. **Ignore bits 0 to 3 on older firmware:** a Gen1 sets bit 0 on every row, Verified |
+| 11 | 1 | flags | bit 7 priority, bit 6 junk (4.1032 and newer). Bits 0 to 3 photo radar type (4.1037 and newer), Documented by the manufacturer. **Ignore bits 0 to 3 on older firmware:** a Gen1 sets bit 0 on every row, Verified |
 | 12 | 1 | checksum | |
 
 ```text
@@ -323,13 +381,40 @@ Rules for a display (Verified):
 - Count 0 is the all clear, not an alert.
 - Take each radar alert's band and arrows from its row. The display's band bits are the union of every alert. Verified on the Gen1.
 
-Photo radar types per the spec: MRCT, DriveSafe 3D, DriveSafe 3DHD, Redflex Halo, Redflex NK7, Ekin, and Gatso RT4 (4.1039). They show as K band in the band bits. Each must be turned on in the user bytes. Inferred.
+Photo radar types, per [page 38 of ESP 3.016](https://github.com/ValentineResearch/AndroidESPLibrary2/blob/50fe7ba105b10adc69f29ac74053a17e3066c6e4/Specification/ESP%20Specification%203_016.pdf#page=38): MRCT, DriveSafe type 1 and type 2, Redflex Halo, Redflex NK7, Ekin, and Gatso RT4 (4.1039). Documented by the manufacturer. They show as K band in the band bits. Each must be turned on in the user bytes. Inferred.
 
-#### Other replies (Inferred, from the spec)
+#### `63` respBatteryVoltage (Verified)
 
-`12` respUserBytes, `63` respBatteryVoltage, `04` serial number reply. No captured example yet. A display that sent `62` many times logged no `63`. Never publish a serial number.
+V1 to phone, after `62`. Two payload bytes: whole volts, then **hundredths**.
 
-**`63` respBatteryVoltage scale.** Two payload bytes: whole volts, then tenths. Volts = first byte + second byte / 10. The worked example on [page 39 of ESP 3.016](https://github.com/ValentineResearch/AndroidESPLibrary2/blob/50fe7ba105b10adc69f29ac74053a17e3066c6e4/Specification/ESP%20Specification%203_016.pdf#page=39) only fits tenths. Documented by the manufacturer. Whether a V1 Gen2 reading matches a meter is still open, question 97.
+| Offset | Size | Field | Values/meaning |
+|---|---|---|---|
+| 3 | 1 | id | `63` |
+| 4 | 1 | len | `03` |
+| 5 | 1 | whole volts | |
+| 6 | 1 | hundredths | 0 to 99 |
+| 7 | 1 | checksum | |
+
+```text
+AA D6 EA 63 03 0D 3C 19 AB
+               0D             13
+                  3C          60 hundredths: 13.60 V
+```
+
+- **Don't use tenths.** The example on [page 39 of ESP 3.016](https://github.com/ValentineResearch/AndroidESPLibrary2/blob/50fe7ba105b10adc69f29ac74053a17e3066c6e4/Specification/ESP%20Specification%203_016.pdf#page=39) reads as tenths, but the second byte runs past 9 and rolls over at 100: `0D 5E` is 13.94 V and `0E 0B` is 14.11 V. Volts = first byte + second byte / 100.
+
+#### `66` infV1Busy (Verified)
+
+V1 to phone, broadcast. The payload lists the IDs of the requests the V1 hasn't finished yet.
+
+```text
+AA D8 EA 66 02 01 D5 AB
+               01             reqVersion is still pending
+AA D8 EA 66 03 62 01 38 AB
+               62 01          reqBatteryVoltage and reqVersion are still pending
+```
+
+- Resend a request only when its ID isn't in the list and no reply came.
 
 ## Mute
 
@@ -338,7 +423,7 @@ Photo radar types per the spec: MRCT, DriveSafe 3D, DriveSafe 3DHD, Redflex Halo
 - **Logic and Auto Mute end differently** after `reqMuteOff` on 4.1039 and newer. A Logic mute stays overridden until the V1 stops tracking every alert. Auto Mute stays off only until a new alert is found or tracking ends, so it can resume sooner. For 4.1031 to 4.1038 the spec describes only the Logic override. [Page 30 of ESP 3.016](https://github.com/ValentineResearch/AndroidESPLibrary2/blob/50fe7ba105b10adc69f29ac74053a17e3066c6e4/Specification/ESP%20Specification%203_016.pdf#page=30) gives both end conditions. Documented by the manufacturer. Our test unit runs 4.1039. How it behaves with an overlapping alert hasn't been captured, question 95.
 - The V1's own button mutes but never unmutes. Verified.
 - **Mute needs two bits.** Soft mute is aux0 bit 0. Automatic mutes (rear mute, K muting) only light the MUTE LED, bit 4 of the band image. Read both, or an auto-muted alert looks unmuted. Verified.
-- Mute source bits in aux1 changed meaning in 4.1039. Check the spec against the firmware version. Inferred.
+- Mute source bits in aux1 changed meaning in 4.1039. Check the table on [page 28 of ESP 3.016](https://github.com/ValentineResearch/AndroidESPLibrary2/blob/50fe7ba105b10adc69f29ac74053a17e3066c6e4/Specification/ESP%20Specification%203_016.pdf#page=28) against the firmware version. Documented by the manufacturer.
 - No lockouts in the detector. Apps do them. Verified.
 
 ## Settings (Inferred)
@@ -349,7 +434,7 @@ Photo radar types per the spec: MRCT, DriveSafe 3D, DriveSafe 3DHD, Redflex Halo
 
 ## Quirks
 
-- The V1 may answer busy, not processed, unsupported, or data error. Inferred. A busy Gen1 dropped `reqStartAlertData`, and it needed several tries. Verified. Resend a request until its reply comes, not just once, and space the tries 1 to 2 s apart.
+- The V1 can answer busy, see `66`. The spec also has not processed, unsupported, and data error replies, never seen here. A busy Gen1 dropped `reqStartAlertData`, and it needed several tries. Verified. Resend a request until its reply comes, not just once, and space the tries 1 to 2 s apart.
 - A phone app with its own low-speed muting can re-mute an alert you just unmuted through a relay. That's the app. Verified.
 - A relay that forwards raw bytes both ways works with a common V1 app, including settings changes. Verified.
 - On an ESP32, turning Wi-Fi on and off at boot made the V1 link go silent minutes later. That's an ESP32 coexistence issue, not the V1. Verified.

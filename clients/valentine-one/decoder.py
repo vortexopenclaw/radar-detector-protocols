@@ -16,6 +16,8 @@ REQ_VERSION, RESP_VERSION = 0x01, 0x02
 INF_DISPLAY_DATA = 0x31
 REQ_MUTE_ON, REQ_MUTE_OFF = 0x34, 0x35
 REQ_START_ALERT_DATA, RESP_ALERT_DATA = 0x41, 0x43
+REQ_BATTERY_VOLTAGE, RESP_BATTERY_VOLTAGE = 0x62, 0x63
+INF_V1_BUSY = 0x66
 
 # Band and arrow bits, the same in the display image and the alert row.
 BAND_BITS = {0x01: "Laser", 0x02: "Ka", 0x04: "K", 0x08: "X"}
@@ -130,6 +132,10 @@ def decode(fr):
         out.update(decode_alert(p))
     elif pid == RESP_VERSION:
         out.update(type="version", version=p.decode("ascii", "replace"))
+    elif pid == RESP_BATTERY_VOLTAGE:
+        out.update(type="battery", volts=round(p[0] + p[1] / 100, 2))  # hundredths, not the spec's tenths
+    elif pid == INF_V1_BUSY:
+        out.update(type="busy", pending=["%02X" % i for i in p])  # ids of requests not finished yet
     else:
         out.update(type="other", payload=p.hex(" ").upper())
     return out

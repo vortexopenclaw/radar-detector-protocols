@@ -3,7 +3,7 @@
 #   a real V1 Gen1 (firmware V3.8945) through a V1connection LE module. None are made up.
 # source: where the frame came from. Every checksum was checked.
 #   display = a third-party display that reads the V1 over Bluetooth LE and logs sampled raw frames (Gen2)
-#   snoop = Android HCI snoop log of V1connection (Gen1)
+#   snoop = Android HCI snoop log of V1connection (Gen1 and Gen2)
 # The examples in Valentine's ESP Specification are not used here.
 # expect: fields the decoder in clients/valentine-one/decoder.py must return. Only the listed keys are checked.
 schema_version: 1
@@ -133,6 +133,67 @@ frames:
     source: snoop
     hex: "AA DA E6 14 01 7F AB"
     expect: {type: other, id: "14", origin: 6, payload: ""}
+  # ---- V1connection on a Gen2
+  - name: reqBatteryVoltage from V1connection
+    model: V1 Gen2
+    source: snoop
+    hex: "AA DA E6 62 01 CD AB"
+    expect: {type: other, id: "62", origin: 6, payload: ""}
+  - name: battery voltage, second byte in hundredths
+    model: V1 Gen2
+    source: snoop
+    hex: "AA D6 EA 63 03 0D 3C 19 AB"
+    expect: {type: battery, dest: 6, origin: 10, volts: 13.6}
+  - name: battery voltage 13.94, too big for tenths
+    model: V1 Gen2
+    source: snoop
+    hex: "AA D6 EA 63 03 0D 5E 3B AB"
+    expect: {type: battery, volts: 13.94}
+  - name: busy, one request pending
+    model: V1 Gen2
+    source: snoop
+    hex: "AA D8 EA 66 02 01 D5 AB"
+    expect: {type: busy, dest: 8, pending: ["01"]}
+  - name: busy, two requests pending
+    model: V1 Gen2
+    source: snoop
+    hex: "AA D8 EA 66 03 62 01 38 AB"
+    expect: {type: busy, pending: ["62", "01"]}
+  - name: reqStopAlertData from V1connection
+    model: V1 Gen2
+    source: snoop
+    hex: "AA DA E6 42 01 AD AB"
+    expect: {type: other, id: "42", payload: ""}
+  - name: main display off from V1connection
+    model: V1 Gen2
+    source: snoop
+    hex: "AA DA E6 32 02 01 9F AB"
+    expect: {type: other, id: "32", payload: "01"}
+  - name: display data while the main display is off, volume 3
+    model: V1 Gen2
+    source: snoop
+    hex: "AA D8 EA 31 09 98 98 00 00 00 24 C8 30 F2 AB"
+    expect: {type: display, soft_mute: false, sweep: Logic, aux: [36, 200, 48]}
+  - name: main display on from V1connection
+    model: V1 Gen2
+    source: snoop
+    hex: "AA DA E6 33 01 9E AB"
+    expect: {type: other, id: "33", payload: ""}
+  - name: volume 0 from V1connection
+    model: V1 Gen2
+    source: snoop
+    hex: "AA DA E6 39 04 00 00 F2 99 AB"
+    expect: {type: other, id: "39", payload: "00 00 F2"}
+  - name: volume 3 from V1connection
+    model: V1 Gen2
+    source: snoop
+    hex: "AA DA E6 39 04 03 00 F2 9C AB"
+    expect: {type: other, id: "39", payload: "03 00 F2"}
+  - name: user bytes
+    model: V1 Gen2
+    source: snoop
+    hex: "AA D6 EA 12 07 9E E7 EA 7F FF FF 6F AB"
+    expect: {type: other, id: "12", dest: 6, payload: "9E E7 EA 7F FF FF"}
 
 # Notifications as they arrived, one frame each.
 streams:
