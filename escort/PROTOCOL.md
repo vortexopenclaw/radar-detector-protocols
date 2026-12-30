@@ -252,7 +252,8 @@ F5 02 A3 00         detector: accepted. Mute and settings now work
 ```
 
 - See [Computing the login answers](../CONCEPTS.md#computing-the-login-answers) for `A4`.
-- Keep answering any later `A1`. The Redline 360c sends a new one now and then. Verified.
+- **The login lapses after about 5 seconds, over and over.** With a third-party client, the Redline 360c sends a new `A1` about every 6.5 seconds. Answer each one. Verified.
+- **A command sent while the login has lapsed is dropped.** You get `A1` and `F5 02 A3 01` instead of the reply, for mute and any other command. Answer the `A1`, wait for `F5 02 A3 00`, and send the command again. Stop when its reply arrives, such as the `9E 01` echo for mute. An ESP32 display that does this got every mute echoed, usually in about a second. Verified with no alert active.
 - The full login also proves the detector is real. Use it if you want that check.
 
 ## Message reference
@@ -1382,6 +1383,7 @@ F5 06 A9 01 08 38 3F 00
 ## Mute
 
 - **`F5 02 9E 01` mutes** the Redline 360c and MaxCam 360c during a live alert. The detector echoes the frame. Verified.
+- **Redline 360c, third-party client:** no echo means the mute was dropped, not that the alert can't be muted. See [Short login](#short-login-redline-360c) for the retry. Verified.
 - **Redline 360c: no unmute.** `9E 00` is echoed, but status stays `07` and the alert stays muted. Verified.
 - **MaxCam 360c:** `9E 00` is echoed. Whether it unmutes is open. Expect the Redline 360c's behavior. Inferred.
 - **Max 360 Mk II:** `9E 01` mutes. Echo about 160 ms after the write and `99 07` about 190 ms after it. Verified. `9E 00` was echoed twice and ignored: status stayed `07` and the alert stayed muted, the same as the Redline 360c. Verified. No error frame came back.

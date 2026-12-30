@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.21.2 (2026-12-30)
+
+- `escort/PROTOCOL.md`: the Redline 360c's login lapses every few seconds with a third-party client, and a command sent in that gap is dropped. Added how to retry it.
+
 ## 0.21.1 (2026-12-30)
 
 - `CONCEPTS.md`: the login section now links esclib for how the answers are computed, instead of explaining it here.
