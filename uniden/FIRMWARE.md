@@ -86,7 +86,7 @@ The result is ARM Cortex-M Thumb code that starts at address 0, with the usual t
 | A setting the menu has | Settings file | No firmware needed. [R3 map](SETTINGS-FILE.md#settings-map-r3), [R7 map](SETTINGS-FILE.md#settings-map-r7) |
 | Cameras | `GDB` | Plain records, below. Editing one can't affect the radar code |
 | Menu and screen text | `MAI` | Plain text that ends in a zero byte. New text has to fit in the same space |
-| Logo, icons, fonts | `MAI` | Plain bitmaps. Offsets for the R7 are in the toolkit, Inferred |
+| Logo, icons, fonts | `MAI` | Plain bitmaps |
 | Factory defaults | `MAI` | Set by code, not by a table. They only apply when a reset runs, Inferred |
 | Alert and mute behavior | `MAI` | Code changes |
 | Radar ranges | `DSP` | A table, below. Untested here, and easy to break detection with |
@@ -119,8 +119,7 @@ The radar block has a table of 16-byte records: a type, the low and high frequen
 
 - R3 UI firmware 159, 165, and 166 have the same 23 ranges, including one for each of the 10 Ka segments.
 - R7 UI firmware 153 has 30 ranges, including some that start at 23.899 GHz for K Extended.
-- Leave the type and tuner value alone. The scan code depends on them, Inferred.
-- More than one mode can share a record, so one edit can affect several modes, Inferred.
+- Leave the type and tuner value alone.
 
 ## Settings, resets, and updates
 
@@ -133,6 +132,6 @@ The radar block has a table of 16-byte records: a type, the low and high frequen
 
 ## Newer hardware
 
-The `N2U`, `N3D`, and `N3G` blocks in R3 files from UI firmware 163 don't decode this way. Identical 16-byte chunks repeat in their padding, which suggests a real block cipher, Inferred. That key isn't known, and this repo won't publish it.
+The `N2U`, `N3D`, and `N3G` blocks in R3 files from UI firmware 163 don't decode this way. Their key isn't known, and this repo won't publish it.
 
 Because of this, tools built for the original R3 don't work on newer R3s.

@@ -72,8 +72,8 @@ F  /  W     V  e  r  s  i  o  n  :     J  M  G  B  2  4  0  3  0  4  CR LF
 11 0D 0A                                                      byte 11, CR LF
 ```
 
-- `13` and `11` are the ASCII XOFF and XON characters. That they bracket the banner on purpose is Inferred.
-- `JMGB240304` is the firmware version string. That `240304` is a date is Inferred.
+- `13` and `11` are the ASCII XOFF and XON characters.
+- `JMGB240304` is the firmware version string.
 
 #### `C` heartbeat (Verified)
 
@@ -100,7 +100,7 @@ Phone to TMG, about every 400 ms for the whole session. Five ASCII bytes, no ter
 4A 4D 54 52 23      "JMTR#"
 ```
 
-Never answered. That it asks for a value the app shows is Inferred from the `W` in the two writes below and the `R` here.
+Never answered.
 
 #### `JMTW#<n>` and `SLTW#<nn>` (Verified as sent)
 

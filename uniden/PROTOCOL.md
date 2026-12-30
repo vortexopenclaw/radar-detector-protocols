@@ -118,7 +118,7 @@ Device Information `0x180A`:
 Other GATT notes:
 
 - Each custom characteristic has a `0x2901` description, but it only says `Data_1` to `Data_5`. Verified.
-- Commands only work on `2c86686a`. Writing a command to Settings 1 gets `RDrespNAK`. Inferred.
+- Send commands only to `2c86686a`.
 - Alert packets with several alerts, and every R9w packet, exceed 20 bytes. Negotiate a larger MTU. Verified.
 
 ## Framing (Verified)
@@ -126,7 +126,6 @@ Other GATT notes:
 - Text, no line endings. Trim stray trailing NULs and spaces.
 - Commands: `BTreq` + four-letter code + `:` + arguments. No `\r\n`. Hex arguments uppercase.
 - Every command gets `RDrespACK` or `RDrespNAK` first, then often a `BTdn...` or `RDrpt...` report, all as notifications on Response.
-- Old line-based commands such as `MUTE\r\n` get `RDrespNAK`. Inferred.
 
 ## Startup sequence
 
@@ -282,7 +281,7 @@ Phone to detector. Listed so a client can recognize them. The update and Wi-Fi f
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
 | 0 | 5 | prefix | `BTreq` |
-| 5 | 4 | code | `GURL` update URL, `GWAP` saved Wi-Fi network name. `GWURL` is Inferred to be the same as `GURL` |
+| 5 | 4 | code | `GURL` update URL, `GWAP` saved Wi-Fi network name |
 | 9 | 1 | separator | `:`, no arguments |
 
 ```text
@@ -384,7 +383,7 @@ slot 0 K 24.141 (3)       slot 1 K 24.141 (1)      2 3 slot 4 Ka 34.675         
 - The R4w sends direction `0` even for radar. R8w laser sends `0`. R9w laser carries a direction. Verified.
 - `X` is Verified on an R9w: `1,00,X,1,...,10.5230,F,1,`. `MRCD` is Verified on an R8w and an R9w. Likely other band strings: `POP`, `MRCT`, `GT3`, `GT4` (Gatso). Inferred, from the DS1.
 - `S` (side) is Verified on an R9w during a passing Ka signal, between `F` and `R`.
-- All clear arrives about two seconds after the last alert frame. Inferred.
+- All clear arrives about 2 s after the last alert frame. Verified on the R4w, R8, and R8w.
 
 #### Laser gun numbers (Verified)
 
@@ -501,7 +500,7 @@ Field 7 of every alert record:
 | `2` | Muted by a person (button, app, or display) | Verified |
 | `3` | Mute memory (saved lockout) | Verified on R9w, on K and MRCD |
 | `4` | Auto mute memory (learned lockout). An R9w with Auto Mute Memory on sent `1`, then `4` about 0.25 s later on a K signal, the same pattern as a returning manual lockout (`3`) | Inferred, the detector's screen wasn't recorded |
-| `5` | Likely K Block. On an R9w, three K signals at 24.139, 24.158, and 24.177 GHz each went from `1` to `5` about 2 s after they appeared, with no button pressed, while the detector's screen showed K Block. Also seen once on a returning K signal while the screen said Mute Memory | Inferred |
+| `5` | K Block set to Mute. The K signal was inside a K filter range whose mode was Mute, and went from `1` to `5` about 2 s after it appeared with no button pressed | Verified on R9w |
 | `6` | Quiet Ride (low-speed mute) | Verified on R9w. Also seen on an R8w during MRCD |
 
 #### Telemetry (Verified)
@@ -514,7 +513,7 @@ Detector to phone, on the Telemetry characteristic `6c290d2e`, about once a seco
 | field 1 | text | camera warning | `0`, or `SPEEDCAM,<distance>,<limit>`. Distance in feet is Inferred |
 | field 2 | text | GPS | `heading,speed,altitude,status`. See below |
 | field 3 | text | warning | always `0` so far. `OVERSPEED` or `LOWBATT`, as on the DS1, is Inferred |
-| field 4 | text | scan | 0 to 108, rises and falls. A scan count is Inferred |
+| field 4 | text | scan | 0 to 108, rises and falls. Meaning open |
 | field 5 | 1 | open | `C` on the R9w, R8w, and R4w. `N` on the R8 and R4 |
 | field 6 | 1 | open | `D` on the R9w, R4w, and R4. `N` on the R8w and R8. `B` also reported. On the R8, `D` only while Dim was Auto, see below |
 
@@ -538,7 +537,7 @@ Without a fix:
 - Without a fix the first three GPS values are `0,0,0` placeholders. Show "no data," not 0 mph.
 - `SPEEDCAM`: no captured example yet.
 - On the R8, field 6 was `D` only while Dim was Auto (`BTreqSETC:102=5`) and `N` with every other Dim value: Off, Dark, Dimmer, Dim, and Bright. Seen once. That field 6 follows Dim Auto is a lead for question 67, Inferred.
-- On the R8, field 4 read `0` in the first telemetry after most `BTreqSETC` writes, and almost never otherwise. Verified. That the scan count restarts when a setting changes is Inferred.
+- On the R8, field 4 read `0` in the first telemetry after most `BTreqSETC` writes, and almost never otherwise. Verified.
 - Speed and altitude can spike right after status goes from `D` to `C`. Skip the first readings. Inferred.
 - On the R9w's own screen, altitude follows the speed unit: feet with mph, meters with km/h, per the [R9w manual](https://uniden.info/download/ompdf/R9Wom.pdf#page=46). Documented by the manufacturer. Whether telemetry field 2 switches with it is open, question 68.
 
@@ -634,7 +633,6 @@ BTdnSDEND:1=1,24200
               24200   R9w, 1 s after the request
 ```
 
-- Some R8w firmware reportedly answers with `RDrptMMEM:1=0,<f>` and mutes with `RDrptMUTE` instead. Inferred. The R4 does, see below. Accept both.
 
 #### Lockouts on the R8 and R4w (Verified, outdoors)
 
@@ -739,7 +737,7 @@ BTdnSDSTR:1
 
 - It followed every `BTreqSETC` write on the R8w, including writes that changed nothing. Verified.
 - It also came after a speed unit change from a display on an R9w, and after `BTreqSETC:87` writes on an R4w. Verified.
-- That it means the setting was stored is Inferred from the name and timing. Whether `0` means a refused write I don't know yet (question 107).
+- Whether `0` means a refused write I don't know yet (question 107).
 
 #### Firmware and module versions (Verified, R8w)
 
@@ -808,7 +806,7 @@ What the captures show, and how it fits:
 - The copies can carry different mute values at the same moment, for example `6` (Quiet Ride) in slot 0 and `1` in slot 1 for one MRCD signal, or `5` in slot 0 and `1` in slots 1 and 4 for one K signal. A client that alerts on any unmuted copy will sound an alert the detector itself has muted. Verified on an R9w.
 - Copies of one signal can carry different mute states at the same moment (`1` and `5`). That fits each antenna keeping its own record, with its own mute value. Inferred.
 - Duplication isn't constant. A weak Ka appeared once as a single slot. That matches a distant source reaching only the antenna aimed at it. Inferred.
-- The R8w doesn't do this. Inferred.
+- The R8w doesn't do this. No frame with several signals held two copies of one. Verified.
 
 Our recommended merge rule (a recommendation, not a protocol fact):
 
@@ -829,8 +827,8 @@ Our recommended merge rule (a recommendation, not a protocol fact):
 - A returning locked-out signal reports `1`, then `3` about 0.3 seconds later. Verified on R9w.
 - Lockout frequency `<f>`: take field 5, remove the dot, drop the last digit. `24.1500` becomes `24150`. Verified on R9w.
 - Lockouts live in the detector. The detector and every client agree after a lockout with nothing stored on the phone. Verified.
-- K lockout is Verified. MRCD lockout is Verified on an R9w: a rear MRCD alert at 24.0790 went from Quiet Ride (`6`) to mute memory (`3`) when locked out by hand, `0&0&0&0&1,00,MRCD,4,28,24.0790,R,3,&0&0&0`. A Ka went to `3` and back on an R9w with Mute Memory Option set to X & K & Ka, see Lockouts on the R8 and R4w. X always lockable, Ka and MRCD lockable only with Mute Memory set to X, K, and Ka and GPS on, and no lockout for laser and Gatso are Inferred from the manual and menu.
-- The R4 on UI firmware 143 answers mutes with `RDrptMUTE:<arg>=<r>` and lockouts with `RDrptMMEM:<op>=<r>,<f>` instead of `BTdnGDEND` and `BTdnSDEND`. Verified. The R8 on UI firmware 145 answers mutes with `RDrptMUTE` and lockouts with `RDrptMMEM` too. Verified. The R4w answers lockouts with `BTdnSDEND`. Verified. Some R8w firmware reportedly does the same. Inferred. Accept both.
+- K lockout is Verified. MRCD lockout is Verified on an R9w: a rear MRCD alert at 24.0790 went from Quiet Ride (`6`) to mute memory (`3`) when locked out by hand, `0&0&0&0&1,00,MRCD,4,28,24.0790,R,3,&0&0&0`. A Ka went to `3` and back on an R9w with Mute Memory Option set to X & K & Ka, see Lockouts on the R8 and R4w. An X lockout shows as `3` too. Verified on an R9w. What created that one isn't known. That Ka and MRCD need Mute Memory set to X, K, and Ka with GPS on, and that laser and Gatso can't be locked out, is Inferred from the manual and menu.
+- The R4 on UI firmware 143 answers mutes with `RDrptMUTE:<arg>=<r>` and lockouts with `RDrptMMEM:<op>=<r>,<f>` instead of `BTdnGDEND` and `BTdnSDEND`. Verified. The R8 on UI firmware 145 answers mutes with `RDrptMUTE` and lockouts with `RDrptMMEM` too. Verified. The R4w answers lockouts with `BTdnSDEND`. Verified. Accept both.
 - The R4 and the R8 refuse a lockout with no GPS fix: `RDrptMMEM:1=0,<f>`. Verified. The R8 accepted the same command once it had a fix. Show "needs GPS", not an error.
 
 ### Mute on the R8 (Verified, R8)
@@ -859,7 +857,7 @@ An R8 (UI firmware 145), no jammers, with the official app. Seconds from the fir
 - **A laser mute survives an all clear.** After a laser app mute, the first alert notification after the 2 s pause was `0&0&0&0`, and the next, 2 to 57 ms later, was the same gun with field 7 `2`. Seen twice, 2 of 2 laser app mutes. Laser records normally come 0.11 to 0.16 s apart, so it looks like the same shot coming back after the pause, not a new one. K and Ka mutes sent no all clear after the pause.
 - The R4 showed a different carry-over: a Ka at the same frequency, about 10 s after an app mute had cleared, came in at `1` and went to `2` within 0.2 s. Seen once. Either way, read field 7.
 - **Front-panel mute sends nothing on Response.** The R8's own button muted and unmuted K, Ka, and laser with no `RDrptMUTE` or anything else on Response. Field 7 changed in the alert records. Verified. The R4 behaves the same on K. The R4's unprompted `RDrptMUTE:4=1` comes only when its button disarms armed jammers, which this R8 didn't have.
-- Each press came with a 2.39 to 2.68 s pause in alert notifications, and field 7 changed in the second record after the pause. That the press starts the pause is Inferred.
+- Each press came with a 2.39 to 2.68 s pause in alert notifications, and field 7 changed in the second record after the pause. Verified.
 
 ## Settings
 
@@ -879,7 +877,7 @@ Uniden's computer software saves the same settings to a `.bin` file with a diffe
 Mapped on an R8w (UI firmware 144, laser jammers connected) from the official app's writes: each `BTreqSETC` was matched to its menu change and to the one byte that changed in the Settings 1 notification after it. Every value below was written and seen in Settings 1 unless the row says otherwise.
 
 - Index 0 to 140: the index is the Settings 1 byte offset. Verified for every index in the table.
-- Index 141 to 172: eight K filter blocks, four indices each (mode, direction, minimum, maximum). In Settings 1 each block takes six bytes, because the two frequencies are 16-bit. So block `k` (0 for K Block1, 7 for User K Block5) has mode at index `141 + 4k` and byte `141 + 6k`. Verified for the mode and direction of User K Block1 to 5 on the R8w, for the mode of K Block1 to 3 (indices 141, 145, 149, bytes 141, 147, 153) and User K Block1 to 5 on the R4, and for the direction of K Block1 to 3 (indices 142, 146, 150, bytes 142, 148, 154) on the R8. On the R8w, K Block1 and 3 mode and K Block1 to 3 direction were written too. K Block2 mode (index 145) wasn't. The frequency indices are Inferred, and their value format I don't know yet (question 105).
+- Index 141 to 172: eight K filter blocks, four indices each (mode, direction, minimum, maximum). In Settings 1 each block takes six bytes, because the two frequencies are 16-bit. So block `k` (0 for K Block1, 7 for User K Block5) has mode at index `141 + 4k` and byte `141 + 6k`. Verified for the mode and direction of User K Block1 to 5 on the R8w, for the mode of K Block1 to 3 (indices 141, 145, 149, bytes 141, 147, 153) and User K Block1 to 5 on the R4, and for the direction of K Block1 to 3 (indices 142, 146, 150, bytes 142, 148, 154) on the R8. On the R8w, K Block1 and 3 mode and K Block1 to 3 direction were written too. K Block2 mode (index 145) wasn't. In Settings 1 the minimum and maximum are 16-bit big-endian MHz: on an R9w, `03 02 5D C0 5E BA` is mode 3 Mute, direction 2, 24000 to 24250 MHz. Verified. The `BTreqSETC` indices for them are Inferred, and the value they take I don't know yet (question 105).
 - Index 173 to 181: byte = index + 16. Verified for 174, 175, 176, 180, and 181, and for 177, 178, and 179 on the R8 and the R8w.
 - Index 208 to 215: Ka Block1 and 2, four indices each, bytes 228 and 234. Verified for mode and direction.
 - Index 182 to 207 and bytes 198 to 227: nothing seen. I don't know yet what they hold.
@@ -1046,7 +1044,7 @@ Side effects the detector made on its own, seen in the same notification as the 
 - **Speed Unit km/h** (`68=1`) rewrote byte 5 (50 to 80), byte 11 (60 to 100), and byte 87 (40 to 60). **mph** (`68=0`) rewrote them to 50, 60, and **35**. So a mph, km/h, mph round trip turned a 40 mph Quiet Ride into 35 mph. A client that toggles units should read Settings 1 back and restore Quiet Ride.
 - **GPS Off** (`7=0`) also set Display Mode (byte 64) from Time Display to Scan Display and Left Display (byte 66) from Speed + Compass to Voltage. GPS On put both back. The R8w did the same to byte 66.
 
-What the R4 lacks, by Settings 1 bytes that read `ff` and rows the app doesn't show: arrow colors (54 to 58), Rear K Mute Mode (79), the filter direction bytes, and bytes 193 to 195 (Rear X, K, and Ka Band Balance by the index plus 16 rule, Inferred). Bytes 61, 62, 72, 73 (MRCD and Gatso color and tone) hold values but the R4 app shows no rows for them. Verified for the bytes. That the R4 lacks the features is Inferred from the app.
+What the R4 lacks, by Settings 1 bytes that read `ff` and rows the app doesn't show: arrow colors (54 to 58), Rear K Mute Mode (79), the filter direction bytes, and bytes 193 to 195 (Rear X, K, and Ka Band Balance by the index plus 16 rule, Inferred). Bytes 61, 62, 72, 73 (MRCD and Gatso color and tone) hold values but the R4 app shows no rows for them. Verified for the bytes.
 
 - The R8's Basic tab also shows X, K, and Ka Band Sensitivity. Bytes 2, 3, 4 read `04`, `04`, `07` (70%, 70%, 100%) on the R8, and the same on the R4 and R8w. They are indices 2, 3, and 4, Verified on the R8 (see Settings on the R8).
 - The R8 holds values where the R4 reads `ff`: arrow colors, Rear K Mute Mode, filter directions, and bytes 193 to 195. That fits its front and rear antennas. Verified for the bytes.
@@ -1135,7 +1133,6 @@ An R8w with Uniden laser jammers connected. The official app shows the jammer co
 | 176 | 192 | Laser Rx Mode Tone | `0` to `11` Tone 1 to 12 |
 
 - Every value in the table was written and seen in Settings 1. All six ports took all five values. Verified.
-- TP1 to TP6 as six jammer head positions, and Rx and Tx as receive and transmit, is Inferred from the labels.
 - Turning Laser TP Off set bytes 21 to 27, 139, 140, and 190 to 192 to `ff` in the next notification. Turning it On brought the old values back. A client should treat `ff` in these bytes as "hidden", not as a value. Verified.
 - In a read of the same R8w, bytes 21 to 27, 139, 140, and 190 to 192 were already `ff` while byte 20 read `01`. Whether that is how the R8w reports no jammers connected I don't know yet (question 108).
 - Laser TP Mode Receive is the stored mode. `BTreqMUTE:4` and `:3` switch the jammers to receive only and back without a settings write (see `BTreqMUTE`). On the R4 they do change byte 21: `4` sets it to `02` and `3` puts back the mode before. Verified on the R4 (see Jammer receive mode on the R4). On the R8w this is open (question 109).
@@ -1251,7 +1248,7 @@ Laser TP was turned On and later Off on the R8's own menu, with no working jamme
 +240.309      alert  1,01,LASER,8,0,1,0,1&0&0&0    first laser alert
 ```
 
-- While Laser TP was On, the R8 sent no laser record, nothing on Response, and no change in telemetry. The only alert traffic was two `0&0&0&0` notifications with no alert before them. That they mark the shots is Inferred.
+- While Laser TP was On, the R8 sent no laser record, nothing on Response, and no change in telemetry. The only alert traffic was two `0&0&0&0` notifications with no alert before them.
 - So nothing we've captured carries the jammer link state, and the screen's "laser interface disconnected" has no Bluetooth message of its own. Open, question 143.
 - After the power cycle, byte 20 (Laser TP) read `ff` where it had read `00`, and byte 18 read `01` where it had read `ff`. Byte 18 isn't in the map and is `ff` on the R8w. Seen once (question 144).
 - The module versions string read `999` in field 7 (Laser I/F on the R8w) after the power cycle. See Firmware and module versions.
@@ -1296,7 +1293,7 @@ then:
 
 The only place the detector gives out coordinates. Never publish its contents.
 
-- Reads `00 00` with nothing to report. Inferred.
+- Reads `00 00` with nothing to report. Verified.
 - Type and length records: `01` speed camera (length `0B`: latitude float32 BE, longitude float32 BE, heading uint16, limit uint8), `02` red-light camera (length `0A`: latitude, longitude, heading), `03` user mark (length `08`: latitude, longitude). Inferred.
 
 ## Quirks
@@ -1304,7 +1301,8 @@ The only place the detector gives out coordinates. Never publish its contents.
 - The R4 and R8 sometimes stop answering a read. Bound every read with a timeout and reconnect. Verified.
 - On the R4 and R8, switching Speed Unit to km/h and back turned a 40 mph Quiet Ride into 35 mph. The detector did it, in the Settings 1 notification after `BTreqSETC:68=0`. Verified on the R4 and on the R8. See Settings on the R4 and R8, and Settings on the R8.
 - The raw signal changes constantly, so a steady weak alert can send several packets a second. Verified.
-- Slots reorder as strength changes. Match alerts by band and frequency, not slot. Inferred.
+- **Signals change slots** when another signal appears or drops out. Verified. Match alerts by band and frequency, not slot.
+- **A mute value can lag a slot change by one packet.** A muted K (`2`) read `1` in the first packet after a Ka took its slot, then `2` again. Verified. Don't unmute on that one packet.
 - No clock is sent. A display needs its own clock for a Time mode. Verified.
 - The official app only lists names whose part before `@` is a known model. It reads settings once on connect, and it crashed when a relay sent a short settings value. Verified.
 - Some Android apps pick detectors by address prefix. One listed only `E0:00:00:00` addresses for Uniden. Verified.

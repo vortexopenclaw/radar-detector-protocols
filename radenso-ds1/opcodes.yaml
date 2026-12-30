@@ -1,5 +1,5 @@
 # Radenso DS1, machine-readable. Read uniden/opcodes.yaml first. This file lists DS1 status and differences.
-# status: verified (seen working on a real detector) | inferred (from patterns, published code, or published notes) | open (see OPEN-QUESTIONS.md)
+# status: verified (seen working on a real detector) | inferred (from patterns, published code, or published notes) | recommendation (our advice) | open (see OPEN-QUESTIONS.md)
 # risk: read-only | reversible | persistent | risky
 schema_version: 2
 family: radenso-ds1
@@ -32,9 +32,8 @@ gatt:
     staged_versions: {uuid: "0x2A26", note: "versions staged by the last update", status: inferred}
     version_format: {layout: "model/ui/dsp/gps/sound_db/gps_db/if1/if2[/bt]", dot_before_last_two_digits: true, status: inferred}
   subscribe_order_of_radenso_app:
-    steps: ["MTU 256", "notify Response 5987b4ef", "notify and read Settings 1", "notify Alerts only on its alert screen", "never telemetry"]
-    one_gatt_operation_at_a_time: true
-    status: inferred
+    steps: ["MTU request 517, answered 251", "notify Response 5987b4ef, again after pairing", "notify Settings 1", "notify Alerts about 3 s later", "read Settings 1 about 17 s after that", "never telemetry"]
+    status: verified
     note: "Radenso's app got alert notifications with this order. A third-party display that used it got none. Why is open, question 83"
 
 commands:
@@ -43,7 +42,7 @@ commands:
   - {id: "BTreqMMEM:1,<f>", name: lock out, risk: persistent, status: verified, reply: none, format: "<f> = alert field 5 with the dot removed and the last digit dropped, 24.1520 -> 24152", example: "BTreqMMEM:1,24152", result: "alert field 7 goes 1 to 3, seen 2 to 4 s after the write on a 1 s poll", needs: "GPS fix (telemetry status C). Without one it is ignored with no reply", note: "verified on K and Ka. Ka needed Settings 1 byte 69 = 1. A 1 MHz mismatch was accepted. The live frequency drifts 1 to 2 MHz within one alert, so build <f> from the live slot when sending. Stored lockouts survive a power cycle and apply again once the fix returns. Radenso's app never sends it"}
   - {id: "BTreqMMEM:0,<f>", name: remove lockout, risk: persistent, status: verified, reply: none, example: "BTreqMMEM:0,24152", result: "alert field 7 goes 3 to 1, seen 3 to 6 s after the write on a 1 s poll", needs: "GPS fix"}
   - {id: "BTreqSETC:<n>=<v>", name: change setting, format: "<n> = Settings 1 byte offset, decimal. <v> decimal. No terminator", example: "BTreqSETC:69=1", reply: none, risk: risky, status: verified, note: "verified with one write, 69=1 (lockout bands all), which changed byte 69 within 1 s and nothing else. Other offsets inferred. Never send Uniden numbers: Uniden 53 is display color, DS1 53 deletes all user marks"}
-  - {id: "BTreqUMRK, BTreqRLCD, BTreqSPDD, BTreqRNSD", name: defined but never sent by Radenso's app, risk: risky, status: open, note: "formats open. Do not send"}
+  - {id: "BTreqUMRK, BTreqRLCD, BTreqSPDD, BTreqRNSD", name: open, risk: risky, status: open, note: "formats open. Do not send"}
   - {id: "BTdn...", name: firmware update flow, risk: risky, status: inferred, note: "never send any BTdn string to a DS1. Out of scope"}
 
 telemetry:
@@ -56,7 +55,7 @@ telemetry:
     - {index: 1, name: camera warning, status: verified, note: "only 0 seen"}
     - {index: 2, name: gps, status: verified, note: "heading,speed,altitude,status. Status C fix, D no fix, both verified. Heading, speed, altitude inferred from Uniden"}
     - {index: 3, name: warning, note: "0 seen. OVERSPEED or LOWBATT in Radenso's code", status: inferred}
-    - {index: 4, name: scan count, note: "0 to 16 seen", status: inferred}
+    - {index: 4, name: scan, note: "0 to 16 seen", status: open}
   library_layout: {tokens: [voltage, poi_type, poi_distance, poi_limit, heading, speed, altitude, gps_status, warning, scan_count], split_on: "& and ,", status: inferred, note: "an idle DS1 sent 8 tokens, no POI distance or limit, decimal voltage"}
 
 alert_record:
@@ -72,8 +71,7 @@ alert_record:
     status: verified
     values: {"1": audible, "2": muted (button single press or BTreqMUTE:1), "3": locked out (button double press with GPS, or BTreqMMEM:1), "4": auto lockout (learned, shows 0.2 to 0.6 s after the alert starts)}
     note: "a button lockout applies on the next pass. A double press on an auto-locked signal unlocks it, 4 to 1"
-  mute_rule: {audible: "1", muted: "any other value", status: inferred}
-  field_1: {parse: decimal, status: inferred}
+  mute_rule: {audible: "1", muted: "any other value", status: recommendation}
   types_known_to_radenso_app: {list: [X, K, KA, Laser, POP, MRCD, MRCT, GT3, GT4], compare: case-insensitive, status: inferred}
   types_seen: {list: [K, KA, LASER], status: verified, note: "KA in capitals. MRCD not seen from a DS1 yet"}
 

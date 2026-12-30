@@ -90,7 +90,7 @@ Service `7fa87280-a560-45a1-ab47-d74b6517b8ee`. It was the only service discover
 ## Pairing and connecting
 
 - Connect takes about 0.15 to 0.17 s. Verified.
-- No ATT security error was seen. Whether the ALP asks for a Bluetooth bond is open. A system pairing prompt is possible. Inferred.
+- **No Bluetooth bond is needed.** The ALP works on a link with no pairing and no encryption. Verified. The PIN is the only gate.
 - **The ALP is silent until it gets a correct PIN.** With notify on and no PIN it sends no frame on any characteristic, however long you wait. Verified.
 - The ALP did not drop the link on its own. Verified.
 

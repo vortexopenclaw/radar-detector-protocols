@@ -30,8 +30,9 @@ gatt:
 
 pairing:
   att_security_errors: none seen
-  bond_required: open
-  note: "the phone app went inactive for 1.4 s about 5 s after a connect, which fits a pairing prompt (inferred)"
+  bond_required: false
+  status: verified
+  note: "works on a link with no pairing and no encryption. The PIN is the only gate"
 
 pin:
   characteristic: pin

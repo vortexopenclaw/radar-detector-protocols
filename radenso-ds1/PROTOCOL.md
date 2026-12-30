@@ -2,7 +2,7 @@
 
 The Radenso DS1 talks almost exactly like a Uniden R-series detector: same services and characteristics, same text formats, same `BTreq...` vocabulary. Read `../uniden/PROTOCOL.md` first. This page covers the differences. The big one is the settings layout, which is the DS1's own.
 
-Each fact is tagged **Verified** (seen working on a real detector), **Inferred** (from patterns or published code, not yet confirmed), or **Documented by the manufacturer** (stated in the maker's own manual or support page, linked, not yet seen in our captures). A heading tagged Verified covers everything under it. Things I don't know yet are in `../OPEN-QUESTIONS.md`.
+Each fact is tagged **Verified** (seen working on a real detector), **Inferred** (from patterns or published code, not yet confirmed), **Documented by the manufacturer** (stated in the maker's own manual or support page, linked, not yet seen in our captures), or **Recommendation** (our advice, built on the facts around it). A heading tagged Verified covers everything under it. Things I don't know yet are in `../OPEN-QUESTIONS.md`.
 
 Every example on this page was captured from a real DS1. Where no DS1 capture exists yet, the entry says so.
 
@@ -39,28 +39,27 @@ During a firmware update, raw image data is written to Settings 1. Never write r
 - Name `DS1@xx`. The two hex digits are the last byte of the address. Verified.
 - Random static address starting `E0:00:01`. Uniden uses `E0:00:00:00`. Verified.
 - No service UUIDs and no manufacturer data in the advert outside pairing mode. Verified. Uniden sends a manufacturer byte even outside pairing mode, so the DS1 differs here.
-- Radenso's app lists a device only if the name starts `DS1` and the address starts `E0:00:01`. Inferred. An Android app ignored a DS1 relay until the relay used a DS1-style address. Verified.
+- An Android app ignored a DS1 relay until the relay used a DS1-style address. Verified.
 
 ## Pairing and connecting
 
 - Turn on Bluetooth pairing in the DS1 menu. It shows "Pairing DS1@XX". The window lasts 30 seconds. Inferred, from Radenso's instructions.
 - Without a bond, Device Information reads work. The first data read (Settings 1) fails with ATT `0x0F` (Insufficient Encryption) and the DS1 drops the link. Verified.
 - **The first notify write fails the same way.** A third-party iPhone client with no bond connected, and about 1 s later its notify write on Settings 1 failed with ATT error 15 ("Encryption is insufficient"). The DS1 dropped the link 4 ms later. That repeated 4 times in 9 s, until the DS1 was put in pairing mode. Then the notify writes on Settings 1, POI, Alerts, and Response all worked. Verified.
-- **So "connected" isn't "ready".** Show the DS1 as connected only after the Alerts notify write or the first Alerts read succeeds. Treat ATT error 15 (`0x0F`) followed by a drop as "needs pairing", and tell the user to turn on the DS1's pairing mode. Don't retry in a loop. Inferred, from the drops above.
+- **So "connected" isn't "ready".** Show the DS1 as connected only after the Alerts notify write or the first Alerts read succeeds. Treat ATT error 15 (`0x0F`) followed by a drop as "needs pairing", and tell the user to turn on the DS1's pairing mode. Don't retry in a loop. Recommendation.
 - After that, the same central's connects can time out for a while even though the DS1 keeps advertising. Verified.
 - Soon after link-up the DS1 asks for a 10 to 20 ms connection interval, latency 0, and a 1.25 s supervision timeout. Verified. A client that accepts the 1.25 s timeout while it also scans or advertises lost the link a few seconds later in 2 of 5 link-ups. Verified. That the short timeout causes it is Inferred. Give the link more margin if your stack lets you.
 - Bound every read with a timeout. A telemetry poll that never got a reply was seen. Verified.
 
-The order Radenso's app uses (Inferred):
+The order Radenso's Android app uses (Verified):
 
-1. Connect and discover services.
-2. Request an MTU of 256.
-3. After the MTU exchange, enable notify on Response `5987b4ef` first.
-4. Enable notify on Settings 1 and read it.
-5. Enable notify on Alerts only when its alert screen opens.
-6. Never subscribe to or read telemetry.
+1. Connect and request a larger MTU. 517 went over the air, and the DS1 answered 251. Android may replace the number an app asks for.
+2. Enable notify on Response `5987b4ef` first. The write fails until the phone has paired, then the app sends it again.
+3. Enable notify on Settings 1.
+4. Enable notify on Alerts, about 3 s later.
+5. Read Settings 1, about 17 s after that.
 
-It runs one GATT operation at a time and waits for each to finish. Inferred.
+It never subscribed to or read telemetry.
 
 ## GATT (Verified)
 
@@ -69,8 +68,8 @@ Same UUIDs as Uniden. Every data characteristic lists read, write without respon
 Data service `18424398-7cbc-11e9-8f9e-2a86e4085a59`:
 
 - Settings 1 `2d86686a-53dc-25b3-0c4a-f0e10c8dee20`. 81 bytes. See Settings.
-- Settings 2 `5a87b4ef-3bfa-76a8-e642-92933c31434f`. Radenso's app reads it and discards it. Inferred.
-- POI `15005991-b131-3396-014c-664c9867b917`. Radenso's app also discards it. Inferred.
+- Settings 2 `5a87b4ef-3bfa-76a8-e642-92933c31434f`.
+- POI `15005991-b131-3396-014c-664c9867b917`.
 - Alerts `6eb675ab-8bd1-1b9a-7444-621e52ec6823`. Notified about five times a second to Radenso's app. A third-party display got no notifications. Poll once a second unless notifications arrive. Verified.
 - Telemetry `6c290d2e-1c03-aca1-ab48-a9b908bae79e`. Lists notify but never notifies. Poll once a second.
 
@@ -160,12 +159,12 @@ RDrptMUTE:0=1      +78 ms. DS1, third-party iPhone client
 ```
 
 - `RDrptMUTE:<arg>=1` uses the R4 and R8 form, see the Uniden page. `RDrespACK` only says the text arrived.
-- Read field 7 of the alert slot for the result. On Ka it lagged the reply: field 7 read `1` for 4 s after the write, and `2` only after one all clear. Verified, 1 of 1. A client may show "muted" from `RDrptMUTE:1=1` while field 7 catches up, but must go back to field 7 once it changes. Inferred.
+- Read field 7 of the alert slot for the result. On Ka it lagged the reply: field 7 read `1` for 4 s after the write, and `2` only after one all clear. Verified, 1 of 1. A client may show "muted" from `RDrptMUTE:1=1` while field 7 catches up, but must go back to field 7 once it changes. Recommendation.
 - The change showed on the next one or two polled reads, within 3 s of the write. Verified, 1 s polling. How fast the DS1 itself acts isn't known.
 - Mute works without a GPS fix. Verified.
 - A mute outlives a short dropout. A muted K that read `0&0&0&0` once came back still muted (`2`). Verified.
-- **Don't mute a locked-out signal.** `BTreqMUTE:1` on a slot reading `3` changed nothing you can see, but the DS1 kept the mute. After the unlock the slot read `2`, not `1`, until `BTreqMUTE:0`. Verified. Treat `4` the same way. Inferred: it's the same kind of lockout, learned instead of set.
-- **This covers every sender of a mute,** not only the user's tap: auto mute, low speed mute, app lockouts, and mute rules in your own client. Check field 7 of the target slot right before each `BTreqMUTE:1`, and send nothing while it reads `3` or `4`. `BTreqMUTE:0` is always safe to send. Inferred, from the Verified result above.
+- **Don't mute a locked-out signal.** `BTreqMUTE:1` on a slot reading `3` changed nothing you can see, but the DS1 kept the mute. After the unlock the slot read `2`, not `1`, until `BTreqMUTE:0`. Verified. Treat `4` the same way. Recommendation.
+- **This covers every sender of a mute,** not only the user's tap: auto mute, low speed mute, app lockouts, and mute rules in your own client. Check field 7 of the target slot right before each `BTreqMUTE:1`, and send nothing while it reads `3` or `4`. `BTreqMUTE:0` is always safe to send. Recommendation.
 
 #### `BTreqMMEM` Lock out and unlock (Verified)
 
@@ -192,10 +191,10 @@ BTreqMMEM:0,34676   unlock. DS1, GPS fix
 - On a 1 s poll the lockout showed 2 to 4 s after the write and the unlock 3 to 6 s after. Verified. Don't treat a slot that still reads the old value 1 s later as a failure.
 - **A 1 MHz mismatch is accepted.** A Ka reading 34.676 was locked with `34677` and unlocked with `34677`. Verified. How wide the match is, and whether it follows the lockout window setting (byte 75), is question 154.
 - **The frequency moves during one alert.** One K read `24.1500`, `24.1510`, and `24.1520` within 4 s, all at field 7 `3`. Verified. So a code saved earlier, in your app or in a lockout record, can be 1 or 2 MHz off the live slot.
-- **Build the code from the live slot, not from a saved record.** Find the target as the one live slot of the same band within about 1 MHz of the frequency you want, build `<f>` from that slot's field 5 when you send, and refuse when two slots of that band fall inside the window. Inferred, built on the drift above and the Verified 1 MHz acceptance.
-- **Don't add a mute to a lockout.** A lockout lands 2 to 4 s after `BTreqMMEM:1`, so a `BTreqMUTE:1` sent with it reaches a slot that still reads `1`. The DS1 keeps that mute under the lockout and the slot reads `2` after an unlock. Silence your own audio while you wait for `3`. Inferred, from the Verified mute-under-lockout result in `BTreqMUTE`.
-- **Lock only what field 7 allows.** Lock a slot at `1` or `2`. Unlock a slot at `3`. A slot already at `3` needs no lockout. Whether `BTreqMMEM:0` clears a `4` isn't known. Inferred.
-- **Check the DS1's own GPS fix first.** The phone's fix doesn't count. Read telemetry and send `BTreqMMEM` only while its status reads `C`. Otherwise tell the user the lockout needs the DS1's fix. Inferred, from the Verified `D` refusal above.
+- **Build the code from the live slot, not from a saved record.** Find the target as the one live slot of the same band within about 1 MHz of the frequency you want, build `<f>` from that slot's field 5 when you send, and refuse when two slots of that band fall inside the window. Recommendation.
+- **Don't add a mute to a lockout.** A lockout lands 2 to 4 s after `BTreqMMEM:1`, so a `BTreqMUTE:1` sent with it reaches a slot that still reads `1`. The DS1 keeps that mute under the lockout and the slot reads `2` after an unlock. Silence your own audio while you wait for `3`. Recommendation.
+- **Lock only what field 7 allows.** Lock a slot at `1` or `2`. Unlock a slot at `3`. A slot already at `3` needs no lockout. Recommendation. Whether `BTreqMMEM:0` clears a `4` isn't known.
+- **Check the DS1's own GPS fix first.** The phone's fix doesn't count. Read telemetry and send `BTreqMMEM` only while its status reads `C`. Otherwise tell the user the lockout needs the DS1's fix. Recommendation.
 - Lock, unlock, and lock again within 20 s all worked. Verified.
 - **Stored lockouts survive a power cycle but wait for a GPS fix.** A K locked at 24.151 read `1` on the first pass after power up with no fix, and `3` on the next pass once the fix was back. Verified.
 - **Ka locked only after byte 69 was set to `1`** (lockout bands all). Verified that it works with `1`. That a Ka lockout fails with `0` (K and X only) is Inferred from the name in Radenso's app. Not tried.
@@ -221,10 +220,9 @@ BTreqSETC:69=1    lockout bands to all. Settings 1 byte 69 read 00 before and 01
 - The format and the byte offset as `<n>` are Verified with this one write. Every other offset is still Inferred.
 - No reply text came, and no Settings 1 notification was logged, with both subscribed. The change was seen on a Settings 1 read. Verified, 1 of 1.
 
-#### Commands Radenso's app doesn't send (Inferred)
+#### Commands to leave alone
 
-- Radenso's app sends only `BTreqSETC`. It never sends `BTreqMUTE` or `BTreqMMEM`.
-- The library also defines `BTreqUMRK`, `BTreqRLCD`, `BTreqSPDD`, and `BTreqRNSD`, but never sends them. Don't send them.
+Don't send `BTreqUMRK`, `BTreqRLCD`, `BTreqSPDD`, or `BTreqRNSD`. What they do is open.
 
 ### Detector to phone
 
@@ -235,7 +233,7 @@ Detector to phone, on Alerts `6eb675ab`. Read it about once a second unless you 
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
 | field 0 | 1 | active | `1` |
-| field 1 | 2 | alert ID | `00` on K, Ka, and laser. Uniden sends `01`. Parsed as decimal by Radenso's code, Inferred |
+| field 1 | 2 | alert ID | `00` on K, Ka, and laser. Uniden sends `01`. |
 | field 2 | text | band | `K`, `KA` (capitals), and `LASER` seen. `X`, `POP`, `MRCD`, `MRCT`, `GT3`, `GT4` Inferred. Compare case-insensitively |
 | field 3 | 1 | bars | `5` on almost every record, `4` on a few K and Ka records |
 | field 4 | text | raw | finer signal, 59 to 126 seen on a close bench source |
@@ -267,6 +265,7 @@ The four field 7 states as the DS1 sent them:
 0&0&0&0                            all clear
 ```
 
+- **All clear** `0&0&0&0` comes about 1 s after the last alert record. Verified.
 - Show an alert you can't parse as a generic alert rather than dropping it.
 - **Laser:** `1,00,LASER,5,0,00.0000,0,1&0&0&0`. Verified. **There's no gun number.** On a Uniden, laser field 5 is a gun number. On the DS1 it is `00.0000`, the empty frequency. Show plain "Laser", never "gun 00" or a gun name. Field 3 is `5` and field 4 is `0`, so don't draw a meter either.
 - `MRCD` hasn't been seen from a DS1. It's in Radenso's code and in the band enables (byte 7). Inferred. Question 92.
@@ -281,7 +280,7 @@ Detector to phone, a read of Telemetry `6c290d2e`. Never notifies. Five `&` fiel
 | field 1 | text | camera warning | `0` seen. Radenso's code splits it on `,` into POI type, distance, and limit, Inferred |
 | field 2 | text | GPS | `heading,speed,altitude,status`. Status `C` is a fix, `D` no fix. `0,0,0,D` without a fix |
 | field 3 | text | warning | `0` seen. `OVERSPEED` or `LOWBATT` Inferred |
-| field 4 | text | scan | 0 to 16 seen. A scan count is Inferred |
+| field 4 | text | scan | 0 to 16 seen. Meaning open |
 
 ```text
 00.0&0&0,0,0,D&0&12
@@ -336,7 +335,7 @@ byte 67: 03        K notch Mute all
 byte 72: 28        MRCD low speed mute at 40. DS1, Android HCI log
 ```
 
-- A second Settings 1 value 0.4 s later differed only at byte 65: volume `02` to `01`. Verified. How the volume was changed isn't in the log. That the change came as a Settings 1 notification is Inferred from the 81-byte length on that handle.
+- A second Settings 1 value 0.4 s later differed only at byte 65: volume `02` to `01`. Verified. How the volume was changed isn't in the log.
 - This unit had low speed mute at 40, auto mute on, and K notch set to Mute all. That fits the DS1 changing its own mute state with no input, see Mute and lockout. Inferred.
 
 The same DS1 in Auto mode, read by a third-party display, right after the mode was changed from Custom to Auto on the DS1's own menu:
@@ -367,7 +366,7 @@ byte 69: 00        lockout bands K and X only. Set to 01 later with BTreqSETC:69
 | `3` | locked out | a double press with a GPS fix, or `BTreqMMEM:1,<f>` |
 | `4` | auto lockout | learned by the DS1. Showed 0.2 to 0.6 s after the alert started |
 
-- Treat every value but `1` as not audible. Radenso's app does the same. Inferred.
+- Treat every value but `1` as not audible. Recommendation.
 - No `5` or `6` has been seen from a DS1. Verified as not seen.
 - A double press of the DS1's own button on an auto-locked signal unlocked it: `4` to `1` during the alert. Verified.
 - **A lockout made with the button takes effect on the next pass, not the current one.** The alert after "Lockout stored" stayed `1`. The next time the source came on it went `1` to `3` within 0.2 s. Verified. A remote `BTreqMMEM:1` changed the current alert in 2 to 4 s.
@@ -390,7 +389,7 @@ byte 69: 00        lockout bands K and X only. Set to 01 later with BTreqSETC:69
 ## Settings
 
 - `BTreqSETC:<n>=<v>` uses the byte offset below as `<n>`. Verified with `BTreqSETC:69=1`, which changed byte 69 and nothing else.
-- Uniden's sensitivity byte (1) doesn't line up. A DS1 set to Custom read as Highway with the Uniden layout. Verified. In the DS1 layout byte 0 is mode (Verified) and byte 1 is voice (Inferred).
+- Uniden's sensitivity byte (1) doesn't line up. A DS1 set to Custom read as Highway with the Uniden layout. Verified. In the DS1 layout byte 0 is mode.
 - Display color is byte 30, not 53. Inferred. One unit read `0` (Red in this map) while its screen looked Blue, so check before relying on it.
 
 Settings 1 layout. The Status column says how each row is known. **Verified** rows were changed on a real DS1 and seen in Settings 1. **Read** rows are Inferred names whose values in our Auto read above fit the name, without a one-change test. Everything else is Inferred from Radenso's app. **Action** rows are one-shot writes, not stored values. They read back `0` and can't be undone.
@@ -471,6 +470,6 @@ Each of these has been seen in a third-party client. The fix is on this page.
 - Reading the `0x2901` descriptors and then settings right after connecting got no answer, and the link hung. Read only what you need. Verified.
 - Polled reads sometimes stop answering after several minutes, more often with a phone relayed at the same time. Bound every read and reconnect. Verified. Overlapping GATT operations are one likely cause. Inferred.
 - An Android phone keeps the name it saw at bonding. After a relay switches between a DS1 and a Uniden, an app may skip it until re-paired. Verified.
-- Firmware updates go over Bluetooth through the official Android app, or over USB with Radenso's desktop tools. Inferred. Out of scope.
+- Firmware updates are out of scope.
 
 Radenso and DS1 are trademarks of their owners. Not affiliated with or endorsed by Radenso.

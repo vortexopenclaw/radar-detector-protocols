@@ -63,9 +63,9 @@ replies:
   - {id: "BTdnGDEND:<cmd>=<1|0>", meaning: "MUTE-family command done (1) or refused (0). Also sent unprompted on jammer mode change", status: verified}
   - {id: "BTdnSDEND:<op>=<1|0>,<f>", meaning: lockout done or refused, status: verified, models: [R9w, R4w]}
   - {id: "RDrptSETC:1", meaning: "setting changed, last reply to BTreqSETC on the R4 and R8", status: verified, models: [R4, R8], note: "401 of 401 R4 writes, 0.20 to 0.36 s after the write. 329 of 329 R8 writes on UI 145, 0.23 to 0.30 s, then 57 of 57 in a later session, 0.23 to 0.28 s. Never sent by an R8w on UI 144 in 389 writes, which sends BTdnSDSTR:1 instead. The R8 sent none after its one write. Accept both, wait for neither"}
-  - {id: "RDrptMMEM:<op>=<1|0>,<f>", meaning: lockout done (1) or refused (0), status: verified, models: [R4, R8], examples: ["RDrptMMEM:1=0,24151", "RDrptMMEM:1=1,24201", "RDrptMMEM:0=1,24201"], note: "the R4 and R8 send it where the R9w and R4w send BTdnSDEND. Some R8w firmware reportedly too, inferred. Accept both"}
+  - {id: "RDrptMMEM:<op>=<1|0>,<f>", meaning: lockout done (1) or refused (0), status: verified, models: [R4, R8], examples: ["RDrptMMEM:1=0,24151", "RDrptMMEM:1=1,24201", "RDrptMMEM:0=1,24201"], note: "the R4 and R8 send it where the R9w and R4w send BTdnSDEND. Accept both"}
   - {id: "RDrptMUTE:<arg>=<1|0>", meaning: "mute command done (1) or refused (0)", status: verified, models: [R4, R8], examples: ["RDrptMUTE:1=1", "RDrptMUTE:0=1", "RDrptMUTE:4=1", "RDrptMUTE:3=1"], note: "the R4 and R8 send it where other models send BTdnGDEND. R8 on UI 145: :1=1 and :0=1 after 11 of 11 app mutes and unmutes, none for its own mute button. Not sent after an app BTreqMUTE:4 or :3. Sent unprompted as :4=1 and :3=1 when the jammer mode changes on the R4 itself (verified, 2 of 2 and 3 of 3). Accept both", timing_r4: "RDrespACK +27 to +63 ms, RDrptMUTE +52 to +76 ms after the write", timing_r8: "RDrespACK +30 to +54 ms, RDrptMUTE +37 to +69 ms after the write"}
-  - {id: "BTdnSDSTR:1", meaning: "setting change done, last reply to BTreqSETC", status: verified, models: [R8w, R9w, R4w], note: "stored is inferred from the name. A 0 value never seen"}
+  - {id: "BTdnSDSTR:1", meaning: "setting change done, last reply to BTreqSETC", status: verified, models: [R8w, R9w, R4w], note: "a 0 value never seen"}
 
 telemetry:
   separator: "&"
@@ -74,7 +74,7 @@ telemetry:
     - {index: 1, name: camera warning, format: "0 or SPEEDCAM,<distance>,<limit>", status: verified, note: "distance in feet is inferred, public notes"}
     - {index: 2, name: gps, format: "heading,speed,altitude,status", status: verified, note: "status C = fix, D = no fix with 0,0,0 placeholders"}
     - {index: 3, name: warning, status: inferred, hint: "OVERSPEED or LOWBATT, as on the DS1. Always 0 so far"}
-    - {index: 4, name: scan count, status: inferred, note: "0 to 108, rises and falls. Named after the DS1 field"}
+    - {index: 4, name: scan, status: open, note: "0 to 108, rises and falls"}
     - {index: 5, name: open, values_seen: [C, N], status: open, note: "C on the R9w, R8w, and R4w. N on the R8 and R4"}
     - {index: 6, name: open, values_seen: [N, D, B], status: open}
 
@@ -98,7 +98,7 @@ alert_record:
         "2": {meaning: muted by person, status: verified}
         "3": {meaning: mute memory lockout, status: verified}
         "4": {meaning: auto mute memory, status: inferred}
-        "5": {meaning: "seen while an R9w screen showed Mute Memory, no button pressed. Public notes call it blocked", status: inferred, note: "difference from 3 open"}
+        "5": {meaning: K Block set to Mute, status: verified, models: [R9w]}
         "6": {meaning: quiet ride, status: verified}
     - index: 8
       name: jammer state
@@ -119,7 +119,7 @@ alert_record:
 # Verified rows were written by the official app and seen to change that byte in the Settings 1 notification.
 settings1_index_map:
   - {index: "0-140", offset: same as index, status: verified}
-  - {index: "141-172", offset: "141 + 6k + j (mode, direction), 4 indices per filter block k, 6 bytes per block", status: verified, note: "verified for mode and direction of User K Block1 to 5 on the R8w, for the mode of K Block1 to 3 and User K Block1 to 5 on the R4, and for the direction of K Block1 to 3 on the R8 and R8w. R8w K Block1 and 3 mode written, K Block2 mode not. Frequency indices inferred, value format open"}
+  - {index: "141-172", offset: "141 + 6k + j (mode, direction), 4 indices per filter block k, 6 bytes per block", status: verified, note: "verified for mode and direction of User K Block1 to 5 on the R8w, for the mode of K Block1 to 3 and User K Block1 to 5 on the R4, and for the direction of K Block1 to 3 on the R8 and R8w. R8w K Block1 and 3 mode written, K Block2 mode not. In Settings 1, minimum and maximum are 16-bit big-endian MHz (verified). Their BTreqSETC indices are inferred, value format open"}
   - {index: "173-181", offset: index + 16, status: verified, note: "verified for 174, 175, 176, 180, 181, and 177 to 179 on the R8 and R8w"}
   - {index: "208-215", offset: "228 + 6k + j", status: verified, note: "Ka Block1 and 2. Verified for mode and direction"}
   - {index: "182-207", offset: open, status: open}
