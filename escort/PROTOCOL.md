@@ -138,7 +138,7 @@ You don't need a Drive Smarter sign-in or an Escort account to connect, read ale
 - **Max 360c and Max 360c Mk II:** same layout and login, so the same should hold. Inferred. No third-party login has been confirmed on them yet, see question 20 in [`../OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md).
 - **If a detector pairs but never answers:** check how you turn on notifications first, see [Pairing and connecting](#pairing-and-connecting).
 
-The shortest path to a mute button: connect, pair, turn on notifications on `b5e22deb`, run the [short login](#short-login-redline-360c), then write `F5 02 9E 01` to `b5e22dea` during an alert. Verified from a third-party client on the MaxCam 360c. On the Redline 360c the same frame is Verified from the official app, and a third-party client got the echo with no alert active.
+The shortest path to a mute button: connect, pair, turn on notifications on `b5e22deb`, run the [short login](#short-login-redline-360c), then write `F5 02 9E 01` to `b5e22dea` during an alert. Verified from a third-party client on the MaxCam 360c. On the Redline 360c a third-party client fully muted a live K alert. On laser the detector echoed the mute and reported `99 07`, but the sound only got quieter. Verified. Retry a dropped mute as described under [Short login](#short-login-redline-360c).
 
 ## GATT
 
@@ -253,7 +253,7 @@ F5 02 A3 00         detector: accepted. Mute and settings now work
 
 - See [Computing the login answers](../CONCEPTS.md#computing-the-login-answers) for `A4`.
 - **The login lapses after about 5 seconds, over and over.** With a third-party client, the Redline 360c sends a new `A1` about every 6.5 seconds. Answer each one. Verified.
-- **A command sent while the login has lapsed is dropped.** You get `A1` and `F5 02 A3 01` instead of the reply, for mute and any other command. Answer the `A1`, wait for `F5 02 A3 00`, and send the command again. Stop when its reply arrives, such as the `9E 01` echo for mute. An ESP32 display that does this got every mute echoed, usually in about a second. Verified with no alert active.
+- **A command sent while the login has lapsed is dropped.** You get `A1` and `F5 02 A3 01` instead of the reply, for mute and any other command. Answer the `A1`, wait for `F5 02 A3 00`, and send the command again. Stop when its reply arrives, such as the `9E 01` echo for mute. An ESP32 display that does this got every mute echoed, usually in about a second. Verified, including on a live K alert.
 - The full login also proves the detector is real. Use it if you want that check.
 
 ## Message reference
@@ -1384,6 +1384,8 @@ F5 06 A9 01 08 38 3F 00
 
 - **`F5 02 9E 01` mutes** the Redline 360c and MaxCam 360c during a live alert. The detector echoes the frame. Verified.
 - **Redline 360c, third-party client:** no echo means the mute was dropped, not that the alert can't be muted. See [Short login](#short-login-redline-360c) for the retry. Verified.
+- **Redline 360c, mute button after an app mute:** the press sent `80 01`, status stayed `07`, the alert stayed muted, and the detector showed "No GPS". Verified on K and laser. The second press starts a lockout, which needs a GPS fix. Inferred from the manual.
+- **Redline 360c, auto mute:** with auto mute on Med, status stayed `03` through a 17 second laser alert with no mute, so `07` isn't a sign of auto mute. Verified.
 - **Redline 360c: no unmute.** `9E 00` is echoed, but status stays `07` and the alert stays muted. Verified.
 - **MaxCam 360c:** `9E 00` is echoed. Whether it unmutes is open. Expect the Redline 360c's behavior. Inferred.
 - **Max 360 Mk II:** `9E 01` mutes. Echo about 160 ms after the write and `99 07` about 190 ms after it. Verified. `9E 00` was echoed twice and ignored: status stayed `07` and the alert stayed muted, the same as the Redline 360c. Verified. No error frame came back.
