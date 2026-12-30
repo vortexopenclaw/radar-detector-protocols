@@ -146,7 +146,7 @@ A section heading tagged Verified covers everything under it.
 - Code a manufacturer publishes under an open source license counts too. So far that is Radenso's Nexus app (GPL-3.0). Facts from it stay Inferred until confirmed on a detector.
 - We don't use decompiled code from closed-source apps.
 - We do study the firmware files Uniden offers for download, for the R3 and R7 only. We publish the layout, how to decode it, and what the parts control, in our own words. We don't publish firmware files, decoded firmware, or decompiled firmware code.
-- We don't publish login keys or how login answers are computed.
+- We don't publish login keys or how login answers are computed. We link to esclib, which does.
 
 ## How to contribute a capture
 
@@ -171,6 +171,7 @@ Not made, endorsed, or supported by Valentine Research, Uniden, Radenso, Escort,
 
 - Documentation: CC BY 4.0. See `LICENSE-docs`.
 - Code, including the YAML files, clients, tests, and test vectors: MIT. See `LICENSE`.
+- [esclib](https://github.com/qoq/esclib.github.io) by qoq, linked for the Escort and Cobra login, is AGPL-3.0. This repo links to it and doesn't include its code or keys. If you use it in an app, follow its license.
 - Third-party specs keep their own terms. Valentine's ESP specification isn't covered by our licenses.
 
 History is in [CHANGELOG.md](CHANGELOG.md).
