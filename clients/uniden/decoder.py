@@ -16,7 +16,7 @@ RESPONSE_UUID = "5987b4ef-3bfa-76a8-e642-92933c31434f"  # read, notify
 
 MODELS = ("R4", "R4W", "R8", "R8W", "R9W")
 
-# Field 7. 1 is the only audible value. 4 and 5 are Inferred.
+# Field 7. 1 is the only audible value. 4 is Inferred. 5 is Verified on the R9w.
 MUTE_STATES = {1: "not muted", 2: "muted", 3: "mute memory", 4: "auto mute memory", 5: "open", 6: "Quiet Ride"}
 DIRECTIONS = {"F": "front", "S": "side", "R": "rear", "0": None}
 
