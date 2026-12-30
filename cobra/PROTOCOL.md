@@ -149,7 +149,7 @@ Offsets count from the `F5`. Every frame is `F5`, `len`, `cmd`, then data, with 
 | `84` | Lockout acknowledged | detector to phone | `F5 02 84 6F` |
 | `86` | Unlock acknowledged | detector to phone | `F5 02 86 6F` |
 
-Captured login bytes are left out on purpose, not missing. [Computing the login answers](../CONCEPTS.md#computing-the-login-answers) explains the math.
+Captured login bytes are left out on purpose, not missing. [Computing the login answers](../CONCEPTS.md#computing-the-login-answers) links a public project that shows how.
 
 ### Phone to detector
 

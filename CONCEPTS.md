@@ -166,16 +166,12 @@ Your `A3` and `A4` and the detector's `A1` and `A2` each carry 10 data bytes. Th
 
 ### Computing the login answers
 
-The answer to a challenge is the same 64 bits, encrypted with XTEA. Verified on the Redline 360c and the Cobra RAD 700i, in both directions.
+This repo doesn't explain the math or carry the keys. [esclib](https://github.com/qoq/esclib.github.io), a public project by qoq, describes the login and has working code. We tested its method on the Redline 360c and the Cobra RAD 700i, and it works. Verified.
 
-- **Cipher:** XTEA with 35 rounds and a delta of `0xF160A3D8`, not the usual 32 rounds and `0x9E3779B9`.
-- **Packing:** the 64 bits travel as 10 bytes of 7 bits each, lowest bits first. The first 32-bit word fills bytes 0 to 3 and the low 4 bits of byte 4. The second word starts at bit 4 of byte 4. Byte 9 holds only the last bit.
-- **Your `A3`:** 64 random bits, packed the same way.
-- **Your `A4`:** unpack the detector's `A1`, encrypt it, and pack the result.
-- **Checking the detector's `A2`:** unpack your own `A3`, encrypt it, and compare. This is optional.
-- **Two key sets:** Bluetooth LE detectors use one key for your `A4` and another for the detector's `A2`.
-
-This repo doesn't carry the keys. They're public in [esclib's `Crypto.java`](https://github.com/qoq/esclib.github.io/blob/d7cf1ede44e78c2219e8f12f573024b2915f65c6/src/com/qoq/esclib/Crypto.java), by qoq, along with working code. Your `A4` uses `BLE_SMARTCORD_KEYS`, and the detector's `A2` uses `BLE_SMARTPHONE_KEYS`. esclib checks `A2` with the first set, which doesn't match these detectors. esclib is AGPL-3.0, so read its license before you copy code from it.
+- **Your `A3`:** a random challenge.
+- **Your `A4`:** the answer to the detector's `A1`. Use esclib's Bluetooth LE mode.
+- **The detector's `A2`:** its answer to your `A3`. Checking it is optional. esclib's own check doesn't match these detectors, so skip it.
+- **License:** esclib is AGPL-3.0. Read the license before you copy code from it.
 
 Brand differences:
 

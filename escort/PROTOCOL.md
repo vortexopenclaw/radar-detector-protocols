@@ -8,7 +8,7 @@ The Escort M2 dash cam is not a detector. It has its own page: [`M2.md`](M2.md).
 
 Each fact is tagged **Verified** (seen working on a real detector), **Inferred** (from patterns or published notes, not yet confirmed), or **Documented by the manufacturer** (stated in the maker's own manual or support page, linked, not yet seen in our captures). A heading tagged Verified covers everything under it. Things I don't know yet are in `../OPEN-QUESTIONS.md`.
 
-Before settings writes work, the detector and client run a two-way challenge and response login. [Computing the login answers](../CONCEPTS.md#computing-the-login-answers) explains the math and links the public source for the keys. No Escort account is needed, see [No Escort account needed](#no-escort-account-needed).
+Before settings writes work, the detector and client run a two-way challenge and response login. [Computing the login answers](../CONCEPTS.md#computing-the-login-answers) links a public project that shows how it works. No Escort account is needed, see [No Escort account needed](#no-escort-account-needed).
 
 Every hex example on this page was captured from a real detector. Redline Ci 360c examples come from a third-party iPhone client's logs of our own Redline Ci 360c. Every other example comes from the official app's traffic. Captured login bytes are never shown.
 

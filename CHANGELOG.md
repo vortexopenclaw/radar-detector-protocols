@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.21.1 (2026-12-30)
+
+- `CONCEPTS.md`: the login section now links esclib for how the answers are computed, instead of explaining it here.
+
 ## 0.21.0 (2026-12-30)
 
 - `escort/PROTOCOL.md`: turn notifications on with a write request. A Redline 360c ignores a write command and then looks silent. This was the reason one of our own clients never got an answer.
@@ -13,7 +17,7 @@ All notable changes to this repository. Dates are UTC.
 
 - **Correction, Escort:** the Redline 360c, Max 360c, and Max 360c Mk II don't need a withheld "pre-login step". A third-party client logs in to the Redline 360c without it. The notes that said it was needed are gone from every page.
 - `escort/PROTOCOL.md`: new section, No Escort account needed, with the shortest path to a mute button. Send `A3` first on the Redline 360c.
-- `CONCEPTS.md`: new section, Computing the login answers, for Escort and Cobra. It covers the cipher and packing, and links esclib's public code and keys.
+- `CONCEPTS.md`: new section, Computing the login answers, for Escort and Cobra. It links esclib's public code.
 - The Escort client no longer refuses the Redline 360c, Redline Ci 360c, Max 360c, and Max 360c Mk II.
 - Question 20 now covers only the Max 360c and Max 360c Mk II.
 
