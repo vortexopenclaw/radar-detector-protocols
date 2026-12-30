@@ -12,7 +12,7 @@ RX_UUID = "b5e22deb-31ee-42ab-be6a-9be0837aa344"  # notify, detector to client
 
 # Band byte r2: (r2 & 0x1F) >> 2. K, Ka, and laser are Verified. The rest are Inferred.
 BANDS = {0: "X", 1: "Ku", 2: "K", 4: "Ka", 5: "POP", 6: "Laser", 7: "Strelka"}
-# Bit 6 set: the same index picks a photo radar type. The table is Inferred. Band byte 61 was seen on the Redline Ci 360c.
+# Bit 6 set: the same index picks a photo radar type. MultaRadar CD and CT are Verified on the Redline 360c. The rest are Inferred.
 PHOTO = {0: "MultaRadar CD", 1: "MultaRadar CT", 2: "Gatso", 3: "VG-2", 4: "Robot"}
 
 # Redline Ci 360c laser record r1, by the source shot at it. Tester entries are
@@ -179,6 +179,10 @@ def _decode(cmd, d, out):
         out.update(type="version", version=_ascii(d[1:]))
     elif cmd == 0x9E:
         out.update(type="mute_echo", muted=d[0] == 0x01)
+    elif cmd in (0x84, 0x86):  # reply to your 80 or 81. Band byte bit 5 in the next record is the real result
+        out.update(type="lockout_reply" if cmd == 0x84 else "unlock_reply", accepted=d[0] == 0x00, value=d[0])
+    elif cmd == 0x96:
+        out["type"] = "auto_lockout"  # Redline Ci 360c locked out a signal by itself
     elif cmd == 0x80:
         out.update(type="button", value=d[0])
     elif cmd == 0x81:

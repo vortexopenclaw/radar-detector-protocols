@@ -2,7 +2,7 @@
 
 The Cobra RAD 700i, RAD 490i, RAD 480i, and DualPro 360 use the Escort `F5` framing and the Escort login, and work with the same official app. The RAD models send the short `82` alert list. The DualPro 360 is an Escort Max 360 Mk II class detector under the Cobra name and sends the long `A9` list with arrows. [`../CONCEPTS.md`](../CONCEPTS.md) explains the framing and the login once. [`../escort/PROTOCOL.md`](../escort/PROTOCOL.md) has the shared details: pairing, the startup sequence, the frequency rule, and the band table. This page covers what is Cobra-specific, then gives every message the Cobra sends or accepts as a reference entry.
 
-Each fact is tagged **Verified** (seen working on a real detector), **Inferred** (from patterns or published notes, not yet confirmed), or **Documented by the manufacturer** (stated in the maker's own manual or support page, linked, not yet seen in our captures). A heading tagged Verified covers everything under it. Things I don't know yet are in `../OPEN-QUESTIONS.md`.
+Each fact is tagged **Verified** (seen working on a real detector), **Inferred** (from patterns or published notes, not yet confirmed), **Documented by the manufacturer** (stated in the maker's own manual or support page, linked, not yet seen in our captures), or **Recommendation** (our advice, built on the facts around it). A heading tagged Verified covers everything under it. Things I don't know yet are in `../OPEN-QUESTIONS.md`.
 
 Every hex example on this page was captured from a real detector, from the official app's traffic or a third-party client's log. Login challenge and answer bytes are never shown.
 
@@ -28,7 +28,7 @@ Other Cobra models will go here as captures come in.
 | Direction in alerts | r3 and r4, Inferred | none in `82` | none (no arrows) | none | none | r3 bits 5 and 6. Laser has none |
 | Mute `9E 01` | works | works | works | echoed, status `07` | not tested | works |
 | Unmute `9E 00` | **no unmute** (echoed, ignored) | not confirmed | works | echoed, effect open | not tested | **no unmute** (echoed, ignored) |
-| Lockout `80` / unlock `81` | works, no reply frame, bit 5 shows it | Inferred | works, needs GPS fix | no GPS, open | no GPS, open | not tested |
+| Lockout `80` / unlock `81` | works, replies `84 00` and `86 00`, bit 5 shows the result | Inferred | works, needs GPS fix | no GPS, open | no GPS, open | not tested |
 | GPS `97` reply | `81 01` | `81 01` | `81 01` | `81 00` | `81 00` | `81 01` |
 | Settings map | full map | Redline 360c numbers, allowed lists read, not swept | full map below | map below | map below | map below, Escort numbers |
 | Display color setting | yes | yes | yes | no | no | yes |
@@ -437,7 +437,7 @@ F5 01 81      unlock. RAD 700i, official app. Reply F5 02 86 6F
 
 #### `A9`, `AA`, `AB` Speed data (Verified as sent)
 
-Phone to detector. The official app sends `A9` and `AA` about once a second, and `AB` every few seconds to the RAD 700i. Meaning as on the Escort page: speed limit, actual speed, and over-speed data. Inferred.
+Phone to detector. The official app sends `A9` and `AA` about once a second, and `AB` every few seconds to the RAD 700i. For what they mean, see the [Escort page](../escort/PROTOCOL.md).
 
 | Offset | Size | Field | Values/meaning |
 |---|---|---|---|
@@ -527,7 +527,7 @@ F5 01 A7      RAD 700i only
 
 - RAD 490i: `F5 02 A6 03` three times in the first 3 seconds, and no `A7`.
 - RAD 700i: `F5 02 A6 03`, then `F5 01 A7` about a second later.
-- On Escort models, `A6 01` and `A7` ask for speed data. Inferred. What `03` asks for is open.
+- On the DualPro 360 and Escort models, `A6 01` and `A7` ask for speed data. They repeat until the client sends `A9` and `AB`. Verified. What `03` asks for is open.
 
 #### `99` Status (Verified)
 
@@ -710,7 +710,7 @@ F5 06 8C 26 00 00 00 06
                      06      b4: MultaRadar on. RAD 700i default
 ```
 
-#### `8F` Supported band mask (Verified as sent, meaning Inferred)
+#### `8F` Supported band mask (Verified)
 
 Detector to phone, at login.
 
@@ -727,7 +727,7 @@ F5 06 8F 27 00 00 00 00
             00 00 00 00      RAD 490i
 ```
 
-- RAD 700i: `F5 06 8F 27 00 00 00 06`. b4 `06` matches its MultaRadar setting. Inferred.
+- RAD 700i: `F5 06 8F 27 00 00 00 06`. b4 `06` matches its MultaRadar setting.
 
 #### `97` Marker bits (Verified)
 
@@ -747,9 +747,9 @@ F5 03 97 1B 00
             00   m2. RAD 490i start state
 ```
 
-- The RAD 700i sends the same `F5 03 97 1B 00`. That it is the same marker bits report as on the Redline 360c is Inferred.
+- The RAD 700i sends the same `F5 03 97 1B 00`.
 
-#### `9B` Supported marker mask (Verified as sent, meaning Inferred)
+#### `9B` Supported marker mask (Verified)
 
 Detector to phone, at login.
 
@@ -829,7 +829,7 @@ F5 01 82                     all clear
 ##### Band byte bit 5 (`0x20`)
 
 - Clear means the detector is suppressing the alert. A locked-out K went from `0x29` to `0x09` and back on unlock. Verified.
-- Laser under Quiet Drive also showed `0x18`, so it covers more than lockouts. Inferred.
+- It covers more than lockouts. A RAD 700i laser alert that muted itself, with no lockout or mute sent, showed `0x18`. Verified. That Quiet Drive did it is Inferred.
 - A user mute doesn't clear it. Verified.
 
 ##### Laser pulse rate
@@ -991,7 +991,7 @@ Read, info, and write work as on the Escort page: `F5 02 84 00`, `F5 02 82 <n>`,
 
 - `84 00` returns one `8A` frame with 13 pairs.
 - Every named setting below was written from the official app and confirmed with the `8A` echo. Names are the official app's labels.
-- Compared with the RAD 700i, there is no `10`, `16` (display color), `26`, or `28`. A single color display is Inferred.
+- Compared with the RAD 700i, there is no `10`, `16` (display color), `26`, or `28`.
 
 | No. | Setting | Values |
 |---|---|---|
@@ -1020,7 +1020,7 @@ Read, info, and write work as on the Escort page: `F5 02 84 00`, `F5 02 82 <n>`,
 - `F5 03 93 <m1> <m2>` writes the marker bits. The detector echoes `F5 03 97 <m1> <m2>` with the new state. Same command as the Redline 360c and Max 4.
 - m1 bit 0 is Red Light Camera, bit 1 is Speed Camera, bit 3 is Speed Trap. m2 stayed `00`. On the RAD 700i each switch was toggled twice from the official app, with the same writes and echoes as the RAD 490i.
 - Start state `1B 00`. Turning one switch off clears only its bit, for example Red Light Camera off writes `1A 00`.
-- At login both models send `F5 03 9B 0B 00` and the current bits `F5 03 97 1B 00`. `9B` is the supported mask: bits 0, 1, and 3 are the three switches the app shows. `97` is the current state. Inferred.
+- At login both models send `F5 03 9B 0B 00` and the current bits `F5 03 97 1B 00`. `9B` is the supported mask: bits 0, 1, and 3 are the three switches the app shows. `97` is the current state. Verified.
 - m1 bit 4 is set in the current state but is not in the mask. The app keeps it set in every write. Send back every bit you read. Verified.
 - The app doesn't read markers when its marker page opens. It relies on the login reply and the echo.
 
@@ -1038,7 +1038,7 @@ Read with `F5 01 86`. Written whole with `85`, echoed back in `8C`. Always write
 | b0 | 5 | `20` | Laser | Verified | Verified |
 | b4 | 1, 2 | `06` | MultaRadar | not tested | Verified |
 
-- At login the RAD 490i sends `F5 06 8F 27 00 00 00 00`. That is the supported band mask: X, K, Ka Super Wide, and laser, matching the four switches in the app. Inferred.
+- At login the RAD 490i sends `F5 06 8F 27 00 00 00 00`. That is the supported band mask: X, K, Ka Super Wide, and laser, matching the four switches in the app. Verified.
 - K-Band off on the RAD 700i writes `24`. Verified.
 - RAD 700i default `26 00 00 00 06`. RAD 490i default `26 00 00 00 00`. Verified. The RAD 700i reads `26 00 00 00 00` after MultaRadar is turned off in its menu.
 - b0 bit 1 is K band, not Ka. The official app labels it K band on the RAD 490i and on the Escort Max 4. Verified.
@@ -1070,7 +1070,7 @@ The RAD 480i is a RAD series Cobra. It speaks the same `F5` protocol as the RAD 
 - Advert: flags, TX power, and the Cobra service `2a668fa4-2902-4468-8568-3ebe69a930a0`. The scan response carries the complete local name `RAD 480i`. No manufacturer data. Public address.
 - It stops advertising while a client holds the link. Inferred.
 - Device Information: Model Number `ESCD5` (same as the RAD 490i), Manufacturer Name `Cobra` (the RAD 490i says `Cobra Electronics`), Software Revision `R01`, Serial Number, Regulatory Certification. The official app shows the firmware as "V R01", which is the Software Revision.
-- PnP ID vendor 0xDEAD, product 0xDADE, version 0x0001. Inferred: placeholder values. Don't use the PnP ID to identify the model. Use the advert name or the `95` reply.
+- PnP ID vendor 0xDEAD, product 0xDADE, version 0x0001. Don't use the PnP ID to identify the model. Use the advert name or the `95` reply.
 - `95` reply `F5 0B 95 00 "RAD 480i" 00`. Family byte `00`, like the RAD 490i.
 - `92` reply `F5 06 92 40 "r10" 00`. This is not the version the official app shows.
 
@@ -1090,12 +1090,12 @@ The RAD 480i is a RAD series Cobra. It speaks the same `F5` protocol as the RAD 
 - Enable notifications first. The CCCD write works without encryption.
 - **Writes to the `dea` characteristic need encryption.** The first `F5` write on a new link gets ATT error 0x0F (Insufficient Encryption). Start pairing then. The RAD 490i needs no pairing.
 - LE Legacy pairing, Just Works. The detector answers IO capability NoInputNoOutput, auth `01` (bonding only, no MITM, no Secure Connections), max key size 16.
-- If the user declines the phone's pairing prompt, the phone drops the link. Retry the connection. Inferred.
+- If the user declines the phone's pairing prompt, the phone drops the link. Retry the connection.
 
 ### Login
 
 - **The detector sends `A1` on its own**, about 50 ms after notifications are enabled, before the client sends `A3` or `A5`. It sends a fresh `A1` every 1.3 to 2 seconds until it gets a good answer. The RAD 490i waits for `A5` before its `A1`.
-- Answer the newest `A1` with `A4`, and only after encryption is up. Answers sent before encryption are refused. Inferred: the detector checks the answer against its latest `A1`.
+- Answer the newest `A1` with `A4`, and only after encryption is up. Recommendation. Answers sent before encryption are refused. That the detector checks the answer against its latest `A1` is Inferred.
 - `A3` gets `A2` as on the other models. Both use the same key sets as every other Escort and Cobra model.
 - After the login the detector replies `F5 02 A3 00` and sends `A6 03` three times, as on the RAD 490i. No `A7`.
 
@@ -1155,7 +1155,7 @@ Notes for clients:
 
 `F5 03 93 m1 m2`, echo `F5 03 97 m1 m2`. m1 `01` Red Light Camera, `02` Speed Camera, `08` Speed Trap, `10` Other. m2 stays `00`.
 
-- The RAD 480i's mask `9B 1B 00` includes `10`, and the official app shows an Other switch for it. The RAD 490i and RAD 700i send `9B 0B 00` and show no Other switch. Use the `9B` mask to decide which switches to show. Inferred.
+- The RAD 480i's mask `9B 1B 00` includes `10`, and the official app shows an Other switch for it. The RAD 490i and RAD 700i send `9B 0B 00` and show no Other switch. Verified. Use the `9B` mask to decide which switches to show.
 - Clearing one switch clears only its bit, for example Other off writes `0B 00`. Send back every other bit as read.
 
 ### Band block
@@ -1179,12 +1179,12 @@ F5 05 82 00 01 38 06
 - Strength is `06` for the whole alert. It is a fixed value, not a reading. Show laser as present or absent, with no strength meter.
 - No direction. The record has no direction field, as on every RAD model.
 - No gun ID. No other field could tell two guns apart.
-- Bit 5 of the band byte stays set with Quiet Drive on. The RAD 700i clears it on laser under Quiet Drive.
+- Bit 5 of the band byte stays set with Quiet Drive on. The RAD 700i can clear it on laser.
 - No mute frame, button frame, or lockout frame accompanies a laser alert.
 
 ### Status
 
-- `99 03` normal. Status stayed `03` through short laser alerts with Auto mute on. Track the client's own mute from the `9E` echo. Inferred.
+- `99 03` normal. Status stayed `03` through short laser alerts with Auto mute on. Track the client's own mute from the `9E` echo. Recommendation.
 
 ### Writes the client can skip
 
@@ -1198,9 +1198,9 @@ The DualPro 360 is an Escort Max 360 class detector sold under the Cobra name. O
 
 - Advert name `DualPro 360`, public address, no manufacturer data.
 - It advertises the Cobra service `2a668fa4-2902-4468-8568-3ebe69a930a0`, not the Escort `b5e22de9-31ee-42ab-be6a-9be0837aa344`. A client that filters on the Escort service will miss it.
-- Device Information: Model Number `DP360`, Manufacturer Name `Cobra Electronics`, Firmware Revision `1.0`, PnP ID vendor 0x000D (source Bluetooth SIG), product 0x0000, version 0x0110. The PnP ID and Firmware Revision match the Escort Max 360 Mk II exactly. Inferred: same BLE module.
+- Device Information: Model Number `DP360`, Manufacturer Name `Cobra Electronics`, Firmware Revision `1.0`, PnP ID vendor 0x000D (source Bluetooth SIG), product 0x0000, version 0x0110. The PnP ID and Firmware Revision match the Escort Max 360 Mk II exactly.
 - `95` reply `F5 0E 95 02 "DualPro 360" 00`. The family byte is `02`, a value not seen on any other model. Don't use the family byte to pick a protocol. Use the alert frame and the setting list.
-- `92` reply `F5 13 92 40 "6.007K3.000N3.000"`. The official app shows the firmware as "V 3.000". Inferred: that is the `N` field.
+- `92` reply `F5 13 92 40 "6.007K3.000N3.000"`. The official app shows the firmware as "V 3.000", not the first part. Show the whole string, see `92` on the Escort page.
 
 ### Services and characteristics
 
@@ -1290,7 +1290,7 @@ Differences from the Escort 360 models:
 | b4 | `02` | MultaRadar CD |
 
 - No POP, MultaRadar CT, or Mesta Fusion. The mask `27 02 7F 7F 02` agrees.
-- b3 bits 3 to 6 (`78`) are set but have no switch in the app. Write them back as read. Inferred: the K Narrow bits of the Redline 360c.
+- b3 bits 3 to 6 (`78`) are set but have no switch in the app. Write them back as read.
 
 ### Alerts
 
@@ -1305,8 +1305,8 @@ F5 06 A9 32 3C 29 5F 1F
 
 - Frequency = `((r2 & 3) << 14) | (r1 << 7) | r0`. Band byte `29` K, `32` Ka, `38` laser. Bit 5 is set on live records.
 - r3 bits 5 and 6 are the arrow. r3 bits 0 to 4 are front strength, r4 bits 0 to 4 rear strength.
-- Arrow codes: `1` front, `2` rear, `3` side. A record with arrow `0` and r4 bit 5 set is also side. A record with arrow `0` and r4 bit 5 clear comes first in every radar alert. Inferred: no direction yet. Show no arrow for it.
-- As an alert fades the arrow can swing to whichever meter is still above zero. Inferred. Smooth the arrow over the last few records rather than drawing each one.
+- Arrow codes: `1` front, `2` rear, `3` side. A record with arrow `0` and r4 bit 5 set is also side. A record with arrow `0` and r4 bit 5 clear comes first in every radar alert. Show no arrow for it.
+- As an alert fades the arrow can swing to whichever meter is still above zero. Inferred. Smooth the arrow over the last few records rather than drawing each one. Recommendation.
 - Laser records are `00 00 38 xx 20`. No gun ID (r0 and r1 stay `00`). The strength and arrow bytes are fixed values, not readings, and the detector lights no arrow. Show laser as present or absent, with no strength and no direction.
 - With several signals the records come in band order laser, Ka, K. A new signal pushes an extra frame ahead of the 1 second cycle.
 
@@ -1332,6 +1332,5 @@ F5 10 A9 00 00 38 5F 20 74 0E 32 5B 1F 57 3C 29 4B 0B
 
 - **The Cobra can stop advertising after a client loses power mid-session.** It happened about 1 time in 16. Only a power cycle of the Cobra brings it back. Verified.
 - **The RAD 490i can refuse a client after the client drops the link.** After a client-side disconnect, the RAD 490i kept advertising but didn't answer that client's connect requests for over 35 minutes, from both addresses it had used. Another central could still connect. Verified. That the detector blocks the address of a link that just ended is Inferred. Avoid dropping the link on purpose. If you must, reconnect from a fresh random address. A power cycle of the detector likely clears it. Inferred.
-- **Several detectors at once.** The official app follows one detector at a time for pop-ups and mute. See the Escort page. Inferred.
 
 Cobra, RAD 700i, RAD 490i, RAD 480i, and DualPro 360 are trademarks of their owners. Not affiliated with or endorsed by Cobra or Cedar Electronics.

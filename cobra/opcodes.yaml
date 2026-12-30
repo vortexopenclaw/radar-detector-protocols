@@ -65,7 +65,7 @@ gatt:
 
 device_information:
   RAD 490i: {manufacturer: "Cobra Electronics", model: ESCD5, software_revision: "M0.1.1.10", pnp: {vendor: "0x22E3", product: "0x800E", version: "0x0100"}, regulatory_certification: present, status: verified}
-  RAD 480i: {manufacturer: "Cobra", model: ESCD5, software_revision: "R01", pnp: {vendor: "0xDEAD", product: "0xDADE", version: "0x0001"}, pnp_note: "placeholder values (inferred). Don't identify by PnP", status: verified}
+  RAD 480i: {manufacturer: "Cobra", model: ESCD5, software_revision: "R01", pnp: {vendor: "0xDEAD", product: "0xDADE", version: "0x0001"}, pnp_note: "don't identify by PnP", status: verified}
   DualPro 360: {manufacturer: "Cobra Electronics", model: DP360, firmware_revision: "1.0", pnp: {vendor: "0x000D", product: "0x0000", version: "0x0110"}, pnp_note: "same as the Max 360 Mk II", status: verified}
 
 login_order:
@@ -110,12 +110,12 @@ replies:
   - {cmd: "8C", name: band block, status: verified, note: "after 86, after an 85 write, and after each button press"}
   - {cmd: "92", name: version, examples: ["@M1.2.4.0 (RAD 700i)", "F5 0C 92 40 M0.1.1.10 00 (RAD 490i)", "F5 06 92 40 r10 00 (RAD 480i)", "F5 13 92 40 6.007K3.000N3.000 (DualPro 360)"], status: verified}
   - {cmd: "95", name: model info, examples: ["F5 0B 95 03 RAD 700i", "F5 0B 95 00 RAD 490i 00", "F5 0B 95 00 RAD 480i 00", "F5 0E 95 02 DualPro 360 00"], status: verified, note: "family byte doesn't mean Cobra"}
-  - {cmd: "97", name: marker bits, example: "F5 03 97 1B 00", status: verified, note: "after each button press, and after a 93 write on the RAD 490i. Current marker state. Same report as the Redline 360c's 97 (inferred)"}
+  - {cmd: "97", name: marker bits, example: "F5 03 97 1B 00", status: verified, note: "after each button press, and after a 93 write on the RAD 490i. Current marker state. Same report as the Redline 360c's 97"}
   - {cmd: "8F", name: supported band mask, example: "F5 06 8F 27 02 7F 7F 02", models: [DualPro 360], status: verified, note: "X, K, Ka Super Wide, laser, TSR, Ka Narrow 1 to 10, MultaRadar CD. No POP, CT, or Mesta Fusion"}
-  - {cmd: "8F", name: supported band mask, example: "F5 06 8F 27 00 00 00 00", models: [RAD 490i, RAD 480i], status: inferred, note: "sent at login. X, K, Ka Super Wide, laser, matching the four band switches"}
-  - {cmd: "8F", name: supported band mask, example: "F5 06 8F 27 00 00 00 06", models: [RAD 700i], status: verified, note: "sent at login. X, K, Ka Super Wide, laser, and MultaRadar are the switches the app shows. That the mask means supported is inferred"}
-  - {cmd: "9B", name: supported marker mask, example: "F5 03 9B 0B 00", models: [RAD 490i, RAD 700i], status: inferred, note: "sent at login. Bits 0, 1, 3 match the three marker switches. Bit 4 is set in 97 but not in the mask"}
-  - {cmd: "9B", name: supported marker mask, example: "F5 03 9B 1B 00", models: [RAD 480i], status: inferred, note: "adds bit 4, the Other switch. Use the mask to decide which switches to show"}
+  - {cmd: "8F", name: supported band mask, example: "F5 06 8F 27 00 00 00 00", models: [RAD 490i, RAD 480i], status: verified, note: "sent at login. X, K, Ka Super Wide, laser, matching the four band switches"}
+  - {cmd: "8F", name: supported band mask, example: "F5 06 8F 27 00 00 00 06", models: [RAD 700i], status: verified, note: "sent at login. X, K, Ka Super Wide, laser, and MultaRadar are the switches the app shows"}
+  - {cmd: "9B", name: supported marker mask, example: "F5 03 9B 0B 00", models: [RAD 490i, RAD 700i], status: verified, note: "sent at login. Bits 0, 1, 3 match the three marker switches. Bit 4 is set in 97 but not in the mask"}
+  - {cmd: "9B", name: supported marker mask, example: "F5 03 9B 1B 00", models: [RAD 480i], status: verified, note: "adds bit 4, the Other switch. Use the mask to decide which switches to show"}
   - {cmd: "9B", name: supported marker mask, example: "F5 03 9B 1B 21", models: [DualPro 360], status: verified, note: "same as the Escort 360 models"}
   - cmd: "99"
     name: status
@@ -150,7 +150,7 @@ alert_record:
     - {bytes: "00 01 38 06", band: laser, note: "fixed record, not a pulse rate", model: RAD 490i}
     - {bytes: "00 01 38 06", band: laser, note: "fixed record for 125 and 200 pps guns alike", model: RAD 480i}
   strength: {seen: ["06", "0C", "12", "18", "1E"], note: "steps of 6 on radar records on the RAD models. Laser strength is fixed"}
-  band_bit5: {clear_means: "detector is suppressing the alert, such as a lockout", status: verified, wider_meaning: "lockout or Quiet Drive (inferred)", user_mute_clears: false}
+  band_bit5: {clear_means: "detector is suppressing the alert, such as a lockout", status: verified, wider_meaning: "also cleared on a RAD 700i laser alert that muted itself (verified). Quiet Drive as the cause is inferred", user_mute_clears: false}
   direction: {arrows: false, models: [RAD 700i, RAD 490i, RAD 480i, Road Scout], status: verified, rule: "treat direction as absent, not front"}
 
 band_block:

@@ -446,7 +446,7 @@ frames:
     model: Max 360 Mk II
     source: snoop
     hex: "F5 02 84 01"
-    expect: {type: other, data: "01"}
+    expect: {type: lockout_reply, accepted: false, value: 1}
   - name: mute echo
     model: Max 360 Mk II
     source: snoop
@@ -1024,6 +1024,78 @@ frames:
     hex: "F5 02 A6 01"
     expect: {type: speed_request, data: "01"}
 
+  # ---- lockout, unlock, auto lockout, and photo radar, official app
+  - name: lockout accepted
+    model: Redline 360c
+    source: snoop
+    hex: "F5 02 84 00"
+    expect: {type: lockout_reply, accepted: true, value: 0}
+  - name: unlock reply
+    model: Redline 360c
+    source: snoop
+    hex: "F5 02 86 00"
+    expect: {type: unlock_reply, accepted: true, value: 0}
+  - name: lockout accepted
+    model: Redline Ci 360c
+    source: snoop
+    hex: "F5 02 84 00"
+    expect: {type: lockout_reply, accepted: true, value: 0}
+  - name: unlock reply
+    model: Redline Ci 360c
+    source: snoop
+    hex: "F5 02 86 00"
+    expect: {type: unlock_reply, accepted: true, value: 0}
+  - name: auto lockout by the detector
+    model: Redline Ci 360c
+    source: snoop
+    hex: "F5 01 96"
+    expect: {type: auto_lockout}
+  - name: locked-out K after the app's lockout
+    model: Redline Ci 360c
+    source: snoop
+    hex: "F5 06 A9 31 3C 09 0D 06"
+    expect: {type: alerts, alerts: [{band: K, mhz: 24113, arrow: 0, front: 13, rear: 6, bit5: false}]}
+  - name: the same K live again after the app's unlock
+    model: Redline Ci 360c
+    source: snoop
+    hex: "F5 06 A9 31 3C 29 0F 25"
+    expect: {type: alerts, alerts: [{band: K, mhz: 24113, bit5: true}]}
+  - name: two locked-out K records before an unlock
+    model: Redline 360c
+    source: snoop
+    hex: "F5 0B A9 0A 3D 09 0C 14 32 3D 09 00 00"
+    expect: {type: alerts, alerts: [{band: K, mhz: 24202, bit5: false}, {band: K, mhz: 24242, bit5: false}]}
+  - name: the unlock freed the first record only
+    model: Redline 360c
+    source: snoop
+    hex: "F5 0B A9 0A 3D 29 4F 0F 32 3D 09 00 00"
+    expect: {type: alerts, alerts: [{band: K, mhz: 24202, arrow: 2, bit5: true}, {band: K, mhz: 24242, bit5: false}]}
+  - name: MultaRadar CT
+    model: Redline 360c
+    source: snoop
+    hex: "F5 06 A9 77 3B 65 56 20"
+    expect: {type: alerts, alerts: [{band: MultaRadar CT, mhz: 24055, bit5: true}]}
+  - name: MultaRadar CD
+    model: Redline 360c
+    source: snoop
+    hex: "F5 06 A9 65 3C 61 5F 20"
+    expect: {type: alerts, alerts: [{band: MultaRadar CD, mhz: 24165, bit5: true}]}
+  - name: K filter range reply inside an A9 frame
+    model: Redline Ci 360c
+    source: snoop
+    hex: "F5 06 A9 AE 03 00 00 01"
+    expect: {type: alerts, alerts: [], invalid: 1}
+  - name: K filter range reply asked again, normal frame
+    model: Redline Ci 360c
+    source: snoop
+    hex: "F5 05 AE 03 00 00 01"
+    expect: {type: k_filter_range, id: "03", range: [0, 0, 1]}
+  - name: cruise alert off confirmed
+    model: Redline Ci 360c
+    source: snoop
+    hex: "F5 03 8A 13 00"
+    expect: {type: settings, settings: {"13": 0}}
+
 streams:
   - name: login accepted and four more frames in one notification
     model: Redline 360c
@@ -1051,6 +1123,11 @@ streams:
       - "00 0D 00 0E 00 0F 01 10 01 13 00 14 00 15 00 16 01 17 01 1A"
       - "01 1C 00 23 01"
     expect_cmds: ["8A"]
+  - name: unlock reply and an alert list still showing both K signals locked out
+    model: Redline 360c
+    source: snoop
+    notifications: ["F5 02 86 00 F5 0B A9 09 3D 09 10 1E 31 3D 09 00 00"]
+    expect_cmds: ["86", "A9"]
 
 # Client frames as the official app sent them. Tests check that frame() builds the same bytes.
   - name: login accepted, locked-out K, and A6 01 in one notification
@@ -1120,3 +1197,8 @@ client_frames:
   - {name: cruise alert on as the official app sends it (20 mph), model: Max 4, source: snoop, hex: "F5 03 83 13 14", cmd: "83", data: ["13", "14"]}
   - {name: lock out the alert on screen, model: Redline 360c, source: snoop (phone local time), hex: "F5 01 80", cmd: "80", data: []}
   - {name: unlock it, model: Redline 360c, source: snoop (phone local time), hex: "F5 01 81", cmd: "81", data: []}
+  - {name: lock out the alert on screen, model: Redline Ci 360c, source: snoop, hex: "F5 01 80", cmd: "80", data: []}
+  - {name: unlock it, model: Redline Ci 360c, source: snoop, hex: "F5 01 81", cmd: "81", data: []}
+  - {name: shifter Receive Only, model: Redline Ci 360c, source: snoop, hex: "F5 03 83 09 01", cmd: "83", data: ["09", "01"]}
+  - {name: cruise alert off, model: Redline Ci 360c, source: snoop, hex: "F5 03 83 13 00", cmd: "83", data: ["13", "00"]}
+  - {name: speed limit 25 mph, model: Redline 360c, source: snoop, hex: "F5 03 A9 19 00", cmd: "A9", data: ["19", "00"]}
