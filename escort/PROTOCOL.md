@@ -21,7 +21,7 @@ Spelling: prose uses Redline 360c, Max 360c, Max 360c Mk II, Max 360 Mk II, MaxC
 | | Redline 360c | Redline Ci 360c | Max 360c Mk II | Max 360 Mk II | MaxCam 360c | Max 4 | Max 3 | Max 360c | Cobra DualPro 360 |
 |---|---|---|---|---|---|---|---|---|---|
 | Alert frame | `A9`, 5-byte records | `A9`, 5-byte records | `A9`, 5-byte records | `A9`, 5-byte records | `82`, 4-byte records | `82`, 4-byte records | `82`, 4-byte records | `A9`, 5-byte records | `A9`, 5-byte records |
-| Direction in alerts | r3 and r4, Inferred | r3 and r4, Inferred | r3 and r4, Inferred | r3 and r4, Inferred | none in `82` | none in `82`, no arrows | none in `82`, no arrows | r3 bits 5 and 6, Inferred. Arrow 2 (rear) in every radar record, all shots were from the rear. Laser: fixed arrow value, treat as no direction | r3 bits 5 and 6: 1 front, 2 rear, 3 side, and 0 with r4 bit 5 side. Laser: fixed value, no direction |
+| Direction in alerts | r3 and r4, Inferred | r3 and r4, Inferred | r3 and r4, Inferred | r3 and r4, Inferred | **the detector shows arrows**, but none seen in its `82` records yet. Rear and side not tested, see [Direction](#direction) | none in `82`, no arrows | none in `82`, no arrows | r3 bits 5 and 6, Inferred. Arrow 2 (rear) in every radar record, all shots were from the rear. Laser: fixed arrow value, treat as no direction | r3 bits 5 and 6: 1 front, 2 rear, 3 side, and 0 with r4 bit 5 side. Laser: fixed value, no direction |
 | Strength in alerts | 0 to 31 | 0 to 31 | see Long form | 0 to 31 per antenna, see Long form | steps of 6 | 0 to 31 | 0 to 31 | 0 to 31 | 0 to 31 |
 | [Escort account needed](#no-escort-account-needed) | no | no | no, Inferred | no | no | no | no | no, Inferred | no |
 | Mute `9E 01` | works | not tested | not tested | works | works | not tested | works | works | works |
@@ -1230,7 +1230,7 @@ The Cobra RAD 700i, RAD 490i, and RAD 480i use this form too. Their samples and 
   - MaxCam 360c: only `06`, `0C`, `12`, `18`, `1E` seen, steps of 6. A five-step meter scaled to 0 to 31 is Inferred.
   - Max 4: any value from `00` to `1F`, rising and falling smoothly. A 0 to 31 scale, like the Redline 360c's r4, is Inferred.
   - Max 3: `00` to `1F`. It falls 6 per frame as an alert ends (`1F 19 13 0D 07 01`), then radar records repeat at `00` for 2 to 5 frames before `F5 01 82`. Laser ended at `04` with no `00` records. Verified.
-- No direction byte.
+- No separate direction byte. The MaxCam 360c has arrows, see [Direction](#direction).
 - `F5 01 82` is the all clear. The Max 4 keeps sending its record at strength `00` for about 4 seconds after a signal fades, then sends the all clear. Verified.
 - One record per active signal, so a frame can carry several. The Max 3 sent two Ka records in one frame, below. See Several signals in one frame under `82`. Where the Redline 360c sent a second Ka image record, the Max 4 sent one record. Verified.
 
@@ -1372,8 +1372,8 @@ F5 06 A9 01 08 38 3F 00
 
 ### Direction
 
-- The short form has no direction. Verified.
-- The MaxCam 360c itself shows arrows (single, multiple, or per band) and front and rear strength meters, per the [MaxCam 360c manual](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=9). Documented by the manufacturer. Its `82` records still carry no arrow, so a client can't show one from `82` alone. Whether it sends direction anywhere else is question 27.
+- The short form has no direction on the Max 4 and Max 3, which have no arrows.
+- The MaxCam 360c itself shows arrows (single, multiple, or per band) and front and rear strength meters, per the [MaxCam 360c manual](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=9). Documented by the manufacturer. The few `82` records captured from it have r3 bits 5 and 6 clear, the bits that hold the arrow in the long form. No rear or side signal has been captured, so whether it sends the arrow in those bits, in another message, or not at all is question 27. Until then, show no arrow rather than front.
 - The long form carries an arrow in r3 bits 5 and 6. Inferred. See Long form.
 - The Max 4 has no direction byte and no arrow mode setting. That it has no arrows is Inferred.
 - **Laser has a fixed arrow value on the Max 360c and Max 360 Mk II.** The records say arrow 2 while the unit lights all arrows. A client should show no laser direction on those models. Verified.

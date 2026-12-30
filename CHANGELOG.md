@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.21.4 (2026-12-30)
+
+- **Correction:** the MaxCam 360c has arrows. The page said its alerts carry no direction, but rear and side signals haven't been tested. Question 27 updated.
+
 ## 0.21.3 (2026-12-30)
 
 - `escort/PROTOCOL.md`: mute from a third-party client on the Redline 360c is Verified on live K and laser alerts. Added what the detector's own mute button does after an app mute.
