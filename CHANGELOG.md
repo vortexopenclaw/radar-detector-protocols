@@ -5,19 +5,19 @@ All notable changes to this repository. Dates are UTC.
 ## 0.22.0 (2026-12-30)
 
 - **Correction:** Escort answers a lockout. `80` gets `84 00` and `81` gets `86 00` on the Redline 360c and Redline Ci 360c. `84 01` means refused. The page said no reply comes.
-- **Correction:** the Valentine One's battery reply is whole volts plus hundredths, not tenths.
-- **Correction:** the Redline Ci 360c's link doesn't always drop. The official Android app held one for 33 minutes. The frequent drops are with a third-party iPhone client.
+- **Correction:** the Valentine 1 Gen2's battery reply is whole volts plus hundredths, not tenths.
+- **Correction:** the Redline Ci 360c's link doesn't always drop. The official Android app held one for 33 minutes. The frequent drops are with a third-party iPhone client, likely from weak signal.
 - **Correction:** the official app sends the real speed limit in `A9`, in mph, on the Redline 360c and Redline Ci 360c.
 - **Correction:** the firmware the official app shows isn't always the first part of `92`. Show the whole string.
-- **Correction:** the Valentine One Gen2 echoes `reqMuteOn` and `reqMuteOff`.
+- **Correction:** the Valentine 1 Gen2 echoes `reqMuteOn` and `reqMuteOff`.
 - **Correction:** Radenso's app doesn't open alerts only on its alert screen, and it asks for an MTU of 517.
 - Escort: added `96`, sent when the Redline Ci 360c locks out a signal by itself. `A6` and `A7` repeat until the client sends `A9` and `AB`. MultaRadar CD (`61`) and CT (`65`), the frequency formula on K and Ka, and the `8F` and `9B` masks are Verified.
 - Uniden: mute value `5` is K Block set to Mute, Verified on the R9w. Signals can change slots, and the mute value can lag by one packet. The all clear timing, filter frequency format, and idle POI value are Verified.
-- Valentine One Gen2: added captured frames for battery, busy, user bytes, stop alerts, main display, volume, mute, and mode.
+- Valentine 1 Gen2: added captured frames for battery, busy, user bytes, stop alerts, main display, volume, mute, and mode.
 - ALP: no Bluetooth bond is needed.
 - New tag: Recommendation, for advice. Advice that was tagged Inferred now uses it.
 - Removed guesses and untried commands that don't help a client.
-- Decoders: Escort reads `84`, `86`, and `96`. Valentine One reads `63` and `66`. Test vectors added for each.
+- Decoders: Escort reads `84`, `86`, and `96`. Valentine 1 Gen2 reads `63` and `66`. Test vectors added for each.
 
 ## 0.21.7 (2026-12-30)
 

@@ -127,7 +127,7 @@ F5  len  cmd  data...
 - **Max 3 uses LE Legacy pairing**, like the Max 360 Mk II. Just Works, the detector reports NoInputNoOutput, bonding, no Secure Connections. The first `F5` write before pairing is refused with ATT error `05`, which starts pairing. Verified, firmware `2.038V1.024`. The same sniffer caveat applies. Inferred.
 - **Max 360c: LE Legacy pairing seen when the phone didn't ask for Secure Connections.** The first write before pairing is refused with ATT error `05`, which starts pairing. The phone asked for bonding and MITM without Secure Connections. The detector answered NoInputNoOutput, bonding, Secure Connections, no MITM. With no SC from the phone the result was LE Legacy Just Works. Verified, firmware `1.032K3.000N3.008`. The detector's own response had the SC bit, so Legacy came from the phone's request. Whether a phone that asks for SC gets it is untested, question 180.
 - The Redline 360c drops an idle link after 30 to 60 seconds. Verified.
-- **Redline Ci 360c link drops.** With a third-party iPhone client, the Ci's link dropped with iOS CBError 6 (connection timed out), typically within 15 to 60 s of coming up and often sooner, parked too. The official Android app held one link for 33 minutes. Verified. The iOS cause is open. See Link drops under Redline Ci 360c.
+- **Redline Ci 360c link drops.** With a third-party iPhone client, the Ci's link dropped with iOS CBError 6 (connection timed out), typically within 15 to 60 s of coming up and often sooner, parked too. The official Android app held one link for 33 minutes. Verified. Weak signal is the likely cause. See Link drops under Redline Ci 360c.
 
 ## No Escort account needed
 
@@ -2044,7 +2044,7 @@ sequenceDiagram
 
 ### Link drops
 
-The iOS cause is open, question 127.
+**Weak signal is the likely cause.** The Ci is built into the car, and its Bluetooth can be far from a phone on the dash. On drives with constant drops the median signal was about -78 to -80 dBm, and links dropped at -80 to -83. A drive with a healthy link sat near -63. Verified as readings. That it explains every drop is Inferred, question 127. Put the phone closer to the Ci's control box, and show signal strength in your client. Recommendation.
 
 - **The official Android app held a Ci link for 33 minutes while driving**, with a 5 s supervision timeout that the Ci didn't change. Verified. So the frequent drops aren't in every session.
 - **With a third-party iPhone client, every session ended in a drop**, iOS CBError 6 ("The connection has timed out unexpectedly"). Sessions typically lasted 15 to 60 s. The shortest was 1.1 s and the longest 674 s. The drop rate ranged from about 0.35 to about 3 a minute. Verified.
