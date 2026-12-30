@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.22.1 (2026-12-30)
+
+- The MaxCam 360c doesn't send direction to the official app either. Question 27 answered.
+
 ## 0.22.0 (2026-12-30)
 
 - **Correction:** Escort answers a lockout. `80` gets `84 00` and `81` gets `86 00` on the Redline 360c and Redline Ci 360c. `84 01` means refused. The page said no reply comes.

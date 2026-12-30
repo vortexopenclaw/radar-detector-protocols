@@ -89,7 +89,7 @@ The [Redline Ci 360c manual](https://cdn.shopify.com/s/files/1/1935/1881/files/A
 ## Escort MaxCam 360c
 
 26. **Does `9E 00` unmute?** **How to answer:** mute a live alert with `F5 02 9E 01`, send `F5 02 9E 00`, and listen.
-27. **Direction on the MaxCam 360c.** Its screen shows arrows, but a third-party client gets none in `82` or any other message. Does the official app get them, and are the pairs of records with the same frequency its front and rear antennas? **How to answer:** log the official app's traffic while the arrow changes, and see whether the app shows arrows.
+27. **Direction on the MaxCam 360c.** **Answered in 0.22.1.** It shows arrows but doesn't send them, not even to the official app.
 28. **Lockout `80` and unlock `81`.** **Lead:** the [MaxCam 360c manual](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=13) documents a native TrueLock GPS filter with lockout and unlock from the mute button. Whether a client can reach it over BLE is a separate question. **How to answer:** as for the Redline 360c.
 29. **MaxCam 360c camera settings.** The dash cam service carries the M2's `AA 55` channel, see Dash cam on the Escort page. Still open: the camera setting names, and the `1F` reply. **How to answer:** a capture of the official app while changing each camera setting.
 30. **Do speed updates stop the link drops?** **How to answer:** send `A9`, `AA`, and `AB` like the official app does and time the session.
