@@ -75,7 +75,7 @@ The gaps are listed under "Messages with no captured example yet" in `OPEN-QUEST
 |---|---|---|---|---|---|---|---|---|
 | Connect and login | Verified with the official app and a third-party client, no account needed (`A5` is `F5 02 A5 00`) | Verified with a third-party client. Official app not captured. Every session ended in a CBError 6 drop, cause open | Verified with the official app. Third-party client open | Verified with the official app. LE Legacy pairing. Third-party client not tried | Verified | Verified | Verified with the official app. LE Legacy pairing. Third-party client not tried | Verified with the official app. LE Legacy pairing seen when the phone didn't ask for Secure Connections. Third-party client not tried |
 | Alerts | Verified (`A9`), Ka, K, laser | Verified (`A9`), K, laser | Verified (`A9`), Ka, K | Verified (`A9`), Ka, K, laser | Verified (`82`) | Verified (`82`), Ka, K, laser. X open | Verified (`82`), Ka, K, laser. X open | Verified (`A9`), Ka, K, laser. X open |
-| Direction | Inferred (r3 and r4) | Inferred (r3 and r4) | Inferred (r3 and r4) | Inferred (r3 and r4). Laser direction not in the bytes (Verified) | Open | n/a (Inferred) | n/a (Verified). No arrows, r3 bits 5 to 7 always 0 | Inferred (r3). Rear arrow seen, every shot was from the rear. Laser arrow is fixed, no direction (Verified) |
+| Direction | Inferred (r3 and r4) | Inferred (r3 and r4) | Inferred (r3 and r4) | Inferred (r3 and r4). Laser direction not in the bytes (Verified) | Arrows on the detector, none sent to a third-party client (Verified) | n/a (Verified). No arrows | n/a (Verified). No arrows, r3 bits 5 to 7 always 0 | Inferred (r3). Rear arrow seen, every shot was from the rear. Laser arrow is fixed, no direction (Verified) |
 | Photo radar | Open | Band bit 6 seen (Verified as bytes) | Open | Open | Open | Open | Open | Open |
 | Mute | Verified. Button state in `99` | Own button Verified (state in `99`). App mute Open | Open | Verified. Button press mutes (`80 01`, state in `99`) | Verified | Open | Verified. App mute and button press (`80 01`, state in `99`) | Verified. App mute and button press (`80 01`, state in `99`) |
 | Unmute | Verified none | Open | Open | Verified none | Open | Open | Verified none | Verified none |
@@ -112,7 +112,7 @@ Uses the Escort framing and login. Details in `cobra/PROTOCOL.md`. The DualPro 3
 | Connect and login | Verified | Verified, official app and third-party client | Verified with the official app. Pairing required | Verified with the official app. LE Legacy pairing |
 | Services and characteristics | Verified (same as the RAD 490i) | Verified | Verified, own handles | Verified, Escort UUIDs under the Cobra service |
 | Alerts | Verified (`82`) | Verified (`82`), Ka, K, laser. X open | Verified (`82`), Ka, K, laser. X open | Verified (`A9`), Ka, K, laser |
-| Direction | n/a (Inferred) | n/a (Inferred) | n/a (Inferred) | Verified for radar (r3). Laser has none |
+| Direction | n/a (Verified). No arrows | n/a (Verified). No arrows | n/a (Verified). No arrows | Verified for radar (r3). Laser has none |
 | Photo radar | Open | Open | Open | Open |
 | Mute | Verified | Verified (echo and status) | Open | Verified (app mute and button) |
 | Unmute | Verified (`9E 00`) | Echoed. Effect open (auto mute) | Open | Verified none (echoed, ignored) |

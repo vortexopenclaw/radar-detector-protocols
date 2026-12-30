@@ -842,7 +842,7 @@ F5 01 82                     all clear
 
 ##### Direction
 
-- The RAD 700i, RAD 490i, and RAD 480i have no arrows. Inferred.
+- The RAD 700i, RAD 490i, RAD 480i, and Road Scout have no arrows. Verified.
 - Treat direction as absent, not front. Draw no arrow.
 
 #### `9E` Mute echo (Verified)

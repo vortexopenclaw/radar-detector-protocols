@@ -2,6 +2,10 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.21.6 (2026-12-30)
+
+- The Max 4, RAD 480i, RAD 490i, RAD 700i, and Road Scout having no arrows is now Verified.
+
 ## 0.21.5 (2026-12-30)
 
 - `escort/PROTOCOL.md`: the MaxCam 360c shows arrows but doesn't send direction to a third-party client, checked on hardware. A laser alert breaks through its K mute while the status still says muted. Added when its mute ends.

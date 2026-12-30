@@ -1375,9 +1375,8 @@ F5 06 A9 01 08 38 3F 00
 
 - The short form has no direction on the Max 4 and Max 3, which have no arrows.
 - The MaxCam 360c itself shows arrows (single, multiple, or per band) and front and rear strength meters, per the [MaxCam 360c manual](https://cdn.shopify.com/s/files/1/1935/1881/files/ESCORT_MAXCAM_360c_WEB_MANUAL.pdf?v=1651263457#page=9). Documented by the manufacturer. It doesn't send them to a third-party client. While its screen went from side to front, side, and rear on K, r3 bits 5 and 6 stayed clear in every `82` record, and no other message changed. Verified. Show no arrow for this model. Whether the official app gets direction some other way is question 27.
-- **Side** means the front and rear antennas hear about the same strength. No detector tells left from right, so never draw a left or right arrow alone.
 - The long form carries an arrow in r3 bits 5 and 6. Inferred. See Long form.
-- The Max 4 has no direction byte and no arrow mode setting. That it has no arrows is Inferred.
+- The Max 4 has no arrows. It sends no direction and has no arrow mode setting. Verified.
 - **Laser has a fixed arrow value on the Max 360c and Max 360 Mk II.** The records say arrow 2 while the unit lights all arrows. A client should show no laser direction on those models. Verified.
 - The Max 3 has no arrows. r3 is strength only, and its bits 5 to 7 were `0` in every record, laser included. There is no fifth byte. Verified.
 - Treat direction as absent, not front, when the record has none or the model has no arrows. Draw no arrow rather than a guessed one.

@@ -151,7 +151,7 @@ alert_record:
     - {bytes: "00 01 38 06", band: laser, note: "fixed record for 125 and 200 pps guns alike", model: RAD 480i}
   strength: {seen: ["06", "0C", "12", "18", "1E"], note: "steps of 6 on radar records on the RAD models. Laser strength is fixed"}
   band_bit5: {clear_means: "detector is suppressing the alert, such as a lockout", status: verified, wider_meaning: "lockout or Quiet Drive (inferred)", user_mute_clears: false}
-  direction: {arrows: false, models: [RAD 700i, RAD 490i, RAD 480i], status: inferred, rule: "treat direction as absent, not front"}
+  direction: {arrows: false, models: [RAD 700i, RAD 490i, RAD 480i, Road Scout], status: verified, rule: "treat direction as absent, not front"}
 
 band_block:
   write: "F5 06 85 b0 b1 b2 b3 b4"
