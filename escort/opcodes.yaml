@@ -279,7 +279,7 @@ alert_record:
     radar_and_laser_one_frame: {example: "F5 0B A9 02 00 38 5F 20 72 14 32 28 00", models: [Redline 360c], status: verified, client_rule: "read every record in the frame"}
     multiple_records_one_source: {seen: "up to 3 Ka records for one close Ka source, about 40 MHz apart", status: verified, cause: "receiver images (inferred)", client_rule: "drop Ka records about 40 MHz from a stronger Ka record in the same frame (inferred)"}
   direction:
-    short_form: "none on the Max 4 and Max 3, which have no arrows. Open on the MaxCam 360c, which has arrows (question 27)"
+    short_form: "none on the Max 4 and Max 3, which have no arrows. The MaxCam 360c has arrows but sends none (question 27)"
     long_form: "r3 bits 5-6 (inferred)"
     laser_long_form: "the Max 360c and Max 360 Mk II laser records carry a fixed arrow value while the unit lights all arrows. Show no laser direction"
     rule: "treat direction as absent, not front, when the record has none or the model has no arrows"
