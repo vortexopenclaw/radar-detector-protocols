@@ -58,6 +58,6 @@ Step-by-step instructions for Android, nRF Connect, and iOS are in `CAPTURING.md
 - No semicolons and no em dashes.
 - Give the firmware or app version only, with no dates or times. Keep durations and protocol timing a developer needs, like "acks in about 60 ms".
 - Describe how the detector behaves and how a client should talk to it. Leave out test procedure: shot or step numbers, how many shots or sessions you ran, frame counts per shot, session lengths, tester button order, and which log a frame came from. Keep only numbers a client needs, like a keepalive interval or the longest gap in a laser event.
-- Every fact gets one tag: Verified (seen working on a real detector), Inferred (from patterns or published sources), or Documented by the manufacturer (stated in the maker's own manual, support page, or spec). No evidence details after the tag. Put the source link in the sentence before it.
+- Every fact gets one tag: Verified (seen working on a real detector), Inferred (from patterns or published sources), or Documented by the manufacturer (stated in the maker's own manual, support page, or spec). Tag advice Recommendation. No evidence details after the tag. Put the source link in the sentence before it.
 - Things I don't know yet go in `OPEN-QUESTIONS.md`, with the test that would answer them.
 - Keep `PROTOCOL.md` and `opcodes.yaml` in step.

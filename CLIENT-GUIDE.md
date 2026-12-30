@@ -5,7 +5,8 @@ The detector pages say what each byte means. This page covers what a client has 
 Every line here comes from a capture of a real detector, or says that it doesn't. Each one is tagged:
 
 - **Verified**: seen in a capture of a real detector. The model follows on the same line.
-- **Inferred**: our reading of a pattern, or a recommendation built on Verified facts. The reason follows on the same line.
+- **Inferred**: our reading of a pattern, not yet confirmed. The reason follows on the same line.
+- **Recommendation**: our advice, built on the facts around it.
 
 The brand page wins if the two ever disagree. Things we believe but can't back yet are in [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md), not here.
 
@@ -13,16 +14,16 @@ The brand page wins if the two ever disagree. Things we believe but can't back y
 
 ### One client at a time
 
-- **Each detector holds one link.** A phone app that's still connected keeps your client out. Close other apps, and turn off Bluetooth on other paired phones, before you test. **Inferred**: a second client couldn't connect while the first held the link.
+- **Each detector holds one link.** A phone app that's still connected keeps your client out. **Inferred**: a second client couldn't connect while the first held the link. Close other apps, and turn off Bluetooth on other paired phones, before you test. **Recommendation**.
 - **Forgetting the detector in the phone's Bluetooth settings doesn't stop an app from grabbing it again.** **Verified**: a phone app took a Redline 360c back while another client was meant to hold it.
 - **A client that reconnects on its own can take the detector back within seconds of power up**, before a phone gets a chance. A power cycle doesn't free the detector for a second client. **Verified**: Escort models, with a dash display.
-- **Back off when the link is taken.** Don't retry pairing in a tight loop. **Inferred**: a loop is how a client steals a bond from the app the driver actually uses (see the next section).
+- **Back off when the link is taken.** Don't retry pairing in a tight loop. **Recommendation**: a loop is how a client steals a bond from the app the driver actually uses (see the next section).
 
 ### Bonds
 
 - **Each family's bonding rules differ.** Escort and Cobra bond with "Just Works" in 1 to 3 s with no button press, Uniden and the DS1 only while the pairing menu is on, and the Valentine One doesn't bond. **Verified**: see [CONCEPTS.md](CONCEPTS.md#pairing-and-bonding) and each brand page.
 - **A lost bond looks like silence, not a refusal.** When the detector no longer has your keys, the link comes up, your encryption request gets no answer, and the link drops about 5 s later. **Verified**: the Redline 360c dropped 5.3 s after the encryption request, and the Max 360c Mk II 5.2 s after.
-- **Treat that 5 s drop as "bond lost", delete your own bond, and pair again.** Don't report it as the detector being off. **Inferred**: on the Redline 360c the drops stopped once the client paired again.
+- **Treat that 5 s drop as "bond lost", delete your own bond, and pair again.** Don't report it as the detector being off. **Recommendation**: on the Redline 360c the drops stopped once the client paired again.
 - **Another client pairing can replace your bond.** **Inferred**: a Max 360c Mk II lost the phone's bond while a display that re-pairs on every try was connecting.
 - **The MaxCam 360c is the exception.** Reconnecting with saved keys hangs, so delete your bond before every connect. **Verified**: fresh pairings worked, and the saved-key encryption hung every time.
 - **A detector that lost an Android phone's bond can start a pairing storm.** The phone auto-connects and shows a pairing dialog every 6 to 15 s. **Verified**: an Android phone.
@@ -32,26 +33,26 @@ The brand page wins if the two ever disagree. Things we believe but can't back y
 - **Find Escort characteristics by UUID, never by handle.** The Max 360c has `...ded` to `...df2` one handle lower than the Redline 360c and Max 360c Mk II. **Verified**.
 - **Call a detector connected only once alerts can flow.** An unbonded DS1 accepts the link, refuses the first notify write with ATT error 15 ("Encryption is insufficient"), and drops the link 4 ms later. A client that says "Connected" at link-up flashes Connected over and over while nothing works. **Verified**: DS1. Show Connecting until the alert subscription succeeds or the first alert read returns, and show "put the detector in pairing mode" on that error. See [the DS1 page](radenso-ds1/PROTOCOL.md#pairing-and-connecting).
 - **Some detectors drop a request while busy.** The Valentine One Gen1 answered `reqStartAlertData` with `infV1Busy` and never started the alert rows until a later request. **Verified**: V3.8945. Resend a start or status request until its reply comes. See [Starting alert data](valentine-one/GEN1.md#starting-alert-data-verified).
-- **Don't hold start-up for a reply a model may never send.** Wait for the replies you need to show alerts, and fetch the rest in the background. **Inferred**: a client that waits for a volume reply risks never finishing on a Gen1, which may not answer it.
+- **Don't hold start-up for a reply a model may never send.** Wait for the replies you need to show alerts, and fetch the rest in the background. **Recommendation**: a client that waits for a volume reply risks never finishing on a Gen1, which may not answer it.
 - **Name the model from what it says, not from the advert.** One V1connection LE module ran a Gen1 and a Gen2. `respVersion` `V3` was the Gen1 and `V4` the Gen2. **Verified**.
 
 ### Link drops
 
-- **The Redline Ci 360c drops the link often, parked too.** Every Ci session so far ended in iOS CBError 6, at about 0.35 to 3 drops a minute. **Verified**.
+- **The Redline Ci 360c drops the link often with an iPhone client, parked too.** Every session ended in iOS CBError 6, at about 0.35 to 3 drops a minute. **Verified**. The official Android app held one link for 33 minutes while driving. **Verified**.
 - **About 1 s of silence comes first.** **Verified**: notifications and write responses stopped 0.4 to 2.2 s before iOS ended the link.
 - **It isn't an idle timeout.** **Verified**: a 6.4 s stretch with no client writes didn't drop the link.
 - **The first reconnect after a drop can fail with CBError 15** ("Failed to encrypt the connection"). The next try worked without pairing again. **Verified**: Ci. Don't delete the bond on a single CBError 15.
 - **Other models drop too.** **Verified**: an R4 and an R9w have each dropped with CoreBluetooth error 6, the Redline 360c drops an idle link after 30 to 60 s, and the MaxCam 360c drops about every 3 minutes when its speed requests go unanswered.
 - **Keep a link alive.** Poll status (`F5 01 94`) once a second on Escort and Cobra. **Verified**: see [CONCEPTS.md](CONCEPTS.md#connection).
-- **The Ci's silence before a drop can be under 1 s.** Its notifications normally came a median 613 ms apart, and the shortest silence before a drop was 738 ms. **Verified**. Normal gaps reach the same range, so silence alone doesn't predict a drop. A short link supervision timeout set by the Ci is one possible cause. **Inferred**. The cause is open. An iOS app can't change it, so plan for drops rather than trying to stop them.
-- **A frame waiting to go out when the link drops is lost.** A lockout `80` queued behind an unanswered write never reached the Ci, and the client had already said it was saved. **Verified**: Ci. Don't resend a pending lockout or unlock on your own after the reconnect. If the first one did land, a second `80` locks the next live record. Show it as not confirmed, read bit 5 in the fresh alert list, and let the driver ask again. **Inferred**.
+- **The Ci's silence before a drop can be under 1 s.** Its notifications normally came a median 613 ms apart, and the shortest silence before a drop was 738 ms. **Verified**. Normal gaps reach the same range, so silence alone doesn't predict a drop. The cause is open. An iOS app can't change it, so plan for drops rather than trying to stop them.
+- **A frame waiting to go out when the link drops is lost.** A lockout `80` queued behind an unanswered write never reached the Ci, and the client had already said it was saved. **Verified**: Ci. Don't resend a pending lockout or unlock on your own after the reconnect. If the first one did land, a second `80` locks the next live record. Show it as not confirmed, read bit 5 in the fresh alert list, and let the driver ask again. **Recommendation**.
 
 ### Reconnect and what to keep
 
 - **An alert can arrive before your startup reads are done.** On the Ci, the login accept, an alert record, and `A6 01` came in one notification. **Verified**: Ci. Parse alerts from the first notification on, not only after setup finishes.
 - **A full settings read can take longer than the link lasts.** The Ci's reconnects each re-ran 21 setting info reads at one a second, 24 to 39 s, and most sessions were shorter, so the settings never finished loading. **Verified**: Ci.
-- **Keep what doesn't change across a reconnect:** model, version, the settings map, and the setting info lists. Re-read the version (`89`) and the values, not the lists. **Inferred**: that would cut the Ci's re-read to about 4 s.
-- **Hold the last alert for a few seconds across a drop** instead of clearing it. A drop on the Ci comes with about 1 s of silence and then a reconnect, and a client that clears on disconnect makes a live K vanish and sound again. **Inferred**: built on the Verified silence before each drop. No capture shows an alert hidden this way.
+- **Keep what doesn't change across a reconnect:** model, version, the settings map, and the setting info lists. Re-read the version (`89`) and the values, not the lists. **Recommendation**: that would cut the Ci's re-read to about 4 s.
+- **Hold the last alert for a few seconds across a drop** instead of clearing it. A drop on the Ci comes with about 1 s of silence and then a reconnect, and a client that clears on disconnect makes a live K vanish and sound again. **Recommendation**: built on the Verified silence before each drop. No capture shows an alert hidden this way.
 - **Don't clear state on a reset or reconnect that the detector didn't ask for.** Lockouts and mutes live in the detector and come back in the next alert record. **Verified**: Uniden lockouts agreed across the detector and every client with nothing stored on the phone, and a Redline 360c signal that came back 24 s after its lockout arrived already locked out.
 - **A quiet gap isn't an all clear on a Uniden.** After a mute, the R4 and R8 sent no alert notification for about 2 s. **Verified**: R8, 2.03 to 2.10 s after `RDrptMUTE`. Wait for `0&0&0&0`.
 
@@ -85,8 +86,8 @@ The brand page wins if the two ever disagree. Things we believe but can't back y
 | Valentine One Gen2 | Verified | Verified | see its page |
 | Valentine One Gen1 | Verified | Verified with `reqMuteOff`. V1connection sends `reqMuteOn` for unmute | see its page |
 
-- **Don't mute a locked-out DS1 alert.** `BTreqMUTE:1` on a slot reading `3` changed nothing visible, but after the unlock the slot read `2`, muted, until `BTreqMUTE:0`. **Verified**: DS1. Treat `4` the same. Check field 7 right before every `BTreqMUTE:1`, from every part of your client that can mute (user tap, auto mute, low speed mute, lockout rules). **Inferred**.
-- **Don't send a mute with a DS1 lockout.** The lockout lands 2 to 4 s after `BTreqMMEM:1`, so a mute sent with it reaches a slot still at `1` and sticks under the lockout. Silence your own audio while you wait for `3`. **Inferred**: from the mute-under-lockout result above.
+- **Don't mute a locked-out DS1 alert.** `BTreqMUTE:1` on a slot reading `3` changed nothing visible, but after the unlock the slot read `2`, muted, until `BTreqMUTE:0`. **Verified**: DS1. Treat `4` the same. Check field 7 right before every `BTreqMUTE:1`, from every part of your client that can mute (user tap, auto mute, low speed mute, lockout rules). **Recommendation**.
+- **Don't send a mute with a DS1 lockout.** The lockout lands 2 to 4 s after `BTreqMMEM:1`, so a mute sent with it reaches a slot still at `1` and sticks under the lockout. Silence your own audio while you wait for `3`. **Recommendation**: from the mute-under-lockout result above.
 - **Never retry a mute on a locked-out alert.** On the Ci, the RAD 700i, and per the manuals the MaxCam 360c, a press on a locked-out alert starts an unlock, and a second one removes the saved point. **Verified**: Ci unlock, and RAD 700i.
 
 ### Uniden mute values
@@ -94,8 +95,9 @@ The brand page wins if the two ever disagree. Things we believe but can't back y
 Field 7 of each alert record. See the [Uniden page](uniden/PROTOCOL.md#mute-and-lockout) for the full table.
 
 - `1` not muted, `2` muted by a person, `3` mute memory (saved lockout), and `6` Quiet Ride. **Verified**: R9w, R4, R8, and R4w.
-- `4` learned lockout and `5` K Block. **Inferred**: seen on an R9w with the right features on, but the screen wasn't recorded.
-- **Any value other than `1` means the detector is holding the alert quiet.** Don't sound an alert the detector has muted. **Inferred**: values 3 to 6 were all detector-made mutes in our logs.
+- `5` K Block set to Mute. **Verified**: R9w.
+- `4` learned lockout. **Inferred**: seen on an R9w with the feature on, but the screen wasn't recorded.
+- **Any value other than `1` means the detector is holding the alert quiet.** Don't sound an alert the detector has muted. **Recommendation**: values 3 to 6 were all detector-made mutes in our logs.
 - **Muting a Quiet Ride alert is refused** with `BTdnGDEND:1=0`, and muting an already muted alert gets `RDrespNAK`. **Verified**: R9w. Treat both as "already quiet", not as an error.
 - **Quiet Ride can unmute a hand-muted alert when speed rises.** **Verified**: R9w.
 
@@ -104,18 +106,19 @@ Field 7 of each alert record. See the [Uniden page](uniden/PROTOCOL.md#mute-and-
 - **Treat each alert record on its own.** Band, frequency, direction, strength, and mute belong to that record. Never reuse the first or strongest record's band for the others. **Verified**: Uniden R9w slots and Escort and Cobra records each carry their own band.
 - **Each message is the full list of active signals.** Replace your list every time, and treat a signal that's missing as ended. **Verified**: Uniden, Escort, and Cobra.
 - **Order differs by model.** Escort, Cobra, and the Uniden R8w send laser, then Ka, then K. The Uniden R9w's slot order isn't band priority (it had K in slot 0 and Ka in slot 4). **Verified**. Sort yourself if your screen needs a fixed order.
+- **A Uniden signal can change slots** when another appears or drops out, and its mute value can read `1` for one packet when it does. **Verified**. Don't unmute on that one packet.
 - **Count a signal once per alert, not once per packet or slot.** Packets repeat about every second, and the R9w repeats one signal in several slots (next section).
 
 ### R9w duplicate rows
 
 - **One signal can fill several slots, with different mute values at the same moment.** **Verified**: R9w. One Ka filled slots 0, 1, 4, and 5, and one K carried `5` in slot 0 and `1` in slots 1 and 4.
-- **Merge copies within 1 MHz in different slot groups, or at the exact same frequency in one group, and keep the strongest.** Show the merged alert as muted only if every copy is muted. **Inferred**: our recommendation, see [R9w front and rear duplicates](uniden/PROTOCOL.md#r9w-front-and-rear-duplicates). Merging wider can hide two real K sources close together.
+- **Merge copies within 1 MHz in different slot groups, or at the exact same frequency in one group, and keep the strongest.** Show the merged alert as muted only if every copy is muted. **Recommendation**: see [R9w front and rear duplicates](uniden/PROTOCOL.md#r9w-front-and-rear-duplicates). Merging wider can hide two real K sources close together.
 
 ### Quiet modes the status byte doesn't show
 
 - **No low speed mute shows in the Ci's status.** With alerts live at 2.6 to 6.6 mph, `99` stayed `0B` until a button press. **Verified**: Ci. Whether the Ci's own low speed mute was on isn't known.
 - **The RAD 490i sets status bit 2 about 1 s into each alert with auto mute on.** **Inferred**: the bit pattern fits auto mute. Don't read that bit as a person's mute.
-- **Cobra Quiet Drive silently muted laser alerts.** **Verified**: RAD 700i bench log.
+- **A Cobra can mute a laser alert by itself.** Band byte bit 5 clears and no mute was sent. **Verified**: RAD 700i. That Quiet Drive did it is Inferred.
 
 ## Lockout
 
@@ -123,15 +126,17 @@ Field 7 of each alert record. See the [Uniden page](uniden/PROTOCOL.md#mute-and-
 
 - **Escort and Cobra report a lockout as band byte bit 5 clear in the alert record.** Bit 5 set is live, clear is locked out. **Verified**: Redline 360c (`29` to `09`) and Ci. On the Cobra the same bit marks a suppressed alert.
 - **A locked-out record keeps coming.** Show it as locked out, or hide it, but keep reading it. **Verified**: the Ci sent up to three locked-out records in one `A9`, with strengths but no arrow bits.
-- **Uniden reports a lockout as mute value `3`.** A returning locked-out signal reads `1`, then `3` about 0.3 s later. **Verified**: R9w and R4w. Don't sound the alert in that 0.3 s. **Inferred**: it's the same signal.
+- **Uniden reports a lockout as mute value `3`.** A returning locked-out signal reads `1`, then `3` about 0.3 s later. **Verified**: R9w and R4w. Don't sound the alert in that 0.3 s. **Recommendation**: it's the same signal.
 - **The DS1 uses `3` too, and `4` for a lockout it learned itself.** A returning locked-out K read `1`, then `3` within 0.2 s. An auto lockout showed `4` 0.2 to 0.6 s after the alert started. **Verified**: DS1.
 
 ### Escort `80` and `81`
 
-- **`F5 01 80` locks out and `F5 01 81` unlocks.** No reply frame comes. The next alert record shows the result. **Verified**: Redline 360c, official app. Cobra RAD 700i answers `84 6F` and `86 6F`, Verified.
-- **It acts on the first unlocked record.** With two K signals showing, a lockout changed only the first one. **Verified**: Redline 360c, 1 of 1. So send `80` only when your target is the first unlocked record in the latest frame. **Inferred**: the frame doesn't name a target.
-- **Wait several seconds for the result.** The Redline 360c flipped in the same second, but the Ci's own-button lock flipped 4.22 s after the second press. **Verified**: Ci. A 6 s watch window covers both. **Inferred**.
-- **Not tried yet** on the Max 360c, Max 360c Mk II, MaxCam 360c, Max 4, or Max 3. The Max 360 Mk II refused `80` with `F5 02 84 01` when it had no GPS fix. **Verified**.
+- **`F5 01 80` locks out and `F5 01 81` unlocks.** The detector answers `F5 02 84 00` and `F5 02 86 00` within about half a second. **Verified**: Redline 360c and Ci, official app. Cobra RAD 700i answers `84 6F` and `86 6F`, Verified.
+- **The reply isn't proof.** A Ci answered an unlock with `86 00` while the record stayed locked out. **Verified**. Watch band byte bit 5 in the next records.
+- **`84 01` means refused.** **Verified**: Max 360 Mk II with no GPS fix.
+- **It acts on the first unlocked record.** With two K signals showing, a lockout changed only the first one. **Verified**: Redline 360c, 1 of 1. So send `80` only when your target is the first unlocked record in the latest frame. **Recommendation**: the frame doesn't name a target.
+- **Wait several seconds for the result.** The Redline 360c flipped in the same second, but the Ci's own-button lock flipped 4.22 s after the second press. **Verified**: Ci. A 6 s watch window covers both. **Recommendation**.
+- **Not tried yet** on the Max 360c, Max 360c Mk II, MaxCam 360c, Max 4, or Max 3.
 
 ### Lockouts made on the detector
 
@@ -145,18 +150,18 @@ F5 0B A9 26 3C 29 40 00  6E 3C 09 00 00    still live, +4.20 s
 F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    24.102 locked, +4.89 s. Redline Ci 360c
 ```
 
-- **The Ci locks out signals by itself.** **Verified**: a K at 24.247 GHz went `29` to `09` 5.4 s after it first showed, with no press and no phone write. That it learned a repeat false alert is Inferred.
+- **The Ci locks out signals by itself.** It sends `F5 01 96`, and the signal's next record has bit 5 clear. **Verified**. One lockout showed only in the record, so watch bit 5 too.
 - **A locked-out signal can come back live after the car moves.** **Verified**: a K at 24.089 GHz showed locked out, then 61 s later, after the car had moved, came back live with no unlock. That Ci lockouts are tied to a place is Inferred.
 - **Uniden own-button lockouts send no reply**, only the field 7 change. **Verified**: R4w.
 - **The DS1's own double press locks out on the next pass, and only with a GPS fix.** The current alert stays `1`, and the next time the source comes on it goes to `3`. Without a fix a double press is mute on, then mute off. Radenso's app sends nothing for either. **Verified**: DS1.
-- **So a client can't learn about a lockout from a command reply alone.** Watch every alert record. **Inferred**: from all of the above.
-- **Offer unlock, not lock, on a signal the detector reports locked out**, even when your client has no lockout of its own for it: Escort and Cobra band byte bit 5 clear, Uniden and DS1 field 7 `3`. **Inferred**: from the Verified bit 5 and field 7 meanings.
+- **So a client can't learn about a lockout from a command reply alone.** Escort's `84` and `86` replies only say the command was accepted. Watch every alert record. **Recommendation**.
+- **Offer unlock, not lock, on a signal the detector reports locked out**, even when your client has no lockout of its own for it: Escort and Cobra band byte bit 5 clear, Uniden and DS1 field 7 `3`. **Recommendation**: from the Verified bit 5 and field 7 meanings.
 
 ### Matching a lockout to a live signal
 
 - **The frequency moves within one alert.** A DS1 K read 24.150, 24.151, and 24.152 GHz within 4 s. A Ci X read 10524, 10522, and 10525 MHz within 11 s. **Verified**.
-- **So match with a tolerance, never exactly, and take the nearest live signal of the same band.** Refuse when two of that band are inside the window. **Inferred**: a client matching within 0.5 MHz failed to unlock a Ci X saved at 10522 while it read 10524 to 10525.
-- **Build the detector's lockout code from the live signal when you send**, not from the frequency your app saved. **Inferred**: the DS1 accepted a 1 MHz mismatch, Verified, and how much more it takes is question 154.
+- **So match with a tolerance, never exactly, and take the nearest live signal of the same band.** Refuse when two of that band are inside the window. **Recommendation**: a client matching within 0.5 MHz failed to unlock a Ci X saved at 10522 while it read 10524 to 10525.
+- **Build the detector's lockout code from the live signal when you send**, not from the frequency your app saved. **Recommendation**: the DS1 accepted a 1 MHz mismatch, Verified, and how much more it takes is question 154.
 
 ### Uniden `BTreqMMEM`
 
@@ -164,7 +169,7 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    24.102 locked, +4.89 s. Redline Ci 36
 - **No GPS fix means a refusal, not an error.** **Verified**: the R8 refused with `RDrptMMEM:1=0,24201` before its fix and accepted after. The R4 refused with no fix too. Show "needs GPS" and don't retry in a loop.
 - **The reply style follows the model, not the command.** The R4 and R8 answer `RDrptMMEM`, and the R4w and R9w answer `BTdnSDEND`. **Verified**. Accept both.
 - **Build `<f>` from field 5**: remove the dot and drop the last digit. **Verified**: R9w and DS1.
-- **The DS1 takes the same form and needs a GPS fix too, but never answers.** Without a fix it ignored the lockout with no reply. With one, field 7 changed 2 to 6 s after the write on a 1 s poll. **Verified**: DS1. Watch field 7 for at least 6 s before calling it failed. **Inferred**.
+- **The DS1 takes the same form and needs a GPS fix too, but never answers.** Without a fix it ignored the lockout with no reply. With one, field 7 changed 2 to 6 s after the write on a 1 s poll. **Verified**: DS1. Watch field 7 for at least 6 s before calling it failed. **Recommendation**.
 - **DS1 lockouts outlive a power cycle but wait for a GPS fix.** After power up with no fix a locked K read `1`, and `3` once the fix was back. **Verified**: DS1. Don't treat a `1` right after power up as a lost lockout.
 
 ### Which bands lock
@@ -173,12 +178,13 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    24.102 locked, +4.89 s. Redline Ci 36
 - **MRCD locks out on the R9w.** **Verified**: a rear MRCD went `6` to `3` when locked by hand.
 - **Ka went to locked out (`3`) and back on an R9w** with Mute Memory Option set to X & K & Ka. **Verified** in the alert records. No app command made that lockout.
 - **Ka locks out on the DS1** with lockout bands set to all (Settings 1 byte 69 = `1`). **Verified**: `BTreqMMEM` and the DS1's own button. With the default `0` it isn't known, question 153.
-- **X has no lockout capture on any model.** Laser and Gatso lockout rules come only from manuals. **Inferred**. A client that syncs its own lockouts to the detector should stick to K, and Ka only on a DS1 set to all bands, until captures say more.
+- **X shows as locked out (`3`) on an R9w.** **Verified** in the alert records. What made that lockout isn't known.
+- **Laser and Gatso lockout rules come only from manuals.** **Inferred**. A client that syncs its own lockouts to the detector should stick to K, and Ka only on a DS1 set to all bands, until captures say more.
 
 ### App lockouts and detector lockouts together
 
-- **The detector keeps its own lockouts.** A client that also stores lockouts must not delete the detector's copy when its own copy expires. **Inferred**: lockouts live in the detector (Verified above), so a delete is a real `81` or `BTreqMMEM:0`.
-- **Say what really happened.** If the detector part was skipped (wrong record, no GPS, no reply), don't tell the driver it was saved in both places. **Inferred**: the detector gives no reply on Escort, so only the record change proves it.
+- **The detector keeps its own lockouts.** A client that also stores lockouts must not delete the detector's copy when its own copy expires. **Recommendation**: lockouts live in the detector (Verified above), so a delete is a real `81` or `BTreqMMEM:0`.
+- **Say what really happened.** If the detector part was skipped (wrong record, no GPS, no reply), don't tell the driver it was saved in both places. **Recommendation**: only the record change proves it.
 
 ## Alerts
 
@@ -186,11 +192,11 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    24.102 locked, +4.89 s. Redline Ci 36
 
 - **Read every record in a frame.** One `A9` can hold radar and laser together, three Ka records for one close source, or two X records plus a locked-out K. **Verified**: Redline 360c and Ci.
 - **Skip any `A9` record whose r0 or r1 has bit 7 set.** The Ci sent an `AE` body inside an `A9` frame (`F5 06 A9 AE 05 00 00 01`), and a client without the guard shows it as an X alert at 0.686 GHz. **Verified**: Ci.
-- **Show a frequency only when it lands inside its band.** **Inferred**: K hasn't been checked against a reference.
+- **Show a frequency only when it lands inside its band.** **Recommendation**. The Escort frequency formula is Verified on K and Ka.
 
 ### Band byte bit 6
 
-- **Band byte bit 6 does come on real signals.** The Ci sent band byte `61` at 24.076, 24.086, and 24.156 GHz. **Verified** as bytes. That it means MultaRadar CD is Inferred from the photo radar table. Don't drop records with bit 6 set as invalid.
+- **Band byte bit 6 marks photo radar.** `61` is MultaRadar CD and `65` is MultaRadar CT. **Verified**: Redline 360c. The Ci sends `61` too. Don't drop records with bit 6 set as invalid.
 
 ### Laser
 
@@ -213,7 +219,7 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    24.102 locked, +4.89 s. Redline Ci 36
 
 ### Two X records at once
 
-- **The Ci sent X at 10511 and 10525 MHz in one frame, both arrow 1, seven frames in a row.** **Verified**. Why is question 150. Show both until it's answered. **Inferred**: merging could hide a second source.
+- **The Ci sent X at 10511 and 10525 MHz in one frame, both arrow 1, seven frames in a row.** **Verified**. Why is question 150. Show both until it's answered. **Recommendation**: merging could hide a second source.
 
 ## Settings
 
@@ -238,13 +244,13 @@ F5 0B A9 26 3C 09 00 05  6E 3C 09 00 00    24.102 locked, +4.89 s. Redline Ci 36
 - **Speed Unit km/h converts stored speeds**, including byte 90 on the R8w, and mph converts them back with rounding. **Verified**: R4, R8, and R8w. On the R4 and R8 a round trip changed Quiet Ride 40 to 35. Read the whole table after a unit change, and don't switch units just to test.
 - **GPS Off moves Left Display to Voltage**, and on the R4 sets Display Mode to Scan. **Verified**: R4 and R8.
 - **Laser TP Off rewrites 12 bytes**, and Laser TP On puts all 12 back. **Verified**: R4.
-- **Re-read the whole table after any write.** **Inferred**: the side effects above changed bytes the client didn't write.
+- **Re-read the whole table after any write.** **Recommendation**: the side effects above changed bytes the client didn't write.
 
 ### Leave it as you found it
 
 - **Read the full table before you change anything, and diff the first read against the last.** **Verified** as a method on the R8w and Max 4.
 - **Check the capture covers the last write.** A log that stops before your last writes makes the restore look wrong. **Verified**.
-- **Put back every user setting you changed, including mode and sensitivity.** **Inferred**: a test client that leaves a detector in another mode changes how it warns the driver.
+- **Put back every user setting you changed, including mode and sensitivity.** **Recommendation**: a test client that leaves a detector in another mode changes how it warns the driver.
 
 ## Test method
 
@@ -254,7 +260,7 @@ How we check a change before we write it up. Use your own detector, and run sett
 - **Snoop times are UTC.** Convert them before you compare with your notes. **Verified**.
 - **Log your own client with raw hex and marks.** Record every RX and TX frame with a timestamp, plus a "mark" line for each thing you do (press mute, fire laser, change a setting). **Verified** as a method.
 - **Check every claim against the raw hex, not your decoder.** A decoded log called a run of keypad pushes a settings read. The raw frames showed otherwise. **Verified**: Ci.
-- **Look before each mark.** Marks tend to land just after the event. **Inferred**: marks are often made after the alert has cleared.
+- **Look before each mark.** Marks tend to land just after the event. **Recommendation**: marks are often made after the alert has cleared.
 - **Check the last timestamp.** A log can end before your test does. Compare its last frame with your last mark before you say something didn't happen. **Verified**.
 - **One client at a time.** Close the official app before you run your own, and the other way round. **Verified**: see Connecting.
 - **One change at a time**, read before and after, and put it back. **Verified**: see Settings.

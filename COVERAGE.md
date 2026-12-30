@@ -13,12 +13,12 @@ Every page uses the reference format: direction, byte table, and a captured exam
 
 | Page | Messages | Captured example | No example yet | Withheld | Client | Test vectors |
 |---|---|---|---|---|---|---|
-| Escort | 46 | 39 | 3 | 4 | MaxCam 360c, Max 4 | 200 frames, 7 streams, 51 client frames |
+| Escort | 48 | 41 | 3 | 4 | MaxCam 360c, Max 4 | 214 frames, 8 streams, 56 client frames |
 | Escort M2 | 18 | 14 | 0 | 4 | none (no alerts) | 9 frames, 2 streams, 8 client frames |
 | Cobra | 38 | 34 | 0 | 4 | RAD 700i, RAD 490i, RAD 480i | 67 frames (65 RAD, 2 Road Scout), 2 streams, 16 client frames |
 | Uniden | 20 | 18 | 1 | 1 | all five models | 92 values, 27 commands, 64 setting offsets |
 | Radenso DS1 | 9 | 8 | 1 | 0 | DS1 | 17 values, 7 commands |
-| Valentine One | 13 | 5 | 7 | 1 | V1 Gen2 | 13 frames, 1 stream, 2 client frames |
+| Valentine One | 16 | 15 | 0 | 1 | V1 Gen2 | 25 frames, 1 stream, 2 client frames |
 | Valentine One Gen1 | 12 | 11 | 1 | 0 | none tested | 10 frames |
 | ALP | 16 | 11 | 0 | 5 | ALP control unit, PIN module supplied by you | 27 frames, 2 streams, 3 client frames |
 | TMG | 8 | 8 | 0 | 0 | none (partial, no command acted on) | none yet |
@@ -73,16 +73,16 @@ The gaps are listed under "Messages with no captured example yet" in `OPEN-QUEST
 
 | Feature | Redline 360c | Redline Ci 360c | Max 360c Mk II | Max 360 Mk II | MaxCam 360c | Max 4 | Max 3 | Max 360c |
 |---|---|---|---|---|---|---|---|---|
-| Connect and login | Verified with the official app and a third-party client, no account needed (`A5` is `F5 02 A5 00`) | Verified with a third-party client. Official app not captured. Every session ended in a CBError 6 drop, cause open | Verified with the official app. Third-party client open | Verified with the official app. LE Legacy pairing. Third-party client not tried | Verified | Verified | Verified with the official app. LE Legacy pairing. Third-party client not tried | Verified with the official app. LE Legacy pairing seen when the phone didn't ask for Secure Connections. Third-party client not tried |
+| Connect and login | Verified with the official app and a third-party client, no account needed (`A5` is `F5 02 A5 00`) | Verified with the official app and a third-party client. An iPhone client's link drops often with CBError 6, cause open | Verified with the official app. Third-party client open | Verified with the official app. LE Legacy pairing. Third-party client not tried | Verified | Verified | Verified with the official app. LE Legacy pairing. Third-party client not tried | Verified with the official app. LE Legacy pairing seen when the phone didn't ask for Secure Connections. Third-party client not tried |
 | Alerts | Verified (`A9`), Ka, K, laser | Verified (`A9`), K, laser | Verified (`A9`), Ka, K | Verified (`A9`), Ka, K, laser | Verified (`82`) | Verified (`82`), Ka, K, laser. X open | Verified (`82`), Ka, K, laser. X open | Verified (`A9`), Ka, K, laser. X open |
 | Direction | Inferred (r3 and r4) | Inferred (r3 and r4) | Inferred (r3 and r4) | Inferred (r3 and r4). Laser direction not in the bytes (Verified) | Arrows on the detector, none sent to a third-party client (Verified) | n/a (Verified). No arrows | n/a (Verified). No arrows, r3 bits 5 to 7 always 0 | Inferred (r3). Rear arrow seen, every shot was from the rear. Laser arrow is fixed, no direction (Verified) |
-| Photo radar | Open | Band bit 6 seen (Verified as bytes) | Open | Open | Open | Open | Open | Open |
+| Photo radar | Verified: MultaRadar CD (`61`) and CT (`65`) | Band byte `61` seen (Verified) | Open | Open | Open | Open | Open | Open |
 | Mute | Verified. Button state in `99` | Own button Verified (state in `99`). App mute Open | Open | Verified. Button press mutes (`80 01`, state in `99`) | Verified | Open | Verified. App mute and button press (`80 01`, state in `99`) | Verified. App mute and button press (`80 01`, state in `99`) |
 | Unmute | Verified none | Open | Open | Verified none | Open | Open | Verified none | Verified none |
-| Lockout | Verified (`80` and `81` from the official app, band bit 5) | Verified (band bit 5 clear, own-button unlock, lockouts it makes itself). `80` and `81` Inferred | Inferred | `80` refused with `84 01` without GPS (Verified). Successful lockout open | Inferred | Inferred | Inferred | Open |
-| Settings | Verified (full map). Names of `04`, `08`, `10` Inferred | Verified (read, keypad pushes, shifter `09` writes). Names Inferred from the Redline 360c map | Verified (full map, writes) | Verified (full map, writes, factory defaults) | Verified (all 21 numbers and `8B` lists read from the official app, sensitivity write). Names Inferred, not swept | Verified (full map, writes, swept twice) | Verified (all 18 numbers, factory defaults, writes for the nine app settings plus cruise and over speed). Writes to the other seven open | Verified (full map, writes, owner state). Factory defaults open |
+| Lockout | Verified (`80` and `81` from the official app, band bit 5) | Verified (`80` and `81` from the official app, band bit 5, own-button lock and unlock, lockouts it makes itself, sent as `96`) | Inferred | `80` refused with `84 01` without GPS (Verified). Successful lockout open | Inferred | Inferred | Inferred | Open |
+| Settings | Verified (full map). Names of `04`, `08`, `10` Inferred | Verified (read, keypad pushes, shifter `09` and cruise alert writes). Names Inferred from the Redline 360c map, except `09` and `13` | Verified (full map, writes) | Verified (full map, writes, factory defaults) | Verified (all 21 numbers and `8B` lists read from the official app, sensitivity write). Names Inferred, not swept | Verified (full map, writes, swept twice) | Verified (all 18 numbers, factory defaults, writes for the nine app settings plus cruise and over speed). Writes to the other seven open | Verified (full map, writes, owner state). Factory defaults open |
 | Band block | Verified, labels from the official app. X-Band by elimination, Inferred | Verified for X, Mesta Fusion, and the MultaRadar pair. Which MultaRadar bit is which open | Verified (full map, writes) | Verified (full map, writes, Ka Narrow 1 to 10) | Verified as read (5 bytes and mask). Bit labels Inferred | Verified (full map, writes) | Verified (full map, writes, adds RDR, Ka Narrow 1 to 9). RDR meaning open | Verified (full map, writes, Ka Narrow 1 to 10, no POP or Mesta Fusion) |
-| Speed limit `A9` | Verified as sent (`00 00` only) | Verified in mph | Verified as sent (`00 00` only) | Verified as sent (`00 00` only) | Open | Verified as sent (`00 00` only) | Verified as sent (`00 00` only) | Open |
+| Speed limit `A9` | Verified in mph | Verified in mph | Verified as sent (`00 00` only) | Verified as sent (`00 00` only) | Open | Verified as sent (`00 00` only) | Verified as sent (`00 00` only) | Open |
 | Laser gun ID | n/a. r0 type field open | Verified (r1). Names by shot order, Inferred | Open | None sent (Verified) | n/a | n/a | None sent (Verified). `00 00` or `7F 01`, both laser | None sent (Verified) |
 | Jam state over BLE | n/a | Open (not seen in two Shift-mode frames) | n/a | n/a | n/a | n/a | n/a | n/a |
 | Dash cam | n/a | n/a | n/a | n/a | `AA 55` channel Verified (M2 framing, reads only). Setting names open | n/a | n/a | n/a |
@@ -144,7 +144,7 @@ A laser jammer, not a radar detector. Tested through a third-party client. Detai
 
 | Feature | Status |
 |---|---|
-| Connect | Verified. Bonding open |
+| Connect | Verified. No bond needed |
 | PIN | Verified: silent until a correct PIN, wrong PIN rejected in under 0.1 s, link stays up. Lockout after several wrong PINs open |
 | Framing and checksum | Verified, both directions |
 | Laser, front and rear | Verified (`90 06`, `90 07`) |

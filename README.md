@@ -35,7 +35,7 @@ This is a first version with known gaps. Everything I know so far is in the dete
 | Escort Max 360c Mk II | [`escort/`](escort/PROTOCOL.md) | Same layout as the Redline 360c. Services, identity, Ka and K alerts, and every setting, band, marker, and K filter write confirmed with the official app. Direction is Inferred. Mute is open. |
 | Escort Max 360 Mk II | [`escort/`](escort/PROTOCOL.md) | Same `F5` protocol and setting numbers as the Max 360c Mk II, with a smaller GATT, and LE Legacy pairing. Ka, K, and laser alerts, mute, and every setting, band, marker, and K filter write confirmed with the official app, from factory defaults. Laser has no gun ID. Unmute is ignored. A lockout with no GPS fix is refused with `84 01`. Direction is Inferred. |
 | Escort Max 3 | [`escort/`](escort/PROTOCOL.md) | Same `F5` protocol as the Max 4, with the Max 360 Mk II's small GATT, and LE Legacy pairing. No arrows. Ka, K, and laser alerts, mute, and setting, band, and marker writes confirmed with the official app. Factory defaults read after a reset. New RDR band switch, no Standard Plus, no K filters. Unmute is ignored. Laser field is `00 00`, no gun ID. Lockout is open. |
-| Escort Redline Ci 360c | [`escort/`](escort/PROTOCOL.md) | Same `F5` protocol as the Redline 360c, tested through a third-party client. Laser gun ID in r1, the laser shifter setting, locked-out alerts, band bits, keypad setting pushes, and the speed limit in mph are confirmed. Mute and lockout with its own button confirmed. Every session so far ended in a link drop, cause open. App mute is open. |
+| Escort Redline Ci 360c | [`escort/`](escort/PROTOCOL.md) | Same `F5` protocol as the Redline 360c, tested with the official app and a third-party client. Laser gun ID in r1, the laser shifter setting, locked-out alerts, band bits, keypad setting pushes, and the speed limit in mph are confirmed. Lockout and unlock (`80`, `81`) confirmed, and mute and lockout with its own button. An iPhone client's link drops often, cause open. App mute is open. |
 | Escort MaxCam 360c | [`escort/`](escort/PROTOCOL.md) | Works end to end from a third-party client: login, alerts, mute, settings. Unmute and direction are open. The dash cam service carries the M2's `AA 55` channel, setting names open. |
 | Escort Max 4 | [`escort/`](escort/PROTOCOL.md) | Login from a third-party client, Ka, K, and laser alerts, and the full settings, band, and marker maps with writes are confirmed. Mute and lockout are open. |
 | Cobra RAD 700i | [`cobra/`](cobra/PROTOCOL.md) | Uses the Escort framing and login, with its own page. Alerts with laser pulse rate, mute, unmute, lockout and unlock, all 17 settings, markers, and the band block are confirmed. |
@@ -136,6 +136,7 @@ Out of scope: firmware update flows, Wi-Fi setup, camera database contents, and 
 - **Verified**: seen working on a real detector.
 - **Inferred**: from patterns, published code, or published notes, not yet confirmed on a detector.
 - **Documented by the manufacturer**: stated in the maker's own manual, support page, or published spec, with a link. Not yet seen in our captures.
+- **Recommendation**: our advice, built on the facts around it.
 - Anything I don't know yet isn't guessed on the pages. It goes in [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md).
 
 A section heading tagged Verified covers everything under it.
