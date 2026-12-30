@@ -138,7 +138,7 @@ You don't need a Drive Smarter sign-in or an Escort account to connect, read ale
 - **Max 360c and Max 360c Mk II:** same layout and login, so the same should hold. Inferred. No third-party login has been confirmed on them yet, see question 20 in [`../OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md).
 - **If a detector pairs but never answers:** check how you turn on notifications first, see [Pairing and connecting](#pairing-and-connecting).
 
-The shortest path to a mute button: connect, pair, turn on notifications on `b5e22deb`, run the [short login](#short-login-redline-360c), then write `F5 02 9E 01` to `b5e22dea` during an alert. Verified from a third-party client on the MaxCam 360c. On the Redline 360c a third-party client fully muted a live K alert. On laser the detector echoed the mute and reported `99 07`, but the sound only got quieter. Verified. Retry a dropped mute as described under [Short login](#short-login-redline-360c).
+The shortest path to a mute button: connect, pair, turn on notifications on `b5e22deb`, run the [short login](#short-login-redline-360c), then write `F5 02 9E 01` to `b5e22dea` during an alert. Verified from a third-party client on the MaxCam 360c. On the Redline 360c a third-party client muted live K and laser alerts, and the detector showed the mute on its screen for laser. Verified. Retry a dropped mute as described under [Short login](#short-login-redline-360c).
 
 ## GATT
 

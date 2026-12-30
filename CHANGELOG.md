@@ -4,7 +4,7 @@ All notable changes to this repository. Dates are UTC.
 
 ## 0.21.3 (2026-12-30)
 
-- `escort/PROTOCOL.md`: mute from a third-party client on the Redline 360c is Verified on a live K alert. Added what laser does, and what the detector's own mute button does after an app mute.
+- `escort/PROTOCOL.md`: mute from a third-party client on the Redline 360c is Verified on live K and laser alerts. Added what the detector's own mute button does after an app mute.
 
 ## 0.21.2 (2026-12-30)
 
