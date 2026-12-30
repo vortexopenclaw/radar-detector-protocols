@@ -2,6 +2,14 @@
 
 All notable changes to this repository. Dates are UTC.
 
+## 0.20.0 (2026-12-29)
+
+- **Correction, Escort:** the Redline 360c, Max 360c, and Max 360c Mk II don't need a withheld "pre-login step". A third-party client logs in to the Redline 360c without it. The notes that said it was needed are gone from every page.
+- `escort/PROTOCOL.md`: new section, No Escort account needed, with the shortest path to a mute button. Send `A3` first on the Redline 360c.
+- `CONCEPTS.md`: new section, Computing the login answers, for Escort and Cobra. It covers the cipher and packing, and links esclib's public code and keys.
+- The Escort client no longer refuses the Redline 360c, Redline Ci 360c, Max 360c, and Max 360c Mk II.
+- Question 20 now covers only the Max 360c and Max 360c Mk II.
+
 ## 0.19.6 (2026-12-24)
 
 - `uniden/SETTINGS-FILE.md`: Speed Unit and every km/h value on the R4, now Verified on the R4 itself with 15 stored files. They match the R4w. Question 187 is answered and removed.

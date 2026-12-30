@@ -1,6 +1,6 @@
 # Escort (Redline 360c, Max 360c, Max 360c Mk II, Max 360 Mk II, MaxCam 360c, Max 4, Max 3), machine-readable. The M2 dash cam is at the end.
 # The Cobra RAD 700i, RAD 490i, RAD 480i, and DualPro 360 share the framing and login. Their entries are in cobra/opcodes.yaml.
-# The login is named here so parsers can recognize it. How answers are computed is out of scope. No keys.
+# The login is named here so parsers can recognize it. CONCEPTS.md explains how answers are computed. No keys here.
 # status: verified (seen working on a real detector) | inferred (from patterns or published notes) | open (see OPEN-QUESTIONS.md)
 # risk: read-only | reversible | persistent | risky
 # Names: prose spelling Redline 360c, Max 360c, Max 360c Mk II, Max 360 Mk II, MaxCam 360c, Redline Ci 360c, Max 4, and Max 3. Plain Redline is a different, older detector. Quoted over-the-air strings keep the detector's own spelling.
@@ -10,22 +10,20 @@ family: escort
 models:
   - {name: Redline 360c, family_byte: "00", alert_form: A9, unmute: false, status: verified}
   - {name: MaxCam 360c, family_byte: "00", alert_form: "82", unmute: open, status: verified, note: "settings, band block, markers, and K filters read by the official app on an unencrypted link. Not swept"}
-  - {name: Max 360c, family_byte: "00", model_string: "Max 360c", alert_form: A9, pre_login: true, unmute: false, status: verified, note: "the original Wi-Fi model, firmware 1.032K3.000N3.008 (the app shows V 3.008), official app, owner settings not factory. Every setting, band switch, and marker switch written under its label. Redline 360c setting numbers plus 2A K Notch Filter, no Meter Mode 02. Mute works, unmute is echoed and ignored. Laser is 00 00, no gun ID, and the arrow value is fixed, so show no laser direction. GATT handles from b5e22ded on are one lower than the Redline 360c and Max 360c Mk II, find characteristics by UUID"}
-  - {name: Max 360c Mk II, family_byte: "00", alert_form: A9, pre_login: true, unmute: open, status: verified, note: "every setting, band switch, marker switch, and K filter written from the official app under its label. Same settings numbers and band layout as the Redline 360c"}
-  - {name: Max 360 Mk II, family_byte: "00", model_string: "MAX 360 MKII", alert_form: A9, pre_login: false, unmute: false, status: verified, note: "firmware 2.066X4.1965, official app. Every setting, band switch, marker switch, and K filter written under its label, from factory defaults. Same settings numbers as the Max 360c Mk II. Mute works, unmute is echoed and ignored. 80 with no GPS fix is refused with 84 01. Laser has no gun ID"}
+  - {name: Max 360c, family_byte: "00", model_string: "Max 360c", alert_form: A9, unmute: false, status: verified, note: "the original Wi-Fi model, firmware 1.032K3.000N3.008 (the app shows V 3.008), official app, owner settings not factory. Every setting, band switch, and marker switch written under its label. Redline 360c setting numbers plus 2A K Notch Filter, no Meter Mode 02. Mute works, unmute is echoed and ignored. Laser is 00 00, no gun ID, and the arrow value is fixed, so show no laser direction. GATT handles from b5e22ded on are one lower than the Redline 360c and Max 360c Mk II, find characteristics by UUID"}
+  - {name: Max 360c Mk II, family_byte: "00", alert_form: A9, unmute: open, status: verified, note: "every setting, band switch, marker switch, and K filter written from the official app under its label. Same settings numbers and band layout as the Redline 360c"}
+  - {name: Max 360 Mk II, family_byte: "00", model_string: "MAX 360 MKII", alert_form: A9, unmute: false, status: verified, note: "firmware 2.066X4.1965, official app. Every setting, band switch, marker switch, and K filter written under its label, from factory defaults. Same settings numbers as the Max 360c Mk II. Mute works, unmute is echoed and ignored. 80 with no GPS fix is refused with 84 01. Laser has no gun ID"}
   - {name: Max 4, family_byte: "00", alert_form: "82", arrows: false, arrows_status: inferred, unmute: open, status: verified, note: "full settings and band map written from the official app. Mute and lockout not tested. Third-party client login verified"}
-  - {name: Max 3, family_byte: "00", model_string: "MAX 3", alert_form: "82", arrows: false, pre_login: false, unmute: false, status: verified, note: "firmware 2.038V1.024 (the app shows V 2.038), official app, factory defaults read after a reset. Nine settings, cruise, over speed, every band switch, and every marker switch written under its label. Mute works, unmute is echoed and ignored. Laser field 00 00 or 7F 01, laser either way, no gun ID. No arrows"}
+  - {name: Max 3, family_byte: "00", model_string: "MAX 3", alert_form: "82", arrows: false, unmute: false, status: verified, note: "firmware 2.038V1.024 (the app shows V 2.038), official app, factory defaults read after a reset. Nine settings, cruise, over speed, every band switch, and every marker switch written under its label. Mute works, unmute is echoed and ignored. Laser field 00 00 or 7F 01, laser either way, no gun ID. No arrows"}
   - {name: Redline Ci 360c, family_byte: "00", model_string: "REDLINE Ci 360c", alert_form: A9, status: verified, source: "our own unit through a third-party iPhone client. Official app not captured", note: "same login order and settings numbers as the Redline 360c. Laser r1 is a gun ID. Locked-out records clear band bit 5"}
   - {name: Max 360, status: open, note: "not tested"}
 transport: ble
 encryption: required (bonded) on the Redline 360c, Max 360c, Max 360c Mk II, Max 360 Mk II, Max 3, and Max 4. The MaxCam 360c answered the official app on an unencrypted link
-pre_login:
-  models: [Redline 360c, Max 360c, Max 360c Mk II]
-  note: "The official app performs an extra step before the login on the Redline 360c, the Max 360c, and the Max 360c Mk II. Details are withheld for now while we follow up with the manufacturer."
-  maxcam_360c: {seen: "the official app performed the same step before A3", needed: false, note: "a third-party client logged in without it", status: verified}
-  max_360_mkii: {needed: false, note: "no ded to df2 on this model", status: verified}
-  max_3: {needed: false, note: "no ded to df2 on this model", status: verified}
-  without_it: {seen: "a third-party client pairs and subscribes but gets no reply to A3 or 94", status: verified, step_required: inferred}
+escort_account:
+  needed: false
+  note: "No Drive Smarter or Escort account is needed. A client only needs b5e22dea and b5e22deb. See PROTOCOL.md"
+  verified_without_it: [Redline 360c, Redline Ci 360c, MaxCam 360c, Max 4]
+  inferred_without_it: [Max 360c, Max 360c Mk II]
 
 advertising:
   - {model: Redline 360c, name: "REDLINE 360c", services: [b5e22de9-31ee-42ab-be6a-9be0837aa344], manufacturer_data: none, status: verified}
@@ -60,8 +58,8 @@ gatt:
       - {name: extra, uuid: b5e22dee-31ee-42ab-be6a-9be0837aa344, properties: [write, read], models: [Redline 360c, Max 360c, Max 360c Mk II], purpose: open}
       - {name: extra, uuid: b5e22def-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [Redline 360c, Max 360c, Max 360c Mk II], purpose: open}
       - {name: extra, uuid: b5e22df0-31ee-42ab-be6a-9be0837aa344, properties: [notify, read], models: [Redline 360c, Max 360c, Max 360c Mk II], purpose: open}
-      - {name: extra, uuid: b5e22df1-31ee-42ab-be6a-9be0837aa344, properties: [write, read], models: [Redline 360c, Max 360c, Max 360c Mk II], purpose: open}
-      - {name: extra, uuid: b5e22df2-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [Redline 360c, Max 360c, Max 360c Mk II], purpose: open}
+      - {name: extra, uuid: b5e22df1-31ee-42ab-be6a-9be0837aa344, properties: [write, read], models: [Redline 360c, Max 360c, Max 360c Mk II], purpose: "not needed by a client, do not write"}
+      - {name: extra, uuid: b5e22df2-31ee-42ab-be6a-9be0837aa344, properties: [write], models: [Redline 360c, Max 360c, Max 360c Mk II], purpose: "not needed by a client, do not write"}
       - {note: "Max 360c: a read of b5e22dee after encryption returns ATT error 0x80, where the Max 360c Mk II returns 32 zero bytes. Don't read it. ATT MTU 517"}
   - service: maxcam second service
     uuid: c46b558b-8dbb-46a8-a991-d0b6ea0ddd60
@@ -107,7 +105,7 @@ pairing:
       note: "an observation, not a conclusion. The official app with the Ci is not captured yet"
 
 login:
-  Max 360c: {order: "A3, then A1 and A2 together, A4, A5 00, A3 01 and a second A1 in either order, A4, A3 00. Same shape as the Max 360c Mk II", pre_login: true, status: verified}
+  Max 360c: {order: "A3, then A1 and A2 together, A4, A5 00, A3 01 and a second A1 in either order, A4, A3 00. Same shape as the Max 360c Mk II", status: verified}
   Max 3: {order: "A3, then A1 and A2 together, one A4, A3 00 before any A5. In another session A3 01 and a further A1 came before A3 00", rechallenge: "none. One A1 in 28 minutes with the official app", status: verified}
   Max 4: {rechallenge: "with a third-party client, sends a new A1 about every 7.5 s for the whole session. Answer each with A4", status: verified, official_app: "no repeats after the login"}
   Redline 360c: {a1: "sent right after its first A2, before A5", status: verified}

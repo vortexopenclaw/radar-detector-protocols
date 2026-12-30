@@ -115,9 +115,9 @@ Offsets count from the `F5`. Every frame is `F5`, `len`, `cmd`, then data, with 
 | `89` | Version request | phone to detector | `F5 01 89` |
 | `97` | GPS request | phone to detector | `F5 01 97` |
 | `AC` | Display capabilities request | phone to detector | `F5 01 AC` |
-| `A3` | Login challenge | phone to detector | withheld |
+| `A3` | Login challenge | phone to detector | not shown |
 | `A5` | Login state | phone to detector | `F5 02 A5 00` |
-| `A4` | Login answer | phone to detector | withheld |
+| `A4` | Login answer | phone to detector | not shown |
 | `84` | Read all settings | phone to detector | `F5 02 84 00` |
 | `82` | Setting info request | phone to detector | `F5 02 82 01` |
 | `83` | Change setting | phone to detector | `F5 03 83 29 01` |
@@ -128,8 +128,8 @@ Offsets count from the `F5`. Every frame is `F5`, `len`, `cmd`, then data, with 
 | `80` | Lock out | phone to detector | `F5 01 80` |
 | `81` | Unlock | phone to detector | `F5 01 81` |
 | `A9`, `AA`, `AB` | Speed data | phone to detector | `F5 03 A9 00 00` |
-| `A2` | Login answer | detector to phone | withheld |
-| `A1` | Login challenge | detector to phone | withheld |
+| `A2` | Login answer | detector to phone | not shown |
+| `A1` | Login challenge | detector to phone | not shown |
 | `A3` | Login accepted | detector to phone | `F5 02 A3 00` |
 | `A6`, `A7` | After the login | detector to phone | `F5 02 A6 03` |
 | `99` | Status | detector to phone | `F5 02 99 03` |
@@ -149,7 +149,7 @@ Offsets count from the `F5`. Every frame is `F5`, `len`, `cmd`, then data, with 
 | `84` | Lockout acknowledged | detector to phone | `F5 02 84 6F` |
 | `86` | Unlock acknowledged | detector to phone | `F5 02 86 6F` |
 
-Login bytes are withheld on purpose, not missing. The repo doesn't publish them.
+Captured login bytes are left out on purpose, not missing. [Computing the login answers](../CONCEPTS.md#computing-the-login-answers) explains the math.
 
 ### Phone to detector
 
@@ -238,7 +238,7 @@ Phone to detector. Reply: `A2`.
 | 2 | 1 | cmd | `A3` |
 | 3 | 10 | challenge | not documented |
 
-Example withheld. This repo doesn't publish login bytes or how they're computed.
+Captured login bytes aren't shown. See [Computing the login answers](../CONCEPTS.md#computing-the-login-answers).
 
 #### `A5` Login state (Verified)
 
@@ -269,7 +269,7 @@ Phone to detector, answering the detector's `A1`. Reply: `F5 02 A3 00` on succes
 | 2 | 1 | cmd | `A4` |
 | 3 | 10 | answer | not documented |
 
-Example withheld. This repo doesn't publish login bytes or how they're computed.
+Captured login bytes aren't shown. See [Computing the login answers](../CONCEPTS.md#computing-the-login-answers).
 
 #### `84` Read all settings (Verified)
 

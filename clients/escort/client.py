@@ -1,10 +1,10 @@
-"""Minimal Escort MaxCam 360c and Max 4 client: connect, log in, subscribe, print alerts.
+"""Minimal Escort client: connect, log in, subscribe, print alerts.
 
     pip install bleak
     python client.py --auth my_auth.py
 
-The login needs an answer only you can supply. This repo doesn't publish how the
-answers are computed. Pass a module that defines:
+The login needs answers you supply. CONCEPTS.md explains how they're computed and
+links the public source for the keys. Pass a module that defines:
 
     make_challenge() -> bytes   # 10 data bytes for your A3
     answer(challenge) -> bytes  # 10 data bytes for your A4, from the detector's A1
@@ -12,8 +12,7 @@ answers are computed. Pass a module that defines:
 Without it the client stops before connecting, because a session that skips the
 login can leave a detector refusing your client for minutes.
 
-The Redline 360c, Max 360c, and Max 360c Mk II also need a pre-login step this repo withholds,
-so the client skips them. The link must be bonded first: pair with your OS. On a
+No Drive Smarter or Escort account is needed. The link must be bonded first: pair with your OS. On a
 MaxCam 360c, delete the bond and pair again before each connect.
 """
 import argparse
@@ -27,8 +26,7 @@ from bleak import BleakClient, BleakScanner
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import decoder as dec  # noqa: E402
 
-NEEDS_PRE_LOGIN = ("REDLINE 360c", "MAX 360c MKII", "ESCORT MAX 360c")
-NOT_TESTED = ("REDLINE Ci",)  # whether the Ci needs the pre-login step is open
+NOT_TESTED = ("MAX 360c MKII", "ESCORT MAX 360c", "MAX 360 MKII", "MAX 3")  # no third-party login confirmed yet
 
 
 def load_auth(path):
@@ -50,10 +48,8 @@ async def main(auth):
         sys.exit("no Escort detector found")
     if not dev.name:
         sys.exit("detector has no name, so its model is unknown. Not supported here")
-    if dev.name.startswith(NEEDS_PRE_LOGIN):
-        sys.exit("%s needs the withheld pre-login step. Not supported here" % dev.name)
     if dev.name.startswith(NOT_TESTED):
-        sys.exit("%s: whether it needs the pre-login step is open. Not supported here" % dev.name)
+        print("note: no third-party login has been confirmed on", dev.name)
     print("connecting to", dev.name, dev.address)
     frames = asyncio.Queue()
     buf = dec.FrameBuffer()

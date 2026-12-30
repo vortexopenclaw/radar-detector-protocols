@@ -115,7 +115,7 @@ Every brand page has a Message reference section. Each message gets:
 
 - **Direction**: phone to detector, or detector to phone.
 - **A byte table**: Offset, Size, Field, and Values/meaning. Binary protocols count offsets from the first byte of the frame. Text protocols give a character offset for fixed parts and a field number for separated parts.
-- **A real hex or text example** with an annotated decode. Every example was captured from a real detector. Where none exists yet, the entry says "No captured example yet" and the gap is listed in [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md). Login bytes are withheld on purpose.
+- **A real hex or text example** with an annotated decode. Every example was captured from a real detector. Where none exists yet, the entry says "No captured example yet" and the gap is listed in [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md). Captured login bytes are left out on purpose.
 
 The same examples, with their sources and expected decodes, are in `test-vectors/<brand>.yaml`. `pytest` runs each brand's decoder in `clients/<brand>/` against them.
 
@@ -144,13 +144,14 @@ Some detectors want proof that the client is an approved app before they'll take
 | | Login | Notes |
 |---|---|---|
 | Escort, Cobra | two-way challenge and response | details below |
-| Escort Redline 360c, Max 360c, Max 360c Mk II | plus a pre-login step | details withheld for now |
 | Uniden, Radenso DS1 | none | the bond is the only gate |
 | Valentine One | none | |
 | ALP laser jammer | a PIN | the ALP sends nothing until it gets one. PIN bytes withheld |
 | TMG laser jammer | none past pairing | the pairing PIN is the only gate |
 
 ### Escort and Cobra login (Verified)
+
+This is between your app and the detector. It has nothing to do with a Drive Smarter or Escort account, and you [don't need one](escort/PROTOCOL.md#no-escort-account-needed).
 
 Both sides challenge each other. The order:
 
@@ -161,7 +162,20 @@ Both sides challenge each other. The order:
 5. You answer it with `A4`.
 6. The detector sends `F5 02 A3 00`: accepted.
 
-Your `A3` and `A4` and the detector's `A1` and `A2` each carry 10 data bytes. The detector's `A3` carries one status byte. An `A4` from the detector after your `A6` is a connection delay reply (`F5 03 A4 05 00`), not a login frame. **This repo doesn't document how the answers are computed and doesn't publish keys.** It only names the opcodes so a parser can recognize them. The reference clients take the login as a module you supply.
+Your `A3` and `A4` and the detector's `A1` and `A2` each carry 10 data bytes. The detector's `A3` carries one status byte. An `A4` from the detector after your `A6` is a connection delay reply (`F5 03 A4 05 00`), not a login frame. The reference clients take the login as a module you supply.
+
+### Computing the login answers
+
+The answer to a challenge is the same 64 bits, encrypted with XTEA. Verified on the Redline 360c and the Cobra RAD 700i, in both directions.
+
+- **Cipher:** XTEA with 35 rounds and a delta of `0xF160A3D8`, not the usual 32 rounds and `0x9E3779B9`.
+- **Packing:** the 64 bits travel as 10 bytes of 7 bits each, lowest bits first. The first 32-bit word fills bytes 0 to 3 and the low 4 bits of byte 4. The second word starts at bit 4 of byte 4. Byte 9 holds only the last bit.
+- **Your `A3`:** 64 random bits, packed the same way.
+- **Your `A4`:** unpack the detector's `A1`, encrypt it, and pack the result.
+- **Checking the detector's `A2`:** unpack your own `A3`, encrypt it, and compare. This is optional.
+- **Two key sets:** Bluetooth LE detectors use one key for your `A4` and another for the detector's `A2`.
+
+This repo doesn't carry the keys. They're public in [esclib's `Crypto.java`](https://github.com/qoq/esclib.github.io/blob/d7cf1ede44e78c2219e8f12f573024b2915f65c6/src/com/qoq/esclib/Crypto.java), by qoq, along with working code. Your `A4` uses `BLE_SMARTCORD_KEYS`, and the detector's `A2` uses `BLE_SMARTPHONE_KEYS`. esclib checks `A2` with the first set, which doesn't match these detectors. esclib is AGPL-3.0, so read its license before you copy code from it.
 
 Brand differences:
 

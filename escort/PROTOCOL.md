@@ -8,9 +8,9 @@ The Escort M2 dash cam is not a detector. It has its own page: [`M2.md`](M2.md).
 
 Each fact is tagged **Verified** (seen working on a real detector), **Inferred** (from patterns or published notes, not yet confirmed), or **Documented by the manufacturer** (stated in the maker's own manual or support page, linked, not yet seen in our captures). A heading tagged Verified covers everything under it. Things I don't know yet are in `../OPEN-QUESTIONS.md`.
 
-Before settings writes work, the detector and client run a two-way challenge and response login. **This repo doesn't document how the answers are computed and doesn't publish keys.** It only names the opcodes so a parser can recognize them.
+Before settings writes work, the detector and client run a two-way challenge and response login. [Computing the login answers](../CONCEPTS.md#computing-the-login-answers) explains the math and links the public source for the keys. No Escort account is needed, see [No Escort account needed](#no-escort-account-needed).
 
-Every hex example on this page was captured from a real detector. Redline Ci 360c examples come from a third-party iPhone client's logs of our own Redline Ci 360c. Every other example comes from the official app's traffic. Login challenge and answer bytes are never shown, and neither is the pre-login step.
+Every hex example on this page was captured from a real detector. Redline Ci 360c examples come from a third-party iPhone client's logs of our own Redline Ci 360c. Every other example comes from the official app's traffic. Captured login bytes are never shown.
 
 Reference code: [`../clients/escort/`](../clients/escort/client.py). Test vectors: [`../test-vectors/escort.yaml`](../test-vectors/escort.yaml).
 
@@ -23,7 +23,7 @@ Spelling: prose uses Redline 360c, Max 360c, Max 360c Mk II, Max 360 Mk II, MaxC
 | Alert frame | `A9`, 5-byte records | `A9`, 5-byte records | `A9`, 5-byte records | `A9`, 5-byte records | `82`, 4-byte records | `82`, 4-byte records | `82`, 4-byte records | `A9`, 5-byte records | `A9`, 5-byte records |
 | Direction in alerts | r3 and r4, Inferred | r3 and r4, Inferred | r3 and r4, Inferred | r3 and r4, Inferred | none in `82` | none in `82`, no arrows | none in `82`, no arrows | r3 bits 5 and 6, Inferred. Arrow 2 (rear) in every radar record, all shots were from the rear. Laser: fixed arrow value, treat as no direction | r3 bits 5 and 6: 1 front, 2 rear, 3 side, and 0 with r4 bit 5 side. Laser: fixed value, no direction |
 | Strength in alerts | 0 to 31 | 0 to 31 | see Long form | 0 to 31 per antenna, see Long form | steps of 6 | 0 to 31 | 0 to 31 | 0 to 31 | 0 to 31 |
-| Pre-login step | yes | open | yes | **no**. Not on this model | not needed by a third-party client. The official app does it | no | **no**. Not on this model | yes | **no**. Not on this model |
+| [Escort account needed](#no-escort-account-needed) | no | no | no, Inferred | no | no | no | no | no, Inferred | no |
 | Mute `9E 01` | works | not tested | not tested | works | works | not tested | works | works | works |
 | Unmute `9E 00` | **no unmute** (echoed, ignored) | not tested | not tested | **no unmute** (echoed, ignored) | not confirmed | not tested | **no unmute** (echoed, ignored) | **no unmute** (echoed, ignored) | **no unmute** (echoed, ignored) |
 | Lockout `80` / unlock `81` | **Verified** | Inferred | Inferred | `80` refused with `84 01` with no GPS fix. Successful lockout not seen | Inferred | Inferred | not tested | not tested | not sent by the official app without GPS |
@@ -40,7 +40,7 @@ The Max 360 hasn't been tested. Whether it uses this protocol is open. The Redli
 
 ## Main flow
 
-Connect, log in, subscribe, receive an alert, and mute it. Frames from a Redline 360c session with the official app. Login bytes are left out, and so is the withheld pre-login step.
+Connect, log in, subscribe, receive an alert, and mute it. Frames from a Redline 360c session with the official app. Login bytes are left out.
 
 ```mermaid
 sequenceDiagram
@@ -48,7 +48,6 @@ sequenceDiagram
     participant D as Redline 360c
     P->>D: Connect, pair (Just Works), discover b5e22de9
     P->>D: Notify on b5e22deb (CCCD 01 00)
-    Note over P,D: Redline 360c, Max 360c, and Max 360c Mk II: withheld pre-login step here
     P->>D: F5 0B A3 + 10 bytes, your challenge
     D-->>P: F5 0B A1 + 10 bytes, its challenge
     P->>D: F5 0B A4 + 10 bytes, your answer
@@ -120,8 +119,7 @@ F5  len  cmd  data...
 - **MaxCam 360c works unencrypted.** The MaxCam 360c sent an SMP Security Request (bond, Secure Connections, no MITM) 33 ms after the link came up. The phone answered 8 s later with Pairing Failed, reason `09`, and never sent a Pairing Request or Start Encryption. The official app still logged in, read every setting, the band block, markers, and K filters, and used the dash cam channel on that link. Verified. So the MaxCam 360c doesn't require encryption for `F5` traffic. Whether a bonded link behaves any differently I don't know yet.
 - **Stale bond on the Redline 360c.** If the detector no longer has your bond, the link comes up, your encryption request gets no answer, and the link drops after about 5 seconds. Verified. Delete your bond and pair again. Another central pairing with the detector may replace your bond. Inferred.
 - **Always finish the login.** After a session that paired and sent a status request with no login, a Redline 360c refused the same client for over ten minutes while other centrals could still connect. Verified. That only a power cycle clears it is Inferred.
-- **Pre-login step on the Redline 360c, Max 360c, and Max 360c Mk II.** The official app performs an extra step before the login on the Redline 360c, the Max 360c, and the Max 360c Mk II. Details are withheld for now while we follow up with the manufacturer. A third-party client that skips it pairs and subscribes, but gets no reply at all to `A3` or `94`. Verified. That the step is required for the login is Inferred. Back off and show a clear status instead of re-pairing in a loop.
-- The official app performed the same withheld step on the MaxCam 360c, before its `A3`. Verified. A third-party client logged in to the MaxCam 360c without it earlier, so it isn't needed there. Verified.
+- **Send `A3` first on the Redline 360c.** It doesn't answer `94` or other requests before the login. Verified.
 - **Max 360c needs an encrypted, bonded link before writes.** Until the link is paired and encrypted the write is refused with ATT error `05`. Verified.
 - **Max 360c Mk II needs an encrypted, bonded link before writes.** Without the bond the write fails with ATT error `05`, and the detector does not answer until the link is bonded and encrypted. Verified. It pairs with Just Works and LE Secure Connections. The detector reports NoInputNoOutput, so numeric comparison isn't possible.
 - **Max 360 Mk II uses LE Legacy pairing.** Just Works, with the detector reporting NoInputNoOutput, bonding, and no Secure Connections. The Redline 360c and Max 360c Mk II use LE Secure Connections. The first write before pairing is refused with ATT error `05`, which starts pairing. Verified, firmware `2.066X4.1965`. Legacy Just Works has no protection against a sniffer present during pairing, so treat a bond on this model as convenience, not secrecy. Inferred.
@@ -129,6 +127,17 @@ F5  len  cmd  data...
 - **Max 360c: LE Legacy pairing seen when the phone didn't ask for Secure Connections.** The first write before pairing is refused with ATT error `05`, which starts pairing. The phone asked for bonding and MITM without Secure Connections. The detector answered NoInputNoOutput, bonding, Secure Connections, no MITM. With no SC from the phone the result was LE Legacy Just Works. Verified, firmware `1.032K3.000N3.008`. The detector's own response had the SC bit, so Legacy came from the phone's request. Whether a phone that asks for SC gets it is untested, question 180.
 - The Redline 360c drops an idle link after 30 to 60 seconds. Verified.
 - **Redline Ci 360c link drops.** The Ci's link dropped with iOS CBError 6 (connection timed out), typically within 15 to 60 s of coming up and often sooner, parked too. See Link drops under Redline Ci 360c. This is an observation. The cause is open.
+
+## No Escort account needed
+
+You don't need a Drive Smarter sign-in or an Escort account to connect, read alerts, mute, or change settings. The login is the challenge and response below, and nothing else.
+
+- A client only needs `b5e22dea` (write) and `b5e22deb` (notify). Leave the other characteristics in the detector service alone.
+- **Redline 360c, Redline Ci 360c, MaxCam 360c, and Max 4:** a third-party client logged in and read data without it. Verified. The Redline 360c login took about 1 second, and one session stayed up for over 21 minutes with Ka, K, and laser alerts.
+- **Max 360c and Max 360c Mk II:** same layout and login, so the same should hold. Inferred. No third-party login has been confirmed on them yet, see question 20 in [`../OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md).
+- **If a Redline 360c or Max 360c Mk II pairs but never answers `A3`:** one of our own clients gets this, and the cause is open. It isn't a missing account on the Redline 360c, since another client logs in without one. Back off and show a clear status instead of re-pairing in a loop.
+
+The shortest path to a mute button: connect, pair, turn on notifications on `b5e22deb`, run the [login](#login-order-verified), then write `F5 02 9E 01` to `b5e22dea` during an alert. Verified from a third-party client on the MaxCam 360c. On the Redline 360c the same frame is Verified from the official app.
 
 ## GATT
 
@@ -178,7 +187,7 @@ Device Information on the Max 360 Mk II:
 - Serial Number: present.
 - `95` reply `F5 0F 95 00 4D 41 58 20 33 36 30 20 4D 4B 49 49 00` (`MAX 360 MKII`). `92` reply `F5 0E 92 40` followed by `2.066X4.1965`.
 - ATT MTU 23. A frame longer than 20 bytes arrives in several notifications, so reassemble by the `F5` length byte. The 43-byte `8A` dump came as 20 + 20 + 5 bytes.
-- Login: `A3`, then `A1` and `A2` together, a second `A3` answered with `A2`, then one `A4`, then `A3 00` (accepted) before `A5`. Bytes withheld.
+- Login: `A3`, then `A1` and `A2` together, a second `A3` answered with `A2`, then one `A4`, then `A3 00` (accepted) before `A5`. Bytes not shown.
 - Start replies match the Max 360c Mk II: `81 01`, `A8 07`, `85 0A`, `8F 2F 02 7F 7F 06 02`, `9B 1B 21`, `97 1B 01`, and `AE <id> 00 00 01` for 02, 03, 05, and 06. Also `AB 00`.
 
 Device Information on the Max 3:
@@ -188,7 +197,7 @@ Device Information on the Max 3:
 - Serial Number: present. Never publish yours.
 - `95` reply `F5 08 95 00 4D 41 58 20 33 00` (`MAX 3`). `92` reply `F5 0D 92 40` followed by `2.038V1.024`, with no `00`.
 - ATT MTU 23. Reassemble by the `F5` length byte.
-- Login: `A3`, then `A1` and `A2` together, one `A4`, then `A3 00` (accepted) before `A5`. Later `A3`s were answered with `A2`. One `A1` per session with the official app, in 28 minutes. Bytes withheld.
+- Login: `A3`, then `A1` and `A2` together, one `A4`, then `A3 00` (accepted) before `A5`. Later `A3`s were answered with `A2`. One `A1` per session with the official app, in 28 minutes. Bytes not shown.
 - Start replies: `81 01`, `A8 07`, `85 0A`, `AB 00`, `8F 2F 03 7F 7B 06 02`, `9B 1B 21`, `97 03 01`, `8C 22 02 7A 39 00 00`. `D1 00` gets `F5 02 F0 D1`.
 
 Device Information on the Max 360c:
@@ -197,7 +206,7 @@ Device Information on the Max 360c:
 - No PnP ID characteristic. The Max 360c Mk II has one.
 - Serial Number: present. Never publish yours.
 - `95` reply `F5 0B 95 00 4D 61 78 20 33 36 30 63 00` (`Max 360c`, mixed case). `92` reply `F5 13 92 40` followed by `1.032K3.000N3.008`, with no `00`.
-- Login: `A3`, then `A1` and `A2` together, `A4`, `A5 00`, `A3 01` and a second `A1`, `A4`, and `A3 00`. The same shape as the Max 360c Mk II. Bytes withheld.
+- Login: `A3`, then `A1` and `A2` together, `A4`, `A5 00`, `A3 01` and a second `A1`, `A4`, and `A3 00`. The same shape as the Max 360c Mk II. Bytes not shown.
 - Start replies: `81 01`, `A8 07`, `85 0A`, `AB 00`, `8F 27 02 7F 7F 02 00`, `9B 1B 21`, `97 03 01`, `8C 20 00 7A 01 00 00`. `D1 00` gets `F5 02 F0 D1`.
 
 Device Information on the MaxCam 360c:
@@ -209,7 +218,7 @@ Device Information on the MaxCam 360c:
 
 ## Startup sequence
 
-What works from a third-party client on the MaxCam 360c, the Max 4, and the Cobra. Verified. The Redline 360c, Max 360c, and Max 360c Mk II also need the withheld pre-login step. The Max 360 Mk II and Max 3 have no such step, but a third-party client hasn't been tried on them.
+What works from a third-party client on the MaxCam 360c, the Max 4, and the Cobra. Verified. On the Redline 360c, skip step 2 and start with the login, since it doesn't answer `94` before that. Starting with the login works on the others too. A third-party client hasn't been tried on the Max 360 Mk II and Max 3.
 
 1. MaxCam 360c: delete any old bond. Connect, pair, turn on notifications on `...deb`.
 2. Send status `F5 01 94`. Reply `F5 02 99 <s>`.
@@ -241,9 +250,9 @@ Offsets count from the `F5`. Every frame is `F5`, `len`, `cmd`, then data, with 
 | `97` | GPS request | phone to detector | `F5 01 97` |
 | `A6` | Connection delay request | phone to detector | No captured example yet |
 | `AC` | Display capabilities request | phone to detector | `F5 01 AC` |
-| `A3` | Login challenge | phone to detector | withheld |
+| `A3` | Login challenge | phone to detector | not shown |
 | `A5` | Login state | phone to detector | `F5 02 A5 00` |
-| `A4` | Login answer | phone to detector | withheld |
+| `A4` | Login answer | phone to detector | not shown |
 | `84` | Read all settings | phone to detector | `F5 02 84 00` |
 | `82` | Setting info request | phone to detector | `F5 02 82 01` |
 | `83` | Change setting | phone to detector | `F5 03 83 16 02` |
@@ -256,8 +265,8 @@ Offsets count from the `F5`. Every frame is `F5`, `len`, `cmd`, then data, with 
 | `9E` | Mute and unmute | phone to detector | `F5 02 9E 01` |
 | `80`, `81` | Lock out, unlock | phone to detector | `F5 01 80` |
 | `A9`, `AA`, `AB` | Speed data | phone to detector | `F5 03 A9 00 00` |
-| `A2` | Login answer | detector to phone | withheld |
-| `A1` | Login challenge | detector to phone | withheld |
+| `A2` | Login answer | detector to phone | not shown |
+| `A1` | Login challenge | detector to phone | not shown |
 | `A3` | Login state | detector to phone | `F5 02 A3 00` |
 | `A6`, `A7` | After the login | detector to phone | `F5 02 A6 01` |
 | `99` | Status | detector to phone | `F5 02 99 03` |
@@ -282,7 +291,7 @@ Offsets count from the `F5`. Every frame is `F5`, `len`, `cmd`, then data, with 
 | `F0` | Unsupported command | detector to phone | `F5 02 F0 D1` |
 | `F3`, `F4` | Unknown setting | detector to phone | No captured example yet |
 
-Login bytes are withheld on purpose, not missing. The repo doesn't publish them. Every other example on this page comes from the official app's traffic with a Redline 360c, Max 4, or Max 360c Mk II. Max 360 Mk II and Max 3 examples come from the official app. The MaxCam 360c hex samples come from one capture of the official app connecting and reading, with no setting writes. Earlier MaxCam 360c observations are listed as text only.
+Captured login bytes are left out on purpose, not missing. Every other example on this page comes from the official app's traffic with a Redline 360c, Max 4, or Max 360c Mk II. Max 360 Mk II and Max 3 examples come from the official app. The MaxCam 360c hex samples come from one capture of the official app connecting and reading, with no setting writes. Earlier MaxCam 360c observations are listed as text only.
 
 ### Phone to detector
 
@@ -381,9 +390,9 @@ Phone to detector. Starts the login. Reply: `A2`.
 | 0 | 1 | start | `F5` |
 | 1 | 1 | len | `0B` |
 | 2 | 1 | cmd | `A3` |
-| 3 | 10 | challenge | your challenge. Not documented |
+| 3 | 10 | challenge | your challenge, 64 random bits. See [Computing the login answers](../CONCEPTS.md#computing-the-login-answers) |
 
-Example withheld.
+Captured login bytes aren't shown.
 
 #### `A5` Login state (Verified)
 
@@ -412,9 +421,9 @@ Phone to detector, answering the detector's `A1`. Reply: `A3`.
 | 0 | 1 | start | `F5` |
 | 1 | 1 | len | `0B` |
 | 2 | 1 | cmd | `A4` |
-| 3 | 10 | answer | your answer. Not documented |
+| 3 | 10 | answer | your answer, computed from the detector's `A1`. See [Computing the login answers](../CONCEPTS.md#computing-the-login-answers) |
 
-Example withheld.
+Captured login bytes aren't shown.
 
 #### `84` Read all settings (Verified)
 
@@ -680,9 +689,9 @@ Detector to phone, answering your `A3`.
 | 0 | 1 | start | `F5` |
 | 1 | 1 | len | `0B` |
 | 2 | 1 | cmd | `A2` |
-| 3 | 10 | answer | not documented |
+| 3 | 10 | answer | computed from your `A3`. See [Computing the login answers](../CONCEPTS.md#computing-the-login-answers) |
 
-Example withheld.
+Captured login bytes aren't shown.
 
 #### `A1` Login challenge (Verified)
 
@@ -693,9 +702,9 @@ Detector to phone. Answer it with `A4`. When it arrives depends on the model, se
 | 0 | 1 | start | `F5` |
 | 1 | 1 | len | `0B` |
 | 2 | 1 | cmd | `A1` |
-| 3 | 10 | challenge | not documented |
+| 3 | 10 | challenge | 64 random bits. Answer with `A4` |
 
-Example withheld.
+Captured login bytes aren't shown.
 
 #### `A3` Login state (Verified)
 

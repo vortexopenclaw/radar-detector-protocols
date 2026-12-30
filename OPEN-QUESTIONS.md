@@ -24,7 +24,7 @@ A **Lead** is a pointer from a public source (a manual, a support page, a publis
 
 ### Escort messages with no captured example yet
 
-The Escort page gives a real hex example for every message except these. Login bytes and the pre-login step are withheld on purpose and aren't listed.
+The Escort page gives a real hex example for every message except these. Captured login bytes are left out on purpose and aren't listed.
 
 - **`A6` connection delay request and its `A4` reply** (`F5 03 A4 05 00` was seen once and not kept). **How to answer:** send `F5 01 A6` after the login and log the reply.
 - **`80` lockout and `81` unlock** on any Escort model but the Redline 360c. The Max 360 Mk II refused `80` with no GPS fix. Questions 23, 28, 37, 168, 179, and 181.
@@ -41,7 +41,7 @@ The Escort page gives a real hex example for every message except these. Login b
 16. **What laser r0 means.** Values `00`, `01`, `02`, `09`, and `0A` seen, changing within one alert. **Lead:** on the Redline Ci 360c r0 was always `01` and r1 carried a gun ID, with values like `08` and `0A`. The Redline 360c's r0 values `09` and `0A` look like those. **How to answer:** fire known guns one at a time and log r0 for each. Then cover both laser lenses with opaque tape for 2 minutes and see whether the records stop.
 17. **Does each mute button press send exactly one `80 01`?** **How to answer:** press the button once every 5 seconds for a minute, count the `80 01` frames, and note the screen.
 18. **Cruise alert and over speed below the current value.** The official app sends `00` when stepping down. Seen on the Redline 360c, Max 4, Max 360c Mk II, RAD 490i, and RAD 700i. Does the Redline 360c accept, for example, `13 28` (40 mph) written directly after 50? **How to answer:** write it and read back `8A`.
-20. **A full session from a third-party client.** It needs the withheld pre-login step. **How to answer:** a capture from any non-official client that reaches a successful login on a Redline 360c or Max 360c Mk II.
+20. **A third-party login on the Max 360c and Max 360c Mk II.** The Redline 360c is answered: a third-party client logs in with no Escort account. These two share its layout, so they should work the same way. **How to answer:** connect with any non-official client, send `A3` first, and see if the login finishes with `F5 02 A3 00`. If the detector never answers `A3`, say which phone or board you used.
 21. **Which Device Information string is the detector firmware**, `2.1` or `8.43`. **How to answer:** compare with the version shown at power-on with MRK and MUTE held.
 
 ## Escort Max 360c Mk II
@@ -132,7 +132,7 @@ Everything here comes from a third-party iPhone client. The official app with th
 
 ### Cobra messages with no captured example yet
 
-The Cobra page gives a real hex example for every message except these. Login bytes are withheld on purpose and aren't listed.
+The Cobra page gives a real hex example for every message except these. Captured login bytes are left out on purpose and aren't listed.
 
 - **An X record in `82`.** Question 55.
 - **A photo radar record in `82`** (band byte bit 6). Question 45 and shared question 2.
